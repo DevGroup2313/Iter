@@ -79,3 +79,45 @@ pt O Iter está ativado. Se você sair, o túnel se fecha e os sites voltam a ve
 it Iter è attivo. Se esci, il tunnel si chiude e i siti vedono di nuovo il tuo indirizzo.
 nl Iter staat aan. Als je afsluit, sluit de tunnel en zien sites weer je eigen adres.
 de Iter ist an. Wenn du es beendest, schließt sich der Tunnel und Websites sehen wieder deine eigene Adresse.
+
+[tray.stays]
+en Iter is still here, beside the clock. Its menu turns it off or quits it.
+fr Iter reste ici, à côté de l'horloge. Son menu permet de le désactiver ou de le quitter.
+ht Iter rete isit la, bò kote revèy la. Meni li pèmèt ou etenn li oswa kite l.
+es Iter sigue aquí, junto al reloj. Su menú permite desactivarlo o salir.
+pt O Iter continua aqui, ao lado do relógio. O menu dele permite desativar ou sair.
+it Iter resta qui, accanto all'orologio. Il suo menu permette di disattivarlo o di uscire.
+nl Iter blijft hier, naast de klok. In het menu kun je het uitzetten of afsluiten.
+de Iter bleibt hier, neben der Uhr. Über sein Menü kannst du es ausschalten oder beenden.
+
+# What Windows' own list of services says of the part that owns the tunnel.
+
+[win.service]
+en Opens and closes Iter's tunnel, and keeps the internet inside it while Iter is on.
+fr Ouvre et ferme le tunnel d'Iter, et garde Internet à l'intérieur tant qu'Iter est activé.
+ht Li louvri epi li fèmen tinèl Iter la, epi li kenbe entènèt la ladan l pandan Iter limen.
+es Abre y cierra el túnel de Iter, y mantiene internet dentro de él mientras Iter está activado.
+pt Abre e fecha o túnel do Iter e mantém a internet dentro dele enquanto o Iter está ativado.
+it Apre e chiude il tunnel di Iter e tiene internet al suo interno finché Iter è attivo.
+nl Opent en sluit de tunnel van Iter, en houdt het internet erin zolang Iter aanstaat.
+de Öffnet und schließt den Tunnel von Iter und hält das Internet darin, solange Iter an ist.
+
+[win.webview]
+en Iter shows its page with Microsoft Edge WebView2, a free part of Windows that this computer does not have yet. Install it from Microsoft's site, then open Iter again.
+fr Iter affiche sa page avec Microsoft Edge WebView2, un composant gratuit de Windows que cet ordinateur n'a pas encore. Installez-le depuis le site de Microsoft, puis rouvrez Iter.
+ht Iter montre paj li ak Microsoft Edge WebView2, yon pati gratis nan Windows ke òdinatè sa a poko genyen. Enstale l sou sit Microsoft la, epi louvri Iter ankò.
+es Iter muestra su página con Microsoft Edge WebView2, una parte gratuita de Windows que este equipo aún no tiene. Instálala desde el sitio de Microsoft y vuelve a abrir Iter.
+pt O Iter mostra sua página com o Microsoft Edge WebView2, uma parte gratuita do Windows que este computador ainda não tem. Instale-a pelo site da Microsoft e abra o Iter de novo.
+it Iter mostra la sua pagina con Microsoft Edge WebView2, una parte gratuita di Windows che questo computer non ha ancora. Installala dal sito di Microsoft, poi riapri Iter.
+nl Iter toont zijn pagina met Microsoft Edge WebView2, een gratis onderdeel van Windows dat deze computer nog niet heeft. Installeer het via de site van Microsoft en open Iter opnieuw.
+de Iter zeigt seine Seite mit Microsoft Edge WebView2, einem kostenlosen Teil von Windows, den dieser Computer noch nicht hat. Installiere ihn von der Website von Microsoft und öffne Iter dann erneut.
+
+[file.kind]
+en WireGuard files
+fr Fichiers WireGuard
+ht Fichye WireGuard
+es Archivos de WireGuard
+pt Arquivos do WireGuard
+it File WireGuard
+nl WireGuard-bestanden
+de WireGuard-Dateien

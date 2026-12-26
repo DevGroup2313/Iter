@@ -91,4 +91,7 @@ for name, p in ((path("app", "Iter.html"), page(False)), (path("preview", "Iter_
     b = p.encode("utf-8"); open(name, "wb").write(b)
     print("%-44s %.2f MB  sha256 %s" % (os.path.relpath(name, ROOT), len(b) / 1e6, hashlib.sha256(b).hexdigest()))
 open(path("app", "Iter.html.sha256"), "w").write(hashlib.sha256(open(path("app", "Iter.html"), "rb").read()).hexdigest() + "  Iter.html\n")
+# what the programs around the page say themselves: the menu by the clock, the notices of the system, the list of services
+SAYS = ["st.off", "st.on", "st.opening", "st.closing", "st.lost", "st.lost.p", "key.stop", "key.again", "key.unblock", "err.win", "err.other", "cancel", "co.load"] + sorted(k for k in WORDS if re.match(r"(tray|win|file)\.", k))
+json.dump({"langs": W.LANGS, "words": {k: WORDS[k] for k in SAYS}, "countries": C}, open(path("app", "native.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 print(len(WORDS), "lines of words in 8 languages;", len(C), "countries;", len(SERVERS["mullvad"]["codes"]), "with a server")

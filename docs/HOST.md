@@ -3,7 +3,7 @@
 Iter's page (`app/Iter.html`, built by `build.py`) is the same on every device. It never opens a tunnel, never reads a file and never
 sees a key. The program around it does those things, in each device's own way, and the two speak in short JSON messages.
 
-The program serves the page from a fixed address of its own (Windows: a virtual host of WebView2; Apple: a scheme of its own;
+The program serves the page from a fixed address of its own (Windows: `https://iter.localhost/`, answered inside the program; Apple: a scheme of its own;
 the Fire tablet: the asset loader), never straight from a file: a browser may forget what a page opened from a file has kept.
 
 ## How a message travels
@@ -18,6 +18,7 @@ the Fire tablet: the asset loader), never straight from a file: a browser may fo
 | `t` | With | Means |
 | --- | --- | --- |
 | `hello` | `build` | The page is ready; the program answers with `device`, `files`, `wifi`, `servers` and `state` |
+| `page` | `lang`, `look`, `country`, `company` | How the page stands: its language, `day` or `night`, and where it would connect. Said after `hello` and whenever one of them changes, so that the program's own window and menu follow it |
 | `agreed` | `version` | The person has read and accepted the terms, in that version |
 | `connect` | `country`, `company` | Open the tunnel to that country, or move to it. Company: `mullvad`, `proton` or `own` |
 | `off` | | Turn the tunnel off (also while it is still opening) |
@@ -31,6 +32,7 @@ the Fire tablet: the asset loader), never straight from a file: a browser may fo
 | `seal` | `on` | Keep the tunnel's key sealed in the device's own keychain, or only until the program closes |
 | `show` | `what`, `on` | Show or hide `tray` (the seal by the clock) or `dot` (the dot in the other apps) |
 | `forget` | | Clear the last country and its time |
+| `quit` | | Close the tunnel and end the program (the person has been asked) |
 
 ## What the page hears
 
@@ -40,8 +42,10 @@ the Fire tablet: the asset loader), never straight from a file: a browser may fo
 | `files` | `list` of `id`, `company`, `country` | The files kept. Never their contents |
 | `wifi` | `name`, `own` | The network the device is on, and the person's own networks |
 | `servers` | `company`, `date`, `codes` | The countries the company serves, and the day the list was read |
-| `device` | `platform`, `sealed`, `can` | `win`, `mac`, `ios` or `fire`; whether keys can be sealed |
-| `said` | `what` | `loaded`, `removed`, `bad` (not a WireGuard file) or `nolist` |
+| `device` | `platform`, `sealed`, `seal`, `when`, `tray`, `dot`, `can` | `win`, `mac`, `ios` or `fire`; whether keys can be sealed; and how the program is set, which the page takes over |
+| `said` | `what` | `loaded`, `removed`, `bad` (not a WireGuard file), `nodns` (it names no DNS server), `other` (not that company's) or `nolist` |
+| `ask` | `what`: `quit` | Ask the person whether to quit, if the tunnel is open; the answer yes is `quit` |
+| `pick` | `country` | Another app asks for a country: it is chosen, never connected |
 
 Everything the page hears is taken as data: a country must be one the page knows, names of networks are shown as words, and
 nothing is ever read as markup or run as code (`tests/t_tunnel.js` checks this).

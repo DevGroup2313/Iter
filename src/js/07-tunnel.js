@@ -21,7 +21,7 @@
   I.ask = function (t, x) { var m = x || {}; m.t = t; if (I.PREVIEW) act(m); else send(m); };
 
   /* what the program says: {t: "state", state, country, since, err}, {t: "files", list}, {t: "wifi", name, own}, {t: "servers", ...},
-     {t: "device", platform, sealed, can} */
+     {t: "device", platform, sealed, seal, when, tray, dot, can}, {t: "pick", country}, {t: "ask", what: "quit"} */
   I.hear = function (m) {
     if (typeof m === "string") { try { m = JSON.parse(m); } catch (e) { return; } }
     if (!m || !m.t) return;
@@ -34,7 +34,12 @@
     else if (m.t === "files") { T.files = m.list || []; I.tell("files"); }
     else if (m.t === "wifi") { T.wifi = m.name || ""; T.own = m.own || []; I.tell("wifi"); }
     else if (m.t === "servers" && I.COMPANIES.hasOwnProperty(m.company) && Array.isArray(m.codes)) { I.servers[m.company] = { date: m.date, codes: m.codes.filter(I.isCountry) }; I.tell("served"); }
-    else if (m.t === "device") { T.platform = m.platform || ""; T.sealed = m.sealed !== false; T.can = m.can || {}; I.tell("device"); }
+    else if (m.t === "device") {                                                                  /* the program is the one that knows how it was set */
+      T.platform = m.platform || ""; T.sealed = m.sealed !== false; T.can = m.can || {}; if (["press", "signin", "wifi"].indexOf(m.when) >= 0) I.set("when", m.when);
+      ["seal", "tray", "dot"].forEach(function (k) { if (typeof m[k] === "boolean") I.set(k, m[k] ? "1" : "0"); }); I.tell("device");
+    }
+    else if (m.t === "pick") { if (I.isCountry(m.country)) I.tell("pick", m.country); }
+    else if (m.t === "ask" && m.what === "quit") I.tell("quit");
     else if (m.t === "said") I.tell("said", m);
   };
 
@@ -56,6 +61,15 @@
   I.choice = function () { var s = I.served(); if (s.indexOf(choice) < 0) choice = s.indexOf(I.get("last", "")) >= 0 ? I.get("last", "") : (I.order().all[0] || ""); return choice; };
   I.choose = function (c, how) { if (I.served().indexOf(c) < 0 || c === I.choice()) return false; choice = c; I.set("choice", c); I.tell("choice", how || ""); return true; };
   I.step = function (d) { var a = I.order().all, i = a.indexOf(I.choice()); if (a.length) I.choose(a[(i + d + a.length) % a.length], d > 0 ? "next" : "prev"); };
+
+  /* the program's own menu and window follow the page: its language, Day or Night, and where it would connect */
+  var stood = "", hailed = false;
+  function stands() {
+    if (I.PREVIEW || !hailed) return; var x = { lang: I.lang, look: I.look(), country: I.choice(), company: I.company() }, j = JSON.stringify(x);
+    if (j !== stood) { stood = j; I.ask("page", x); }
+  }
+  I.hail = function () { hailed = true; I.ask("hello", { build: I.BUILD.number }); stands(); };
+  ["lang", "look", "choice", "files", "served", "set:company"].forEach(function (w) { I.on(w, stands); });
 
   /* the main key: what it does depends on how things stand */
   I.press = function () {

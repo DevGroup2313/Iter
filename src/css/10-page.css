@@ -57,7 +57,7 @@
 .under-keys { min-height: 0; margin-top: 10px; } .under-keys:not(:has(button:not([hidden]))) { display: none; }
 .last { margin-top: 10px; font-size: 14px; color: var(--ink2); text-align: center; max-width: 52ch; min-height: 1.5em; }
 .say { position: absolute; bottom: 8px; left: 50%; z-index: 5; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(500px, 94%); padding: 12px 17px; border-radius: 14px; font-size: 14.5px; line-height: 1.42; background: linear-gradient(180deg, var(--A), var(--B)); box-shadow: var(--sh-up); opacity: 0; transform: translate(-50%, 16px) scale(.97); transition: opacity .2s ease, transform .5s var(--spring); pointer-events: none; }
-.say.on { opacity: 1; transform: translate(-50%, 0); }
+.say.on { opacity: 1; transform: translate(-50%, 0); } .say.over { position: absolute; bottom: 20px; z-index: 6; }
 
 /* the preview says that its tunnel is only acted */
 .acted { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; padding: 5px 8px 5px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hair); font-size: 13.5px; color: var(--ink2); min-height: 34px; } .acted .key.small { min-height: 30px; font-size: 13px; }
@@ -87,7 +87,7 @@
 
 @media (max-width: 900px) {
   #app { padding: 0 14px; } .home { display: block; } .stage { --g: min(calc(100vw - 34px), 54vh, 540px); padding-bottom: 20px; } .side { max-height: none; padding-bottom: 26px; } .lands.rest { overflow: visible; -webkit-mask: none !important; mask: none !important; }
-  .say { position: fixed; bottom: 18px; }
+  .say:not(.over) { position: fixed; bottom: 18px; }
 }
 @media (max-width: 1120px) { .mark .name span { display: none; } }
 @media (max-width: 520px) { .top { padding-top: 10px; } .mark .seal { width: 40px; height: 40px; } .mark b { font-size: 23px; } .capsule { gap: 6px; padding: 6px 7px; } .capsule .key.round { width: 35px; min-height: 35px; } .country { font-size: 26px; } .who .face { width: 44px; height: 33px; } .lands { gap: 8px; } .land { font-size: 14.5px; } .key.main { padding: 0 22px 0 18px; } .keys { gap: 16px; } }

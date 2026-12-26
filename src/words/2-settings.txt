@@ -360,6 +360,26 @@ it Iter non riesce a leggere questo file. Deve essere un file WireGuard, che fin
 nl Iter kan dit bestand niet lezen. Het moet een WireGuard-bestand zijn, dat eindigt op .conf. Er is niets bewaard.
 de Iter kann diese Datei nicht lesen. Es muss eine WireGuard-Datei sein, die auf .conf endet. Nichts wurde behalten.
 
+[co.nodns]
+en This file names no DNS server, so the names of sites would be looked up outside the tunnel. Nothing was kept. Make a new file that names one.
+fr Ce fichier n'indique aucun serveur DNS : les noms des sites seraient recherchés en dehors du tunnel. Rien n'a été gardé. Créez un nouveau fichier qui en indique un.
+ht Fichye sa a pa bay okenn sèvè DNS: yo t ap chèche non sit yo deyò tinèl la. Anyen pa rete. Fè yon nouvo fichye ki bay youn.
+es Este archivo no indica ningún servidor DNS: los nombres de los sitios se buscarían fuera del túnel. No se guardó nada. Crea un archivo nuevo que indique uno.
+pt Este arquivo não indica nenhum servidor DNS: os nomes dos sites seriam procurados fora do túnel. Nada foi guardado. Crie um novo arquivo que indique um.
+it Questo file non indica alcun server DNS: i nomi dei siti sarebbero cercati fuori dal tunnel. Non è stato conservato nulla. Crea un nuovo file che ne indichi uno.
+nl Dit bestand noemt geen DNS-server: de namen van sites zouden buiten de tunnel worden opgezocht. Er is niets bewaard. Maak een nieuw bestand dat er een noemt.
+de Diese Datei nennt keinen DNS-Server: Die Namen der Websites würden außerhalb des Tunnels nachgeschlagen. Nichts wurde behalten. Erstelle eine neue Datei, die einen nennt.
+
+[co.other]
+en This is not a {company} file. Choose the company it comes from above, then load it there. Nothing was kept.
+fr Ce n'est pas un fichier de {company}. Choisissez plus haut le fournisseur dont il vient, puis chargez-le là. Rien n'a été gardé.
+ht Sa a se pa yon fichye {company}. Chwazi konpayi li soti a pi wo a, epi chaje l la. Anyen pa rete.
+es Este no es un archivo de {company}. Elige arriba el proveedor del que viene y cárgalo ahí. No se guardó nada.
+pt Este não é um arquivo de {company}. Escolha acima o provedor de onde ele vem e carregue-o ali. Nada foi guardado.
+it Questo non è un file di {company}. Scegli qui sopra il fornitore da cui viene e caricalo lì. Non è stato conservato nulla.
+nl Dit is geen bestand van {company}. Kies hierboven de aanbieder waar het vandaan komt en laad het daar. Er is niets bewaard.
+de Das ist keine Datei von {company}. Wähle oben den Anbieter, von dem sie stammt, und lade sie dort. Nichts wurde behalten.
+
 [co.remove]
 en Remove this file
 fr Retirer ce fichier

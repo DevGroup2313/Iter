@@ -66,5 +66,7 @@
       ]);
     }
   };
-  I.on("said", function (m) { if (I.sheet.now() !== "settings") return; var w = m.what === "loaded" ? "co.loaded" : m.what === "removed" ? "co.removed" : m.what === "bad" ? "co.bad" : m.what === "nolist" ? "co.list.fail" : ""; if (w) { I.page.say(I.t(w)); if (m.what === "bad" || m.what === "nolist") I.sound.play("no"); else I.sound.play("seat"); } });
+  /* what became of a file or a list; a file or a key that was not taken is said at more length */
+  var SAID = { loaded: "co.loaded", removed: "co.removed", bad: "co.bad", nodns: "co.nodns", other: "co.other", nolist: "co.list.fail" };
+  I.on("said", function (m) { if (I.sheet.now() !== "settings" || !SAID.hasOwnProperty(m.what)) return; I.page.say(I.t(SAID[m.what], { company: I.COMPANIES.mullvad })); I.sound.play(m.what === "loaded" || m.what === "removed" ? "seat" : "no"); });
 })();

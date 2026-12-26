@@ -68,8 +68,9 @@
   P.nosrv = function (c) { I.sound.play("no"); say(I.t("home.nosrv"), I.t("home.nosrv.p", { company: I.companyName() || "Mullvad" }), c); };
   var sayT = 0;
   function say(a, b, c) {
-    if (!dom.say) return; clearTimeout(sayT); clear(dom.say); add(dom.say, [c ? I.flag(c) : null, h("span", null, [h("b", null, c ? I.country(c) + ": " + a.charAt(0).toLowerCase() + a.slice(1) : a), b ? " " + b : null])]);
-    dom.say.hidden = false; dom.say.classList.remove("on"); void dom.say.offsetWidth; dom.say.classList.add("on"); sayT = setTimeout(function () { dom.say.classList.remove("on"); }, 5200);
+    if (!dom.say) return; clearTimeout(sayT); clear(dom.say); var over = I.sheet.now() ? document.querySelector(".sheet") : null, at = over || dom.stage; dom.say.classList.toggle("over", !!over); if (dom.say.parentNode !== at) at.appendChild(dom.say);   /* over an open sheet, not behind it */
+    add(dom.say, [c ? I.flag(c) : null, h("span", null, [h("b", null, c ? I.country(c) + ": " + a.charAt(0).toLowerCase() + a.slice(1) : a), b ? " " + b : null])]);
+    dom.say.hidden = false; dom.say.classList.remove("on"); void dom.say.offsetWidth; dom.say.classList.add("on"); sayT = setTimeout(function () { dom.say.classList.remove("on"); }, Math.max(5200, 2400 + 62 * dom.say.textContent.length));   /* long enough to be read */
   }
   P.say = say;
 
@@ -151,6 +152,8 @@
   }
   I.on("lang", function () { if (!dom.stage) return; words(); lands(false); control(false); });
   I.on("choice", function (how) { if (dom.stage) stand(how === "prev" ? "right" : "left"); });
-  I.on("tunnel", function () { if (dom.stage) stand(); }); ["files", "served", "set:company"].forEach(function (w) { I.on(w, function () { if (dom.stage) { lands(true); stand(); } }); });
+  I.on("tunnel", function () { if (!dom.stage) return; stand(); if (T.err && T.state === "on" && I.has(T.err)) { say(I.t(T.err)); I.sound.play("no"); } });   /* a move that could not begin leaves everything as it was */
+  I.on("pick", function (c) { if (!dom.stage) return; I.sheet.close(); if (I.served().indexOf(c) >= 0) I.choose(c, "pick"); else P.nosrv(c); });
+  ["files", "served", "set:company"].forEach(function (w) { I.on(w, function () { if (dom.stage) { lands(true); stand(); } }); });
   I.on("set:control", function () { if (dom.stage) control(true); });
 })();

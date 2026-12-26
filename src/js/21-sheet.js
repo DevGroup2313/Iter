@@ -29,4 +29,15 @@
   S.again = function () { if (now) fill(true); }; S.now = function () { return now; };
   I.on("open", function (n) { S.open(n); });
   ["lang", "files", "served", "wifi", "device", "set:company"].forEach(function (w) { I.on(w, function () { S.again(); }); });
+
+  /* a question that wants an answer before anything is done. The quiet key, Escape and a press beside it all mean no */
+  I.pose = function (title, words, yes, fn) {
+    if (document.querySelector(".pose")) return; var from = document.activeElement, over = false;
+    function done(v) { if (over) return; over = true; window.removeEventListener("keydown", keys, true); d.classList.add("gone"); setTimeout(function () { d.remove(); }, I.calm() ? 0 : 260); if (from && from.isConnected) from.focus({ preventScroll: true }); I.sound.play(v ? "seat" : "tap"); if (v) fn(); }
+    var no = h("button.key.pop", { type: "button", onclick: function () { done(false); } }, [h("span", null, I.t("cancel"))]), go = h("button.key.pop", { type: "button", onclick: function () { done(true); } }, [h("span", null, yes)]);
+    function keys(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? go : no).focus(); } }
+    var d = h("div.pose", { role: "alertdialog", "aria-modal": "true", "aria-labelledby": "poseH", "aria-describedby": "poseP", onpointerdown: function (e) { if (e.target === d) done(false); } }, [h("div.posecard", null, [h("span.seal", { "aria-hidden": "true" }), h("h2#poseH", null, title), h("p#poseP", null, words), h("div.row.end", null, [no, go])])]);
+    document.body.appendChild(d); window.addEventListener("keydown", keys, true); I.sound.play("page"); no.focus({ preventScroll: true });
+  };
+  I.on("quit", function () { if (I.tunnel.state === "off") I.ask("quit"); else I.pose(I.t("tray.quit"), I.t("tray.quit.ask"), I.t("tray.quit"), function () { I.ask("quit"); }); });
 })();
