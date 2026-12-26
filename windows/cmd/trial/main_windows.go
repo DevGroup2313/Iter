@@ -85,7 +85,8 @@ type trial struct {
 	held  atomic.Bool
 	out   atomic.Int64 // how often something got out while everything should have been held
 	tries atomic.Int64
-	free  atomic.Int64 // how often something got out while nothing should have been
+	free  atomic.Int64                 // how often something got out while nothing should have been
+	were  map[[2]netip.AddrPort]string // the connections that were open when the internet was held, and whose they are
 }
 
 func (t *trial) print(a ...any) {

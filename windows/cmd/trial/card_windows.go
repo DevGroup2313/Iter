@@ -14,6 +14,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -167,9 +169,8 @@ func (x packet) String() string {
 	return fmt.Sprintf("kind %d", x.kind)
 }
 
-// left ends that, and says whether anything left this computer for anywhere but home, other than through the tunnel; old is the door of a
-// connection that was open before Iter, and that went on speaking all the while.
-func (t *trial) left(file string, old uint16) {
+// left ends that, and says whether anything left this computer for anywhere but home, other than through the tunnel.
+func (t *trial) left(file string) {
 	said, err := monitor("stop")
 	card := strings.TrimSuffix(file, ".etl") + ".pcapng"
 	if err == nil {
@@ -183,8 +184,9 @@ func (t *trial) left(file string, old uint16) {
 		}
 		return false
 	}
-	seen, tunnel, resets, spoke, home := 0, 0, 0, 0, map[string]int{}
+	seen, tunnel, resets, home := 0, 0, 0, map[string]int{}
 	var away []string
+	past := map[[2]netip.AddrPort]bool{} // the connections of what got past
 	var all int
 	if err == nil {
 		all, err = packets(card, func(at time.Time, p []byte) {
@@ -203,9 +205,7 @@ func (t *trial) left(file string, old uint16) {
 				resets++
 			default:
 				away = append(away, fmt.Sprintf("%.2f s: %s door %d to %s %s", at.Sub(t.t0).Seconds(), x.from, x.door[0], x.to, x))
-				if x.door[0] == old {
-					spoke++
-				}
+				past[[2]netip.AddrPort{netip.AddrPortFrom(x.from, x.door[0]), netip.AddrPortFrom(x.to, x.door[1])}] = true
 			}
 		})
 	}
@@ -226,22 +226,92 @@ func (t *trial) left(file string, old uint16) {
 	sort.Strings(l)
 	slices.Reverse(l)
 	t.print("to its own network:", strings.Join(l[:min(len(l), 12)], "; "))
-	t.ok(spoke == 0, "a connection that was open before Iter, and went on speaking, said nothing more to the outside", spoke)
 	t.ok(len(away) == 0 && seen > 100, fmt.Sprintf("the network card itself: %d packets while the internet was held, %d on their way into the tunnel, %d from this computer to its own network, and %d past the tunnel to anywhere else, beside %d empty resets", seen, tunnel, n, len(away), resets), len(away))
 	for _, x := range away[:min(len(away), 60)] {
 		t.print("  ", x)
 	}
+	for c := range past {
+		whose := "not among those that were open when the internet was held"
+		if o, is := t.were[c]; is {
+			whose = "open before Iter: " + o
+		}
+		t.print("the connection", c[0], "to", c[1], "was", whose, "- all that passed on it:")
+		lines := 0
+		_, _ = packets(card, func(at time.Time, p []byte) {
+			x := read(p)
+			a, b := netip.AddrPortFrom(x.from, x.door[0]), netip.AddrPortFrom(x.to, x.door[1])
+			if ((a == c[0] && b == c[1]) || (a == c[1] && b == c[0])) && lines < 40 {
+				lines++
+				t.print(fmt.Sprintf("     %.4f s: %s to %s %s", at.Sub(t.t0).Seconds(), a, b, x))
+			}
+		})
+	}
 }
 
-// nag goes on speaking on a connection that was open before Iter was, as a program that knows nothing of it would.
-func (t *trial) nag(c net.Conn) {
-	defer c.Close()
-	for i := 0; ; i++ {
-		_ = c.SetWriteDeadline(time.Now().Add(2 * time.Second))
-		if _, err := c.Write([]byte(strings.Repeat("is anybody still there? ", 8))); err != nil {
-			t.print("the old connection ended after", i, "words:", err)
-			return
+// remember keeps which connections are open now, and whose they are: Windows' own list.
+func (t *trial) remember() {
+	t.were = map[[2]netip.AddrPort]string{}
+	b, err := exec.Command("powershell", "-NoProfile", "-Command", `Get-NetTCPConnection -State Established | ForEach-Object { "$($_.LocalAddress) $($_.LocalPort) $($_.RemoteAddress) $($_.RemotePort) $((Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName) since $($_.CreationTime.ToUniversalTime().ToString('HH:mm:ss'))" }`).Output()
+	if err != nil {
+		t.print("Windows does not say which connections are open:", err)
+		return
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		w := strings.SplitN(strings.TrimSpace(line), " ", 5)
+		if len(w) < 5 {
+			continue
 		}
-		time.Sleep(250 * time.Millisecond)
+		here, e1 := netip.ParseAddrPort(net.JoinHostPort(w[0], w[1]))
+		there, e2 := netip.ParseAddrPort(net.JoinHostPort(w[2], w[3]))
+		if e1 == nil && e2 == nil {
+			t.were[[2]netip.AddrPort{here, there}] = w[4]
+		}
+	}
+}
+
+// crowd is a number of connections that were open before Iter was, held by a program that knows nothing of it. Each has its own moment to
+// speak while the internet is held, so that every one of them is, at that moment, a connection that Windows judged long ago.
+type crowd struct {
+	many []net.Conn
+	said sync.WaitGroup
+	cut  atomic.Int64
+}
+
+func (t *trial) gather(n int) *crowd {
+	c := &crowd{}
+	for i := range n {
+		at := []string{"1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4", "9.9.9.9"}[i%5]
+		kind, door := "tcp4", "443"
+		if i%4 == 3 {
+			kind = "udp4" // as browsers speak to many sites now
+		}
+		x, err := net.DialTimeout(kind, net.JoinHostPort(at, door), 4*time.Second)
+		if err != nil {
+			continue
+		}
+		if kind == "udp4" {
+			_, _ = x.Write([]byte("a first word")) // a connection of this kind begins with one
+		}
+		c.many = append(c.many, x)
+	}
+	return c
+}
+
+// speak lets each of them say something at its own moment within the time given.
+func (c *crowd) speak(during time.Duration) {
+	for i, x := range c.many {
+		c.said.Add(1)
+		time.AfterFunc(during*time.Duration(i+1)/time.Duration(len(c.many)+1), func() {
+			defer c.said.Done()
+			for range 4 {
+				_ = x.SetWriteDeadline(time.Now().Add(time.Second))
+				if _, err := x.Write([]byte(strings.Repeat("is anybody still there? ", 16))); err != nil {
+					c.cut.Add(1)
+					break
+				}
+				time.Sleep(200 * time.Millisecond)
+			}
+			_ = x.Close()
+		})
 	}
 }

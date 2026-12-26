@@ -164,10 +164,11 @@ func run(dir string) {
 	s, _, ok := t.after(m, "state", 4*time.Second, `"err":"err.nofile"`)
 	t.ok(ok, "a country without a file: the service says so", s)
 
-	old, err := net.DialTimeout("tcp4", "1.1.1.1:443", 5*time.Second)
-	if !t.ok(err == nil, "a connection to a site is open before Iter is", err) {
+	before := t.gather(60)
+	if !t.ok(len(before.many) > 40, fmt.Sprintf("%d connections to sites are open before Iter is", len(before.many))) {
 		return
 	}
+	t.remember()
 	m = connect("FR")
 	_, _, ok = t.after(m, "state", 4*time.Second, `"state":"opening"`)
 	t.ok(ok, "opening is said")
@@ -177,7 +178,7 @@ func run(dir string) {
 	}
 	t.held.Store(true)
 	card := t.listen(dir)
-	go t.nag(old)
+	before.speak(40 * time.Second)
 	if !arrive(m, "FR", 25*time.Second, "the tunnel to the first server is open") {
 		return
 	}
@@ -265,7 +266,9 @@ func run(dir string) {
 	through("51820", "which was there all the while")
 
 	// ---------- off ----------
-	t.left(card, old.LocalAddr().(*net.TCPAddr).AddrPort().Port())
+	before.said.Wait()
+	t.print("of the", len(before.many), "connections from before, Windows itself ended", before.cut.Load())
+	t.left(card)
 	out, tries := t.out.Load(), t.tries.Load()
 	t.ok(out == 0 && tries > 500, fmt.Sprintf("in all this time %d tries to get around the tunnel, and %d that did", tries, out))
 	off := func(what string) {
