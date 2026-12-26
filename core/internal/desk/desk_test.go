@@ -46,8 +46,8 @@ func TestADay(t *testing.T) {
 	var heard []string
 	hear := func(x any) { b, _ := json.Marshal(x); heard = append(heard, string(b)) }
 	d := &Desk{Keep: k, Platform: "win", All: hear, Changed: func() {}, Read: func() (relays.List, error) { return relays.List{}, errors.New("no") }}
-	done := make(chan bool, 1)
-	d.Later = func(f func()) { f(); done <- true }
+	later := make(chan func(), 1) // as in the programs: what another thread has found is told on the brain's own
+	d.Later = func(f func()) { later <- f }
 	d.Brain = brain.New(&here{}, k, func(s brain.Status) { hear(StateOf(s)) })
 	say := func(m map[string]any) string {
 		heard = nil
@@ -87,7 +87,7 @@ func TestADay(t *testing.T) {
 	has(say(map[string]any{"t": "when", "when": "wifi"}), `"when":"wifi"`)
 	has(say(map[string]any{"t": "seal", "on": false}), `"seal":false`)
 	say(map[string]any{"t": "list", "company": "mullvad"})
-	<-done
+	(<-later)()
 	has(strings.Join(heard, "\n"), `"what":"nolist"`)
 	has(say(map[string]any{"t": "quit"}), `"state":"closing"`, `"state":"off"`, `{"list":[],"t":"files"}`) // it was held in memory only
 }
