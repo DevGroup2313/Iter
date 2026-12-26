@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   look:
+    if: ${{ contains(github.event.head_commit.message, '[look]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -20,9 +21,18 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Look
-        if: ${{ contains(github.event.head_commit.message, '[look]') }}
-        run: bash mac/trial/look.sh
-      - name: Whether the block holds what Apple's own network library has open
-        if: ${{ contains(github.event.head_commit.message, '[reach]') }}
-        run: bash mac/trial/reach.sh
+      - run: bash mac/trial/look.sh
+
+  reach:       # whether the block holds what Apple's own network library has open: each way of holding on a machine of its own
+    if: ${{ contains(github.event.head_commit.message, '[reach]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+        way: [switch, forget, start]
+    name: ${{ matrix.way }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash mac/trial/reach.sh ${{ matrix.way }}

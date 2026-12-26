@@ -1,0 +1,188 @@
+// ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+
+// Package road is what the Mac knows of its ways out: its network cards, and the table that says which of them leads where.
+package road
+
+import (
+	"net"
+	"net/netip"
+	"strings"
+	"unsafe"
+
+	"golang.org/x/net/route"
+	"golang.org/x/sys/unix"
+)
+
+// Way is a way to the whole internet: a road for everything, or one of the two halves that VPNs lay in its place.
+type Way struct {
+	Card int        // the number of its network card
+	Name string     // and its name
+	Gate netip.Addr // the next machine on it, if it is named by an address
+	Six  bool       // for IPv6
+	Half bool
+	VPN  bool // the card is not a real one
+}
+
+// Ways reads them from the Mac's table, but for those of one card (Iter's own). A road that only a program naming the card would take
+// is not among them: the Mac's own programs have several of those.
+func Ways(but string) []Way {
+	table, err := route.FetchRIB(unix.AF_UNSPEC, route.RIBTypeRoute, 0)
+	if err != nil {
+		return nil
+	}
+	messages, err := route.ParseRIB(route.RIBTypeRoute, table)
+	if err != nil {
+		return nil
+	}
+	var out []Way
+	for _, x := range messages {
+		m, ok := x.(*route.RouteMessage)
+		if !ok || m.Flags&unix.RTF_UP == 0 || m.Flags&(unix.RTF_IFSCOPE|unix.RTF_HOST|unix.RTF_REJECT|unix.RTF_BLACKHOLE) != 0 {
+			continue
+		}
+		w := Way{Card: m.Index}
+		if to, bits := place(m.Addrs); bits > 1 || !to.IsValid() || (bits == 0 && !to.IsUnspecified()) {
+			continue
+		} else {
+			w.Six, w.Half = to.Is6(), bits == 1
+		}
+		c, err := net.InterfaceByIndex(m.Index)
+		if err != nil || c.Name == but || c.Flags&net.FlagUp == 0 || c.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+		w.Name, w.VPN = c.Name, virtual(c)
+		if len(m.Addrs) > unix.RTAX_GATEWAY {
+			w.Gate = address(m.Addrs[unix.RTAX_GATEWAY])
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+func address(a route.Addr) netip.Addr {
+	switch a := a.(type) {
+	case *route.Inet4Addr:
+		return netip.AddrFrom4(a.IP)
+	case *route.Inet6Addr:
+		return netip.AddrFrom16(a.IP)
+	}
+	return netip.Addr{}
+}
+
+// place is where a road leads: an address, and how many of its bits count.
+func place(a []route.Addr) (netip.Addr, int) {
+	if len(a) <= unix.RTAX_NETMASK {
+		return netip.Addr{}, 0
+	}
+	bits := 0
+	for _, b := range address(a[unix.RTAX_NETMASK]).AsSlice() {
+		for ; b&0x80 != 0; b <<= 1 {
+			bits++
+		}
+	}
+	return address(a[unix.RTAX_DST]), bits
+}
+
+func virtual(c *net.Interface) bool {
+	for _, w := range []string{"utun", "ppp", "ipsec", "tun", "tap", "gif", "stf"} {
+		if strings.HasPrefix(c.Name, w) {
+			return true
+		}
+	}
+	return false
+}
+
+// Real is the way out that Iter's sealed packets take: the first whole road by a real card, or one that another VPN has taken, if there
+// is no other. Its Card is 0 if there is none at all.
+func Real(ways []Way, six bool) Way {
+	var second Way
+	for _, w := range ways {
+		if w.Half || w.Six != six {
+			continue
+		}
+		if !w.VPN {
+			return w
+		}
+		if second.Card == 0 {
+			second = w
+		}
+	}
+	return second
+}
+
+// Wifi says whether a network card is the Mac's Wi-Fi.
+func Wifi(name string) bool {
+	s, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM, 0)
+	if err != nil {
+		return false
+	}
+	defer unix.Close(s)
+	var r struct { // struct ifreq
+		name [16]byte
+		kind uint32
+		_    [12]byte
+	}
+	if len(name) >= len(r.name) {
+		return false
+	}
+	copy(r.name[:], name)
+	const ask, wifi = 0xc02069ad, 3 // SIOCGIFFUNCTIONALTYPE, IFRTYPE_FUNCTIONAL_WIFI_INFRA
+	_, _, no := unix.Syscall(unix.SYS_IOCTL, uintptr(s), ask, uintptr(unsafe.Pointer(&r)))
+	return no == 0 && r.kind == wifi
+}
+
+// Neighbour is the hardware's own number of a machine on the same network, if the Mac has spoken with it.
+func Neighbour(card int, a netip.Addr) string {
+	family := unix.AF_INET
+	if a.Is6() {
+		family = unix.AF_INET6
+	}
+	table, err := route.FetchRIB(family, route.RIBType(unix.NET_RT_FLAGS), unix.RTF_LLINFO)
+	if err != nil {
+		return ""
+	}
+	messages, err := route.ParseRIB(route.RIBType(unix.NET_RT_FLAGS), table)
+	if err != nil {
+		return ""
+	}
+	for _, x := range messages {
+		m, ok := x.(*route.RouteMessage)
+		if !ok || m.Index != card || len(m.Addrs) <= unix.RTAX_GATEWAY || address(m.Addrs[unix.RTAX_DST]) != a.WithZone("") {
+			continue
+		}
+		if l, ok := m.Addrs[unix.RTAX_GATEWAY].(*route.LinkAddr); ok && len(l.Addr) > 0 {
+			return net.HardwareAddr(l.Addr).String()
+		}
+	}
+	return ""
+}
+
+// Watch calls changed whenever the table or a card has changed.
+func Watch(changed func()) error {
+	s, err := unix.Socket(unix.AF_ROUTE, unix.SOCK_RAW, unix.AF_UNSPEC)
+	if err != nil {
+		return err
+	}
+	unix.CloseOnExec(s)
+	go func() {
+		b := make([]byte, 4096)
+		for {
+			n, err := unix.Read(s, b)
+			if err != nil {
+				if err == unix.EINTR || err == unix.ENOBUFS {
+					changed()
+					continue
+				}
+				return
+			}
+			if n < 4 {
+				continue
+			}
+			switch b[3] {
+			case unix.RTM_ADD, unix.RTM_DELETE, unix.RTM_CHANGE, unix.RTM_NEWADDR, unix.RTM_DELADDR, unix.RTM_IFINFO, unix.RTM_IFINFO2:
+				changed()
+			}
+		}
+	}()
+	return nil
+}
