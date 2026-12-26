@@ -1,0 +1,165 @@
+name: Iter for the Fire tablet
+
+# Builds Iter's page and its app for the Fire tablet and other Android tablets, tries that same file on three Android emulators with a
+# real tunnel to a made-up server beside each (fire/trial), and puts it on the Releases page and in builds/.
+# A commit whose message holds [trial] does all of that but the last step.
+#
+# SIGNING. Android installs a new version over an old one only when both carry the same key. The lasting key is kept as two secrets of the
+# repository, ITER_ANDROID_KEY (the PKCS #12 key file, in base64) and ITER_ANDROID_KEY_PASSWORD; it never enters the repository, which is
+# public. Until they exist, each build is signed with a key made for that build alone: a newer one installs only once the older is removed,
+# and the WireGuard files are then loaded again.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'tools/words.py'
+      - 'build.py'
+      - 'core/**'
+      - 'fire/**'
+      - 'release/publish.py'
+      - 'LICENCE.txt'
+      - 'THIRD_PARTY_NOTICES.txt'
+      - '.github/workflows/fire.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fire-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      note: ${{ steps.sign.outputs.note }}
+    steps:
+      - name: Get the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
+
+      - name: Build the page and the app
+        env:
+          GOTOOLCHAIN: go1.27.5
+        run: |
+          python3 -I build.py
+          java -version; (cd fire && go version)
+          python3 -I fire/build.py
+          mkdir -p "$RUNNER_TEMP/out"
+          cd fire && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/out/world" ./cmd/world && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/out/probe" ./cmd/probe
+
+      - name: Check the app's parts one by one
+        env:
+          GOTOOLCHAIN: go1.27.5
+        run: |
+          for part in core fire; do (cd $part && go vet ./... && go test -race ./...); done
+
+      - name: Sign it
+        id: sign
+        env:
+          KEY_B64: ${{ secrets.ITER_ANDROID_KEY }}
+          KEY_PASS: ${{ secrets.ITER_ANDROID_KEY_PASSWORD }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | grep -v -i -E "rc|beta" | sort -V | tail -n 1)
+          APK="$RUNNER_TEMP/out/Iter-Android-Fire.apk"; KEY="$RUNNER_TEMP/key.p12"
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > "$KEY"
+            ALIAS=$(keytool -list -keystore "$KEY" -storetype PKCS12 -storepass "$KEY_PASS" | grep -i PrivateKeyEntry | head -n 1 | cut -d, -f1)
+            echo "note=signed with Iter's lasting key: installs over the build before" >> "$GITHUB_OUTPUT"
+          else
+            KEY_PASS=$(openssl rand -hex 24); ALIAS=iter
+            keytool -genkeypair -keystore "$KEY" -storetype PKCS12 -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 10000 \
+              -dname "CN=Iter (one-build key)" -storepass "$KEY_PASS" -keypass "$KEY_PASS" 2>/dev/null
+            echo "note=signed with a one-build key: remove an earlier Iter before installing" >> "$GITHUB_OUTPUT"
+            echo "::warning::No lasting signing key in the repository's secrets: this app is signed with a key made for this build alone."
+          fi
+          "$BT/apksigner" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias "$ALIAS" --ks-pass "pass:$KEY_PASS" --key-pass "pass:$KEY_PASS" --out "$APK" fire/out/Iter.apk
+          rm -f "$KEY" "$APK.idsig"
+          "$BT/apksigner" verify --verbose "$APK" | head -n 8
+          "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application:|native-code)"
+          unzip -p "$APK" assets/Iter.html | cmp - app/Iter.html && echo "the page inside is the page that was built"
+          ls -l "$RUNNER_TEMP/out"
+
+      - name: Keep the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: app
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  trial:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 30, 28]        # Android 14; 11, as Fire OS 8; 9, as Fire OS 7
+    name: trial on Android API ${{ matrix.api }}
+    steps:
+      - name: Get the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
+
+      - name: Fetch the app and start an Android tablet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API: ${{ matrix.api }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n app -D "$RUNNER_TEMP/app" & FETCH=$!
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo ip addr add 198.51.100.7/32 dev lo
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; IMAGE="system-images;android-$API;default;x86_64"
+          yes 2>/dev/null | "$T/sdkmanager" --licenses > /dev/null || true
+          for i in 1 2 3; do "$T/sdkmanager" --install platform-tools emulator "$IMAGE" > "$RUNNER_TEMP/sdk.txt" 2>&1 && break; tail -n 5 "$RUNNER_TEMP/sdk.txt"; sleep $((i * 10)); done
+          echo no | "$T/avdmanager" --silent create avd --force --name iter --package "$IMAGE" > /dev/null
+          AVD=$(find "$HOME" "${ANDROID_AVD_HOME:-$HOME/.android/avd}" -path '*iter.avd/config.ini' 2>/dev/null | head -n 1)
+          printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1200 hw.lcd.density=240 hw.initialOrientation=landscape hw.ramSize=4096 hw.cpu.ncore=3 hw.gpu.enabled=yes hw.gpu.mode=swiftshader_indirect hw.keyboard=yes disk.dataPartition.size=2048M >> "$AVD"
+          mkdir -p "$HOME/.android" && echo "GLESDynamicVersion = on" >> "$HOME/.android/advancedFeatures.ini"
+          "$ANDROID_HOME/emulator/emulator" -version | head -n 1
+          nohup "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"; export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          wait $FETCH; chmod +x "$RUNNER_TEMP/app/world" "$RUNNER_TEMP/app/probe"
+          timeout 90 adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          echo "up after about $((i * 2)) s"; tail -n 5 "$RUNNER_TEMP/emulator.txt"
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+
+      - name: Try it as a person would, with another app that tries to get out
+        timeout-minutes: 22
+        run: python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots"
+
+      - name: Keep the photographs and what was written down
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: tablet-${{ matrix.api }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish:
+    needs: [build, trial]
+    if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[trial]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Get the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
+
+      - name: Put the app on the Releases page and in builds/
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTE: ${{ needs.build.outputs.note }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n app -D "$RUNNER_TEMP/app"
+          python3 release/publish.py "$RUNNER_TEMP/app/Iter-Android-Fire.apk" "Fire tablet" "$NOTE; a real tunnel opened, held and closed on GitHub's Android emulators"

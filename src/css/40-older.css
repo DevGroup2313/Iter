@@ -1,0 +1,15 @@
+/* an older web view, as some tablets have, cannot mix two colours: the same cards, in the two colours themselves */
+@supports not (color: color-mix(in srgb, #ffffff, #000000)) {
+  .box, .card, .chapter { background: linear-gradient(180deg, var(--A), var(--B)); }
+  .dial::before { background: radial-gradient(circle at 34% 24%, var(--A), var(--B)); }
+}
+/* and one from before the summer of 2020 keeps no distance between things in a row: the same distances, as margins */
+@supports not (all: revert) {
+  .key > * + *, .capsule > * + *, .landtag > * + *, .find > * + *, .tabs > * + *, .pills > * + *, .pills .choice > * + *, .lp-head > * + * { margin-left: 9px; }
+  .land > * + *:not(.bead), .files li > * + *, .lp-row > * + *, .state > * + *, .row > * + *, .box h2 > * + * { margin-left: 10px; }
+  .mark > * + *, .mark .name > * + *, .say > * + *, .facts li > * + *, .lever > * + *, .fold-k > * + *, .tickbox > * + *, .sheet > header > * + *, .choice > * + *:not(.bead), .acted > * + * { margin-left: 12px; }
+  .who > * + *, .top > * + *, .doorhead > * + *, .about > * + * { margin-left: 15px; }
+  .keys > * + * { margin-left: 18px; }
+  .arts .choice > * + *:not(.bead) { margin-left: 0; margin-top: 12px; }
+  .side > * + * { margin-top: 16px; }
+}

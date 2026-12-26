@@ -18,7 +18,7 @@
     if (e.pointerType === "touch") return; var k = e.target.closest && e.target.closest("[data-tip]"); if (k === now) return; hide(); if (!k) return;
     due = setTimeout(function () { show(k); }, Date.now() - warm < 400 ? 60 : 480);
   });
-  document.addEventListener("focusin", function (e) { var k = e.target; if (k.matches && k.matches("[data-tip]:focus-visible")) { hide(); show(k); } });
+  document.addEventListener("focusin", function (e) { var k = e.target; try { if (k.matches && k.matches("[data-tip]:focus-visible")) { hide(); show(k); } } catch (x) { } });   /* an older web view does not know those words */
   document.addEventListener("focusout", hide); document.addEventListener("pointerdown", hide, true); document.addEventListener("scroll", hide, true);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
 })();

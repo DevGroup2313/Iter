@@ -28,6 +28,10 @@ IN THE PROGRAMS FOR WINDOWS
   go-webview2 1.0.23, copyright (c) 2020 John Chadwick, some portions copyright (c) 2017 Serge Zaitsev (MIT licence).
   Go and its packages x/crypto, x/sys and x/text, copyright 2009 The Go Authors (BSD licence).
 
+IN THE APP FOR THE FIRE TABLET
+  wireguard-go, copyright (C) 2017-2025 WireGuard LLC (MIT licence): the tunnel, inside Iter's own library.
+  Go and its packages x/crypto, x/net and x/sys, copyright 2009 The Go Authors (BSD licence).
+
 THE LIST OF SERVERS
   The countries that Mullvad serves are read from its own public list. Mullvad is a trade mark of Mullvad VPN AB, and Proton VPN of
   Proton AG. Neither has made, checked or approved Iter. "WireGuard" is a registered trade mark of Jason A. Donenfeld.

@@ -1,0 +1,469 @@
+// ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+package app.iter.tunnel;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.net.VpnService;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.Manifest;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.os.ParcelFileDescriptor;
+import android.provider.Settings;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyPermanentlyInvalidatedException;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import javax.crypto.AEADBadTagException;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+/**
+ * Android's half of Iter: it does what the other half (Core) asks of the tablet, and tells it what the tablet has to say.
+ * The tunnel's network stands from the first "hold" to "let": while nobody reads from it, what goes into it goes nowhere, and that is
+ * the block. Every new one is laid before the old one is taken away, so there is never a moment between two of them.
+ */
+final class Hub {
+    static final String TAG = "Iter";
+    static final String OFF = "app.iter.tunnel.OFF", NET = "app.iter.tunnel.NET";
+    private static final int SEAL = 1;
+    private static Hub one;
+
+    /** Whether Iter writes down what it does: only while a tester asks for it from a computer (adb shell setprop log.tag.Iter DEBUG). */
+    static final boolean loud = Log.isLoggable(TAG, Log.DEBUG);
+
+    static void note(String s, Throwable e) { if (loud) Log.w(TAG, s, e); }
+
+    static synchronized Hub of(Context c) {
+        if (one == null) one = new Hub(c.getApplicationContext());
+        return one;
+    }
+
+    private final Context c;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService road = Executors.newSingleThreadExecutor();    // the tunnel's network: one thing after the other
+    private final ExecutorService work = Executors.newCachedThreadPool();        // whatever may take its time
+    private final SharedPreferences kept;
+    private final ConnectivityManager net;
+
+    private Front front;                                                         // the page, if it is open (main thread)
+    private Tunnel service;                                                      // the VPN service, while it runs (guarded by this)
+    private volatile ParcelFileDescriptor laid;                                  // the tunnel's network (written on the road)
+    private volatile JSONObject state = new JSONObject();
+    private volatile Network under;                                              // the network the tablet is really on
+
+    private Hub(Context c) {
+        this.c = c;
+        kept = c.getSharedPreferences("tablet", Context.MODE_PRIVATE);
+        net = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+        boolean open = kept.getBoolean("on", false) && kept.getInt("start", -1) == starts();   // read before anything is written over it
+        File folder = new File(c.getFilesDir(), "keep");
+        folder.mkdirs();
+        Core.start(folder.getPath().getBytes(StandardCharsets.UTF_8), loud);
+        Thread t = new Thread(new Runnable() { @Override public void run() { listen(); } }, "iter");
+        t.setDaemon(true);
+        t.start();
+        watch();
+        if (open) awake("again");                                                // Android ended Iter while its tunnel was open, or a new version took its place
+    }
+
+    /** How often this tablet has been switched on: a tunnel that was open before the last time is not opened again by itself. */
+    private int starts() { return Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0); }
+
+    // ---------- the two roads ----------
+
+    static JSONObject word(String t) {
+        JSONObject m = new JSONObject();
+        put(m, "t", t);
+        return m;
+    }
+
+    static JSONObject put(JSONObject m, String k, Object v) {
+        try { m.put(k, v); } catch (JSONException e) { throw new IllegalArgumentException(e); }
+        return m;
+    }
+
+    void give(JSONObject m) { Core.give(m.toString().getBytes(StandardCharsets.UTF_8)); }
+
+    /** One of the page's own messages goes on to the other half. */
+    void pass(JSONObject m) { give(put(word("page"), "m", m)); }
+
+    private void listen() {
+        for (;;) {
+            final JSONObject m;
+            try {
+                m = new JSONObject(new String(Core.take(), StandardCharsets.UTF_8));
+            } catch (JSONException e) {
+                continue;
+            }
+            switch (m.optString("t")) {
+                case "page": toPage(m.optJSONObject("m")); break;
+                case "state": main.post(new Runnable() { @Override public void run() { stands(m); } }); break;
+                case "hold": case "open": road.execute(new Runnable() { @Override public void run() { lay(m); } }); break;
+                case "outside": road.execute(new Runnable() { @Override public void run() { outside(m); } }); break;
+                case "let": road.execute(new Runnable() { @Override public void run() { lift(); } }); break;
+                case "tidy": if (!m.optBoolean("held")) road.execute(new Runnable() { @Override public void run() { lift(); } }); break;
+                case "find": work.execute(new Runnable() { @Override public void run() { find(m); } }); break;
+                case "seal": case "unseal": work.execute(new Runnable() { @Override public void run() { crypt(m); } }); break;
+                default: note("not known: " + m.optString("t"), null);
+            }
+        }
+    }
+
+    private void answer(JSONObject to, JSONObject a) { give(put(a, "n", to.optInt("n"))); }
+
+    private static String why(Exception e) { return e.getClass().getSimpleName() + ": " + e.getMessage(); }
+
+    void toPage(final JSONObject m) {
+        main.post(new Runnable() { @Override public void run() { if (front != null) front.hear(m); } });
+    }
+
+    // ---------- the page's window ----------
+
+    void opened(Front f) { front = f; give(word("here")); looked(); }
+
+    void closed(Front f, boolean forGood) {
+        if (front == f) front = null;
+        if (forGood) give(word("gone"));
+    }
+
+    // ---------- the tunnel's network ----------
+
+    /** The VPN service, started if it is not there. */
+    private Tunnel service() throws InterruptedException {
+        synchronized (this) { if (service != null) return service; }
+        begin();
+        synchronized (this) {
+            for (long end = System.nanoTime() + 6_000_000_000L, left; service == null && (left = (end - System.nanoTime()) / 1_000_000L) > 0; ) wait(left);
+            return service;
+        }
+    }
+
+    private void begin() {
+        Intent i = new Intent(c, Tunnel.class);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
+
+    void began(Tunnel t) {
+        synchronized (this) { service = t; notifyAll(); }
+        later(6500);
+    }
+
+    synchronized void ended(Tunnel t) { if (service == t) service = null; }
+
+    private static int slash(String s) { return s.indexOf('/'); }
+
+    private void lay(JSONObject m) {
+        JSONObject a = word("answer");
+        boolean open = "open".equals(m.optString("t"));
+        try {
+            main.removeCallbacks(rest);
+            Tunnel t = service();
+            if (t == null) throw new IOException("the VPN service did not start");
+            VpnService.Builder b = t.new Builder();
+            b.setSession("Iter").setMtu(m.getInt("mtu")).setBlocking(true).setConfigureIntent(window());
+            if (Build.VERSION.SDK_INT >= 29) b.setMetered(false);
+            JSONArray l = m.getJSONArray("addresses");
+            for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addAddress(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
+            l = m.getJSONArray("names");
+            for (int i = 0; i < l.length(); i++) b.addDnsServer(InetAddress.getByName(l.getString(i)));
+            l = m.getJSONArray("routes");
+            for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addRoute(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
+            ParcelFileDescriptor p = b.establish();
+            if (p == null) {                                                     // the person took the permission back in Android's own settings
+                give(word("refused"));
+                throw new IOException("Android does not let Iter open a VPN");
+            }
+            ParcelFileDescriptor was = laid;
+            laid = p;
+            if (was != null) try { was.close(); } catch (IOException ignored) { }
+            if (open) put(a, "fd", p.dup().detachFd());
+            main.post(new Runnable() { @Override public void run() { seal(); } });
+        } catch (Exception e) {
+            note("the network was not laid", e);
+            put(a, "err", why(e));
+        }
+        answer(m, a);
+    }
+
+    private void lift() {
+        ParcelFileDescriptor p = laid;
+        laid = null;
+        if (p != null) try { p.close(); } catch (IOException ignored) { }
+        later(2500);
+    }
+
+    private void outside(JSONObject m) {
+        JSONObject a = word("answer");
+        Tunnel t;
+        synchronized (this) { t = service; }
+        JSONArray l = m.optJSONArray("fds");
+        boolean ok = t != null && l != null && l.length() > 0;
+        for (int i = 0; ok && i < l.length(); i++) ok = t.protect(l.optInt(i, -1));
+        if (!ok) put(a, "err", "the tunnel's own sockets could not be taken out of the tunnel");
+        answer(m, a);
+    }
+
+    /** Android has given the VPN to another app, or the person has ended it in Android's settings. */
+    void taken() {
+        road.execute(new Runnable() { @Override public void run() { give(word("taken")); lift(); } });
+    }
+
+    private void find(JSONObject m) {
+        JSONObject a = word("answer");
+        try {
+            Network n = under;
+            if (n == null) throw new IOException("no network");
+            JSONArray l = new JSONArray();
+            for (InetAddress x : n.getAllByName(m.optString("host"))) l.put(x.getHostAddress());
+            put(a, "list", l);
+        } catch (Exception e) {
+            put(a, "err", why(e));
+        }
+        answer(m, a);
+    }
+
+    // ---------- how things stand, and the seal at the top of the screen ----------
+
+    private void stands(JSONObject m) {
+        state = m;
+        String s = m.optString("state");
+        boolean on = "on".equals(s) || "lost".equals(s);
+        kept.edit().putBoolean("on", on).putInt("start", starts()).putString("when", m.optString("when")).apply();
+        arrivals("wifi".equals(m.optString("when")));
+        if (!m.optBoolean("waits")) waited = 0; else if (waited == 0) waited = SystemClock.elapsedRealtime();
+        if ("off".equals(s)) later(2500);
+        seal();
+    }
+
+    String when() { return kept.getString("when", "press"); }
+
+    boolean isOff() { return "off".equals(state.optString("state", "off")); }
+
+    private long linger, waited;                                                 // until then the service stays, though Iter is off; since then Iter waits for a way out
+
+    /** Looks, a little later, whether the service is still needed. */
+    private void later(final long ms) {
+        main.post(new Runnable() { @Override public void run() {
+            main.removeCallbacks(rest);
+            main.postDelayed(rest, Math.max(ms, linger - SystemClock.elapsedRealtime()));
+        } });
+    }
+
+    /** Nothing is open and nothing is awaited: the service ends. */
+    private final Runnable rest = new Runnable() {
+        @Override public void run() {
+            Tunnel t;
+            if (waited != 0 && isOff() && SystemClock.elapsedRealtime() - waited < 600_000) { main.postDelayed(rest, 15_000); return; }   // the internet is not there yet
+            synchronized (Hub.this) {
+                if (service == null || laid != null || !isOff()) return;
+                t = service;
+                service = null;
+            }
+            t.stopForeground(true);
+            t.stopSelf();
+        }
+    };
+
+    private void seal() {
+        Tunnel t;
+        synchronized (this) { t = service; }
+        if (t == null) return;
+        if (laid != null && !state.optBoolean("seal", true)) t.stopForeground(true);  // Android itself keeps the service while its network stands
+        else foreground(t);
+    }
+
+    void foreground(Tunnel t) {
+        try { t.startForeground(SEAL, notice()); } catch (RuntimeException e) { note("the seal could not be shown", e); }
+    }
+
+    private PendingIntent window() {
+        return PendingIntent.getActivity(c, 0, new Intent(c, Front.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private Notification notice() {
+        JSONObject s = state;
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            NotificationChannel ch = new NotificationChannel("seal", "Iter", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+            b = new Notification.Builder(c, "seal");
+        } else {
+            b = new Notification.Builder(c).setPriority(Notification.PRIORITY_LOW);
+        }
+        boolean off = isOff();
+        long since = s.optLong("since");
+        b.setSmallIcon(R.drawable.seal).setContentTitle(s.optString("text", "Iter")).setContentIntent(window()).setOngoing(true).setShowWhen(since > 0)
+            .setCategory(Notification.CATEGORY_SERVICE).setVisibility(Notification.VISIBILITY_PUBLIC).setColor("lost".equals(s.optString("state")) ? 0xffb0563f : 0xff2f4a8f);
+        if (since > 0) b.setWhen(since);
+        if (!off) {
+            PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(OFF, null, c, Woken.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            b.addAction(new Notification.Action.Builder(null, s.optString("off", "Off"), p).build());
+        }
+        return b.build();
+    }
+
+    // ---------- started by Android, not by a person ----------
+
+    /** The tablet was switched on, or has joined a network: Iter connects, if the person chose that it should. */
+    void awake(String word) {
+        try { if (VpnService.prepare(c) != null) return; } catch (RuntimeException e) { return; }
+        linger = SystemClock.elapsedRealtime() + 9000;                           // long enough to hear what network this is
+        try { begin(); } catch (RuntimeException e) { note("Android does not let Iter start now", e); return; }
+        give(word(word));
+    }
+
+    /** What Iter does by itself on other people's Wi-Fi, it must be woken for: Android tells it when a network arrives. */
+    private void arrivals(boolean on) {
+        if (on == kept.getBoolean("arrivals", false) && !(on && !asked)) return;
+        asked = true;
+        PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(NET, null, c, Woken.class), PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+        try {
+            if (on) net.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), p);
+            else net.unregisterNetworkCallback(p);
+            kept.edit().putBoolean("arrivals", on).apply();
+        } catch (RuntimeException e) {
+            note("arrivals", e);
+        }
+    }
+
+    private boolean asked;                                                       // since the app began (a tablet switched off forgets it)
+
+    // ---------- the network the tablet is on, beside the tunnel ----------
+
+    private final Map<Network, NetworkCapabilities> can = new LinkedHashMap<>();
+    private final Map<Network, LinkProperties> links = new LinkedHashMap<>();
+    private String told = "";
+
+    private void watch() {
+        net.registerNetworkCallback(new NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), new ConnectivityManager.NetworkCallback() {
+            @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities x) { synchronized (can) { can.put(n, x); } looked(); }
+            @Override public void onLinkPropertiesChanged(Network n, LinkProperties x) { synchronized (can) { links.put(n, x); } looked(); }
+            @Override public void onLost(Network n) { synchronized (can) { can.remove(n); links.remove(n); } looked(); }
+        });
+        looked();
+    }
+
+    private static int rank(NetworkCapabilities x) {
+        int r = x.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ? 10 : 0;
+        return r + (x.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? 3 : x.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? 2 : 1);
+    }
+
+    /** Looks at the network again, and says so if anything about it is new. */
+    void looked() {
+        JSONObject m = word("net");
+        synchronized (can) {
+            Network best = null;
+            for (Map.Entry<Network, NetworkCapabilities> e : can.entrySet()) if (best == null || rank(e.getValue()) >= rank(can.get(best))) best = e.getKey();
+            under = best;
+            if (best != null) {
+                NetworkCapabilities x = can.get(best);
+                boolean wifi = x.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+                String name = wifi ? name() : "";
+                LinkProperties l = links.get(best);
+                boolean four = l == null;
+                if (l != null) for (LinkAddress a : l.getLinkAddresses()) four |= a.getAddress() instanceof Inet4Address;
+                boolean ever = Build.VERSION.SDK_INT < 29 || c.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                put(m, "id", best.toString()); put(m, "name", name); put(m, "wifi", wifi); put(m, "ask", wifi && (name.isEmpty() || !ever));
+                put(m, "always", ever || Build.VERSION.SDK_INT < 30 ? "" : String.valueOf(c.getPackageManager().getBackgroundPermissionOptionLabel()));
+                put(m, "internet", x.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)); put(m, "online", true); put(m, "v6", !four);
+            }
+            String s = m.toString();
+            if (s.equals(told)) return;
+            told = s;
+            give(m);
+        }
+    }
+
+    /** The name of the Wi-Fi network, if Android tells it: only to an app that may know where the tablet is. */
+    @SuppressWarnings("deprecation")
+    private String name() {
+        try {
+            WifiInfo i = ((WifiManager) c.getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
+            String s = i == null ? null : i.getSSID();
+            if (s == null || s.length() < 3 || !s.startsWith("\"") || !s.endsWith("\"")) return "";
+            return s.substring(1, s.length() - 1);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    // ---------- the tablet's key store ----------
+
+    private void crypt(JSONObject m) {
+        JSONObject a = word("answer");
+        boolean close = "seal".equals(m.optString("t"));
+        try {
+            byte[] data = Base64.decode(m.optString("data"), Base64.DEFAULT), out;
+            byte[] name = ("Iter " + m.optString("name")).getBytes(StandardCharsets.UTF_8);
+            KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+            ks.load(null);
+            SecretKey k = (SecretKey) ks.getKey("iter", null);
+            if (k == null && !close) throw new AEADBadTagException("the key is gone");
+            if (k == null) {
+                KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+                g.init(new KeyGenParameterSpec.Builder("iter", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
+                k = g.generateKey();
+            }
+            Cipher x = Cipher.getInstance("AES/GCM/NoPadding");
+            if (close) {
+                x.init(Cipher.ENCRYPT_MODE, k);
+                x.updateAAD(name);
+                byte[] iv = x.getIV(), body = x.doFinal(data);
+                out = new byte[1 + iv.length + body.length];
+                out[0] = (byte) iv.length;
+                System.arraycopy(iv, 0, out, 1, iv.length);
+                System.arraycopy(body, 0, out, 1 + iv.length, body.length);
+            } else {
+                int n = data.length == 0 ? 0 : data[0];
+                if (n < 12 || n > 16 || data.length < 1 + n + 16) throw new AEADBadTagException("cut short");
+                x.init(Cipher.DECRYPT_MODE, k, new GCMParameterSpec(128, data, 1, n));
+                x.updateAAD(name);
+                out = x.doFinal(data, 1 + n, data.length - 1 - n);
+            }
+            put(a, "data", Base64.encodeToString(out, Base64.NO_WRAP));
+        } catch (AEADBadTagException | KeyPermanentlyInvalidatedException e) {
+            put(a, "err", "never");
+        } catch (Exception e) {
+            put(a, "err", why(e));
+        }
+        answer(m, a);
+    }
+}

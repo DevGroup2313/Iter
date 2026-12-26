@@ -98,7 +98,7 @@
     var sw = P.control() !== "globe", needs = !sw || k !== "key.connect" && k !== "key.off" && k !== "key.stop";
     dom.main.hidden = !needs; dom.main.disabled = busy; dom.main.classList.toggle("quiet", k === "key.off" || k === "key.stop"); P.swap(dom.mainw, I.t(k), dir ? "" : "up");
     if (dom.main.__s !== sig) { dom.main.__s = sig; dom.main.replaceChild(sign(sig), dom.main.querySelector(".sign")); }
-    dom.second.hidden = !second; dom.second.textContent = second ? I.t(second) : "";
+    dom.second.hidden = !second; dom.second.textContent = second ? I.t(second) : ""; dom.stage.setAttribute("data-second", second ? "1" : "0");
     dom.prev.disabled = dom.next.disabled = I.served().length < 2;
     var last = I.get("last", ""), at = parseInt(I.get("lastAt", ""), 10);
     dom.last.textContent = s === "off" && last && at ? I.t("home.last", { country: I.country(last), when: I.when(new Date(at)) }) : s === "off" ? I.t("home.hint") : I.company() === "own" ? I.t("home.through.own") : I.t("home.through", { company: I.companyName() });

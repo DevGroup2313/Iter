@@ -11,3 +11,4 @@ dist/
 /windows/out/
 /windows/cmd/iter/Iter.html
 *.syso
+/fire/out/

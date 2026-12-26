@@ -68,6 +68,8 @@ if faults:
 css = re.sub(r"@@FONT:([a-z0-9\-]+)@@", lambda m: "data:font/woff2;base64," + b64("assets", "fonts", m[1] + ".woff2"), css)
 assert "@@" not in css, re.search(r"@@.{0,40}", css)[0]
 css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+css = re.sub(r"\binset:\s*([^;}\s]+)\s*(?=[;}])", r"top: \1; right: \1; bottom: \1; left: \1", css)      # as an older web view reads it (a tablet's)
+assert not re.search(r"\binset:", css), "an inset with more than one value"
 FILL = {'"@@WORDS@@"': js(WORDS), '"@@COUNTRIES@@"': js(C), '"@@PICTURES@@"': js(PICS), '"@@FLAGS@@"': js(FLAGS), '"@@PLACES@@"': js(PLACES), '"@@SHAPES@@"': js({"w": SHAPES["w"], "h": SHAPES["h"], "codes": SHAPES["codes"]}),
         '"@@SERVERS@@"': js(SERVERS), '"@@IDS@@"': js(b64("assets", "globe", "countries.bin")), '"@@LICENCE@@"': js(text("LICENCE.txt")), '"@@NOTICES@@"': js(text("THIRD_PARTY_NOTICES.txt")), '"@@NEWS@@"': js(NEWS),
         '"/*@@BUILD@@*/"': js(BUILD), '"/*@@DATE@@*/"': js(DATE)}

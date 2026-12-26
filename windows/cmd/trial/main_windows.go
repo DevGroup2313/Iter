@@ -11,17 +11,12 @@ package main
 
 import (
 	"bufio"
-	"crypto/ecdh"
-	"crypto/rand"
-	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -40,7 +35,7 @@ func main() {
 	a := os.Args[1:]
 	switch {
 	case len(a) >= 3 && a[0] == "keys":
-		keys(a[1], a[2])
+		must(world.Keys(a[1], a[2]))
 	case len(a) >= 2 && a[0] == "peer":
 		for range 600 { // a file that is still to be written
 			if name, ok := strings.CutPrefix(a[1], "@"); ok {
@@ -67,29 +62,6 @@ func main() {
 	default:
 		os.Exit(2)
 	}
-}
-
-// keys writes peer.txt (what to give the made-up server) and one file for each country.
-func keys(dir, server string) {
-	key := func() ([]byte, []byte) {
-		k, err := ecdh.X25519().GenerateKey(rand.Reader)
-		if err != nil {
-			panic(err)
-		}
-		return k.Bytes(), k.PublicKey().Bytes()
-	}
-	b64 := base64.StdEncoding.EncodeToString
-	mine, minePub := key()
-	peers := ""
-	for i, c := range []string{"FR", "US"} {
-		k, pub := key()
-		peers += fmt.Sprintf("%d %s %s ", 51820+i, hex.EncodeToString(k), hex.EncodeToString(minePub))
-		file := "[Interface]\nPrivateKey = " + b64(mine) + "\nAddress = 10.99.0.2/32, fd99::2/128\nDNS = 10.99.0.1\n\n[Peer]\nPublicKey = " + b64(pub) + "\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = " + server + ":" + strconv.Itoa(51820+i) + "\n"
-		must(os.WriteFile(filepath.Join(dir, c+".conf"), []byte(file), 0o600))
-	}
-	_, nobody := key() // a server that does not know this key: it never answers
-	must(os.WriteFile(filepath.Join(dir, "DE.conf"), []byte("[Interface]\nPrivateKey = "+b64(mine)+"\nAddress = 10.99.0.2/32\nDNS = 10.99.0.1\n[Peer]\nPublicKey = "+b64(nobody)+"\nEndpoint = "+server+":51820\n"), 0o600))
-	must(os.WriteFile(filepath.Join(dir, "peer.txt"), []byte(strings.TrimSpace(peers)), 0o600))
 }
 
 func must(err error) {

@@ -15,14 +15,14 @@
 .sw:focus-visible { outline: 3px solid var(--focus); outline-offset: 10px; }
 
 .dialseat { padding: 6px 0 4px; }
-.dial { --d: min(calc(var(--g) * 1.02), 560px, calc(100vw - 30px)); position: relative; width: var(--d); height: var(--d); border-radius: 50%; touch-action: none; cursor: grab; } .dial.held { cursor: grabbing; }
+.dial { --d: min(calc(var(--g) - 10px), 560px, calc(100vw - 30px)); position: relative; width: var(--d); height: var(--d); border-radius: 50%; touch-action: none; cursor: grab; } .dial.held { cursor: grabbing; }
 .plate { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .dial::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 24%, var(--A), var(--B) 62%, color-mix(in srgb, var(--B) 86%, var(--lap))); box-shadow: inset 0 2px 1px var(--hi), inset 0 -3px 8px var(--a2), 0 0 0 1px var(--goldlo), 0 0 0 3.4px var(--gold), 0 0 0 4.4px var(--goldlo), 0 4px 0 4px var(--edge), 0 24px 40px var(--a1), 0 40px 64px var(--a2); }
 .ticks { position: absolute; inset: 0; width: 100%; height: 100%; } .ticks line { stroke: var(--ink2); stroke-width: .9; opacity: .5; } .ticks .long { stroke: var(--goldlo); stroke-width: 1.7; opacity: .95; }
 .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .peg { position: absolute; width: calc(var(--d) * .092); height: calc(var(--d) * .069); margin: calc(var(--d) * -.0345) 0 0 calc(var(--d) * -.046); border-radius: 5px; will-change: transform; } .peg.at { box-shadow: 0 0 0 1.5px var(--gold), 0 0 0 2.4px var(--goldlo), 0 6px 12px var(--a1); }
 .index { position: absolute; left: 50%; top: -7px; width: 20px; height: 15px; margin-left: -10px; background: linear-gradient(180deg, var(--goldhi), var(--gold) 60%, var(--goldlo)); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 12; }
-.hub { position: absolute; inset: 17.4%; border-radius: 50%; display: block; z-index: 11; transition: transform .5s var(--lift); box-shadow: 0 0 0 1px var(--goldlo), 0 0 0 calc(var(--d) * .011) var(--B), 0 0 0 calc(var(--d) * .011 + 1px) var(--goldlo), inset 0 0 20px rgba(4,8,30,.5), 0 12px 26px var(--a1); background: radial-gradient(circle at 50% 40%, var(--well2), var(--well)); }
+.hub { position: absolute; left: 17.4%; top: 17.4%; width: 65.2%; height: 65.2%; border-radius: 50%; display: block; z-index: 11; transition: transform .5s var(--lift); box-shadow: 0 0 0 1px var(--goldlo), 0 0 0 calc(var(--d) * .011) var(--B), 0 0 0 calc(var(--d) * .011 + 1px) var(--goldlo), inset 0 0 20px rgba(4,8,30,.5), 0 12px 26px var(--a1); background: radial-gradient(circle at 50% 40%, var(--well2), var(--well)); }
 .hub:hover { transform: scale(1.022) translateY(-2px); } .hub:active { transform: scale(.982); transition-duration: .08s; } .hub:focus-visible, .dial:focus-visible { outline: 3px solid var(--focus); outline-offset: 8px; }
 :root[data-state="on"] .stage[data-here="1"] .hub { box-shadow: 0 0 0 1px var(--goldlo), 0 0 0 calc(var(--d) * .011) var(--goldhi), 0 0 0 calc(var(--d) * .011 + 1px) var(--goldlo), 0 0 34px 8px rgba(255,206,112,.5), 0 12px 26px var(--a1); }
 .stage[data-control="dial"] .place { margin-top: 22px; } .stage[data-control="switch"] .place { margin-top: 12px; }
