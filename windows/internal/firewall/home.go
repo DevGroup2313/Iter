@@ -28,11 +28,31 @@ var (
 	}
 )
 
+// Where a connection is judged, on its way out and on its way in: once, when it is made, and once more when the rules have changed.
 var both4 = []windows.GUID{cFWPM_LAYER_ALE_AUTH_CONNECT_V4, cFWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4}
 var both6 = []windows.GUID{cFWPM_LAYER_ALE_AUTH_CONNECT_V6, cFWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V6}
 
+// Where every single packet is judged on its way out, whatever it belongs to. Here Windows no longer says which program sends it.
+var out4 = []windows.GUID{cFWPM_LAYER_OUTBOUND_TRANSPORT_V4}
+var out6 = []windows.GUID{cFWPM_LAYER_OUTBOUND_TRANSPORT_V6}
+
+func all(lists ...[]windows.GUID) (out []windows.GUID) {
+	for _, l := range lists {
+		out = append(out, l...)
+	}
+	return
+}
+
+type verdict int
+
+const (
+	permit verdict = iota
+	insist         // permit, and no other program's rule may say otherwise
+	refuse
+)
+
 // add puts one rule in each layer, and says by what numbers they can be taken out again.
-func add(session uintptr, base *baseObjects, name string, layers []windows.GUID, weight uint8, hard bool, conditions []wtFwpmFilterCondition0) ([]uint64, error) {
+func add(session uintptr, base *baseObjects, name string, layers []windows.GUID, weight uint8, v verdict, conditions []wtFwpmFilterCondition0) ([]uint64, error) {
 	about, err := createWtFwpmDisplayData0(name, "")
 	if err != nil {
 		return nil, wrapErr(err)
@@ -41,10 +61,16 @@ func add(session uintptr, base *baseObjects, name string, layers []windows.GUID,
 	for _, layer := range layers {
 		f := wtFwpmFilter0{
 			displayData: *about, providerKey: &base.provider, layerKey: layer, subLayerKey: base.filters, weight: filterWeight(weight),
-			numFilterConditions: uint32(len(conditions)), filterCondition: &conditions[0], action: wtFwpmAction0{_type: cFWP_ACTION_PERMIT},
+			action: wtFwpmAction0{_type: cFWP_ACTION_PERMIT},
 		}
-		if hard {
+		if len(conditions) > 0 {
+			f.numFilterConditions, f.filterCondition = uint32(len(conditions)), &conditions[0]
+		}
+		switch v {
+		case insist:
 			f.flags = cFWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT
+		case refuse:
+			f.action._type = cFWP_ACTION_BLOCK
 		}
 		var id uint64
 		if err := fwpmFilterAdd0(session, &f, 0, &id); err != nil {
@@ -62,7 +88,7 @@ func equal(key windows.GUID, kind wtFwpDataType, value uintptr) wtFwpmFilterCond
 
 // permitHome lets printers, speakers and the other devices of the person's own network be reached as before. (Names of sites are not:
 // the rule that keeps them in the tunnel weighs more.)
-func permitHome(session uintptr, base *baseObjects, weight uint8) error {
+func permitHome(session uintptr, base *baseObjects, weight uint8, layers4, layers6 []windows.GUID) error {
 	var c4, c6 []wtFwpmFilterCondition0 // several conditions on one field: any of them
 	for i := range home4 {
 		c4 = append(c4, equal(cFWPM_CONDITION_IP_REMOTE_ADDRESS, cFWP_V4_ADDR_MASK, uintptr(unsafe.Pointer(&home4[i]))))
@@ -70,9 +96,9 @@ func permitHome(session uintptr, base *baseObjects, weight uint8) error {
 	for i := range home6 {
 		c6 = append(c6, equal(cFWPM_CONDITION_IP_REMOTE_ADDRESS, cFWP_V6_ADDR_MASK, uintptr(unsafe.Pointer(&home6[i]))))
 	}
-	if _, err := add(session, base, "Permit devices at home (IPv4)", both4, weight, false, c4); err != nil {
+	if _, err := add(session, base, "Permit devices at home (IPv4)", layers4, weight, permit, c4); err != nil {
 		return err
 	}
-	_, err := add(session, base, "Permit devices at home (IPv6)", both6, weight, false, c6)
+	_, err := add(session, base, "Permit devices at home (IPv6)", layers6, weight, permit, c6)
 	return err
 }

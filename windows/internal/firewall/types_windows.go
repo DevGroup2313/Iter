@@ -3,6 +3,8 @@
  * Copyright (C) 2019-2026 WireGuard LLC. All Rights Reserved.
  */
 
+// Changed for Iter in December 2026 (see windows/README.md): two more places where rules can stand.
+
 package firewall
 
 import "golang.org/x/sys/windows"
@@ -225,6 +227,22 @@ var cFWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V6 = windows.GUID{
 	Data2: 0x9f04,
 	Data3: 0x4672,
 	Data4: [8]byte{0xb8, 0x7e, 0xce, 0xe9, 0xc4, 0x83, 0x25, 0x7f},
+}
+
+// 09e61aea-d214-46e2-9b21-b26b0b2f28c8
+var cFWPM_LAYER_OUTBOUND_TRANSPORT_V4 = windows.GUID{
+	Data1: 0x09e61aea,
+	Data2: 0xd214,
+	Data3: 0x46e2,
+	Data4: [8]byte{0x9b, 0x21, 0xb2, 0x6b, 0x0b, 0x2f, 0x28, 0xc8},
+}
+
+// e1735bde-013f-4655-b351-a49e15762df0
+var cFWPM_LAYER_OUTBOUND_TRANSPORT_V6 = windows.GUID{
+	Data1: 0xe1735bde,
+	Data2: 0x013f,
+	Data3: 0x4655,
+	Data4: [8]byte{0xb3, 0x51, 0xa4, 0x9e, 0x15, 0x76, 0x2d, 0xf0},
 }
 
 // 94c44912-9d6f-4ebf-b995-05ab8a088d1b

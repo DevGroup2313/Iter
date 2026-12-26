@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"os"
 	"strings"
 	"time"
@@ -130,6 +131,12 @@ func (m *Machine) OtherVPN() bool {
 // Find looks up a server's name: by asking the network's own name server directly (which the block lets this program do), then, if
 // that gives nothing, as every program does.
 func (m *Machine) Find(host string) (string, error) {
+	if m.hold != nil {
+		if err := m.hold.Names(true); err != nil {
+			return "", err
+		}
+		defer func() { _ = m.hold.Names(false) }()
+	}
 	var last error
 	for _, r := range []*net.Resolver{{PreferGo: true}, net.DefaultResolver} {
 		for _, kind := range []string{"ip4", "ip6"} {
@@ -178,9 +185,25 @@ func open(name string, access uint32) (*mgr.Service, func(), error) {
 	return &mgr.Service{Name: name, Handle: h}, func() { _ = windows.CloseServiceHandle(h); _ = windows.CloseServiceHandle(c) }, nil
 }
 
+// server is the address of the company's server in a tunnel's file.
+func server(file string) (netip.AddrPort, error) {
+	_, rest, _ := strings.Cut(file, "\nEndpoint = ")
+	at, _, _ := strings.Cut(rest, "\n")
+	return netip.ParseAddrPort(at)
+}
+
 // Open starts the tunnel's service with a new file, once the one before has ended.
 func (m *Machine) Open(file string) error {
 	m.Close()
+	at, err := server(file)
+	if err != nil {
+		return err
+	}
+	if m.hold != nil {
+		if err := m.hold.Server(at); err != nil {
+			return err
+		}
+	}
 	s, done, err := open(Tunnel, windows.SERVICE_START|windows.SERVICE_QUERY_STATUS)
 	if err != nil {
 		return err
@@ -193,8 +216,17 @@ func (m *Machine) Open(file string) error {
 func (m *Machine) Close() {
 	m.leave()
 	_ = Stop(Tunnel, 12*time.Second)
+	m.ended()
 }
 
+// ended closes the way to the server, once there is no tunnel to use it.
+func (m *Machine) ended() {
+	if m.hold != nil {
+		_ = m.hold.Server(netip.AddrPort{})
+	}
+}
+
+// leave lets go of the tunnel's network connection.
 func (m *Machine) leave() {
 	if m.hold != nil {
 		_ = m.hold.Through(0)
@@ -262,6 +294,7 @@ func (m *Machine) Pulse() (brain.Pulse, error) {
 	at, ready := m.stands()
 	if !at {
 		m.leave()
+		m.ended()
 		return brain.Pulse{}, errors.New("the tunnel's service is not running")
 	}
 	if m.adapter == nil {
@@ -285,6 +318,11 @@ func (m *Machine) Pulse() (brain.Pulse, error) {
 		return brain.Pulse{}, nil
 	}
 	p := c.FirstPeer()
+	if at := p.Endpoint.AddrPort(); m.hold != nil && at.IsValid() { // the server may speak from another address than the one it was found at
+		if err := m.hold.Server(at); err != nil {
+			return brain.Pulse{}, err
+		}
+	}
 	out := brain.Pulse{In: p.RxBytes, Out: p.TxBytes}
 	if ready && p.LastHandshake != 0 { // the server may answer before Windows has the routes in place: that is not open yet
 		t := windows.Filetime{LowDateTime: uint32(p.LastHandshake), HighDateTime: uint32(p.LastHandshake >> 32)}

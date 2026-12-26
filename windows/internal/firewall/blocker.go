@@ -155,7 +155,7 @@ func EnableFirewall(luid uint64, doNotRestrict bool, restrictToDNSServers []neti
 				return wrapErr(err)
 			}
 
-			err = permitHome(session, baseObjects, 11)
+			err = permitHome(session, baseObjects, 11, both4, both6)
 			if err != nil {
 				return wrapErr(err)
 			}
