@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -13,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 )
 
 // What really leaves this computer: Windows' own packet monitor listens at the network card itself, below everything that could be
@@ -47,13 +49,18 @@ var atHome = []netip.Prefix{
 	netip.MustParsePrefix("fe80::/10"), netip.MustParsePrefix("fc00::/7"), netip.MustParsePrefix("ff00::/8"), netip.MustParsePrefix("::/128"),
 }
 
-// packets reads a record in the pcapng form, and gives each packet that holds an IP one, without what lies around it. It counts all of them.
-func packets(file string, each func(p []byte)) (int, error) {
+// packets reads a record in the pcapng form, and gives each packet that holds an IP one, without what lies around it, and when it passed.
+// It counts all of them.
+func packets(file string, each func(at time.Time, p []byte)) (int, error) {
 	b, err := os.ReadFile(file)
 	if err != nil {
 		return 0, err
 	}
-	var kinds []uint16 // of each card: 1 is Ethernet, 101 is bare IP
+	type card struct {
+		kind  uint16 // 1 is Ethernet, 101 is bare IP
+		parts uint64 // of a second, in which it counts the time
+	}
+	var cards []card
 	n, le := 0, binary.LittleEndian
 	for len(b) >= 12 {
 		kind, size := le.Uint32(b), int(le.Uint32(b[4:]))
@@ -67,58 +74,102 @@ func packets(file string, each func(p []byte)) (int, error) {
 			if len(body) < 4 || le.Uint32(body) != 0x1a2b3c4d {
 				return n, errors.New("not such a record")
 			}
-			kinds = nil
-		case kind == 1 && len(body) >= 2:
-			kinds = append(kinds, le.Uint16(body))
+			cards = nil
+		case kind == 1 && len(body) >= 8:
+			c := card{le.Uint16(body), 1e6}
+			for o := body[8:]; len(o) >= 4 && le.Uint16(o) != 0; { // what else is said of the card: 9 is how finely it counts
+				l := int(le.Uint16(o[2:]))
+				if le.Uint16(o) == 9 && l == 1 && len(o) > 4 && o[4] < 20 {
+					c.parts = 1
+					for range o[4] {
+						c.parts *= 10
+					}
+				}
+				o = o[min(len(o), 4+(l+3)&^3):]
+			}
+			cards = append(cards, c)
 		case kind == 6 && len(body) >= 20:
-			card, got := int(le.Uint32(body)), int(le.Uint32(body[12:]))
-			if card >= len(kinds) || 20+got > len(body) {
+			i, got := int(le.Uint32(body)), int(le.Uint32(body[12:]))
+			if i >= len(cards) || 20+got > len(body) {
 				return n, errors.New("a packet of a card that was not named")
 			}
 			n++
+			c, when := cards[i], uint64(le.Uint32(body[4:]))<<32|uint64(le.Uint32(body[8:]))
+			at := time.Unix(int64(when/c.parts), int64(float64(when%c.parts)/float64(c.parts)*1e9))
 			p := body[20 : 20+got]
-			if kinds[card] == 1 {
+			if c.kind == 1 {
 				if len(p) < 18 {
 					continue
 				}
-				at, is := 14, binary.BigEndian.Uint16(p[12:])
+				from, is := 14, binary.BigEndian.Uint16(p[12:])
 				if is == 0x8100 {
-					at, is = 18, binary.BigEndian.Uint16(p[16:])
+					from, is = 18, binary.BigEndian.Uint16(p[16:])
 				}
 				if is != 0x0800 && is != 0x86dd {
 					continue
 				}
-				p = p[at:]
+				p = p[from:]
 			}
-			each(p)
+			each(at, p)
 		}
 	}
 	return n, nil
 }
 
-// ends reads who sent a packet, to whom, and by which door (0: it has none).
-func ends(p []byte) (from, to netip.Addr, port string) {
-	var kind byte
+// packet is what its first bytes say: who sent it, to whom, by which doors, and how much it carries.
+type packet struct {
+	from, to netip.Addr
+	kind     byte // 6 is TCP, 17 is UDP
+	door     [2]uint16
+	marks    byte // TCP's: 4 is a reset
+	data     int  // the bytes it carries; -1 if it does not say
+}
+
+func read(p []byte) (x packet) {
 	var body []byte
+	size := 0
 	switch {
 	case len(p) >= 20 && p[0]>>4 == 4:
-		from, to = netip.AddrFrom4([4]byte(p[12:16])), netip.AddrFrom4([4]byte(p[16:20]))
-		kind, body = p[9], p[min(len(p), int(p[0]&15)*4):]
+		x.from, x.to = netip.AddrFrom4([4]byte(p[12:16])), netip.AddrFrom4([4]byte(p[16:20]))
+		head := int(p[0]&15) * 4
+		x.kind, body, size = p[9], p[min(len(p), head):], int(binary.BigEndian.Uint16(p[2:]))-head
 	case len(p) >= 40 && p[0]>>4 == 6:
-		from, to = netip.AddrFrom16([16]byte(p[8:24])), netip.AddrFrom16([16]byte(p[24:40]))
-		kind, body = p[6], p[40:]
+		x.from, x.to = netip.AddrFrom16([16]byte(p[8:24])), netip.AddrFrom16([16]byte(p[24:40]))
+		x.kind, body, size = p[6], p[40:], int(binary.BigEndian.Uint16(p[4:]))
 	default:
 		return
 	}
-	port = fmt.Sprintf("kind %d", kind)
-	if (kind == 6 || kind == 17) && len(body) >= 4 {
-		port = fmt.Sprintf("%s port %d", map[byte]string{6: "TCP", 17: "UDP"}[kind], binary.BigEndian.Uint16(body[2:]))
+	x.data = -1
+	if (x.kind == 6 || x.kind == 17) && len(body) >= 4 {
+		x.door = [2]uint16{binary.BigEndian.Uint16(body), binary.BigEndian.Uint16(body[2:])}
+	}
+	if x.kind == 6 && len(body) >= 14 && size > 0 {
+		x.marks, x.data = body[13], size-int(body[12]>>4)*4
+	} else if x.kind == 17 && size >= 8 {
+		x.data = size - 8
 	}
 	return
 }
 
-// left ends that, and says whether anything left this computer for anywhere but home, other than through the tunnel.
-func (t *trial) left(file string) {
+func (x packet) String() string {
+	switch x.kind {
+	case 6:
+		marks := ""
+		for i, m := range []string{"FIN", "SYN", "RST", "PSH", "ACK"} {
+			if x.marks>>i&1 == 1 {
+				marks += " " + m
+			}
+		}
+		return fmt.Sprintf("TCP port %d%s, %d bytes", x.door[1], marks, x.data)
+	case 17:
+		return fmt.Sprintf("UDP port %d", x.door[1])
+	}
+	return fmt.Sprintf("kind %d", x.kind)
+}
+
+// left ends that, and says whether anything left this computer for anywhere but home, other than through the tunnel; old is the door of a
+// connection that was open before Iter, and that went on speaking all the while.
+func (t *trial) left(file string, old uint16) {
 	said, err := monitor("stop")
 	card := strings.TrimSuffix(file, ".etl") + ".pcapng"
 	if err == nil {
@@ -132,23 +183,29 @@ func (t *trial) left(file string) {
 		}
 		return false
 	}
-	seen, tunnel, home, away := 0, 0, map[string]int{}, map[string]int{}
+	seen, tunnel, resets, spoke, home := 0, 0, 0, 0, map[string]int{}
+	var away []string
 	var all int
 	if err == nil {
-		all, err = packets(card, func(p []byte) {
+		all, err = packets(card, func(at time.Time, p []byte) {
 			seen++
-			from, to, port := ends(p)
+			x := read(p)
 			switch {
-			case !from.IsValid():
-				away[fmt.Sprintf("not understood: %x", p[:min(len(p), 24)])]++
-			case from == mine4 || from == mine6: // this computer's address inside the tunnel: seen before it is sealed, never on a real card
+			case !x.from.IsValid():
+				away = append(away, fmt.Sprintf("not understood: %x", p[:min(len(p), 24)]))
+			case x.from == mine4 || x.from == mine6: // this computer's address inside the tunnel: seen before it is sealed, never on a real card
 				tunnel++
-			case from.Is4() && from != t.here: // what others send here
-			case near(to):
-				home[fmt.Sprintf("%s %s", to, port)]++
-			case from.Is6() && !near(from): // the same, by IPv6: this computer has no address of its own on the internet there
+			case x.from.Is4() && x.from != t.here: // what others send here
+			case near(x.to):
+				home[fmt.Sprintf("%s %s", x.to, x)]++
+			case x.from.Is6() && !near(x.from): // the same, by IPv6: this computer has no address of its own on the internet there
+			case x.kind == 6 && x.marks&4 != 0 && x.data == 0: // Windows says "there is no such connection any more", and nothing else
+				resets++
 			default:
-				away[fmt.Sprintf("%s to %s %s", from, to, port)]++
+				away = append(away, fmt.Sprintf("%.2f s: %s door %d to %s %s", at.Sub(t.t0).Seconds(), x.from, x.door[0], x.to, x))
+				if x.door[0] == old {
+					spoke++
+				}
 			}
 		})
 	}
@@ -156,23 +213,35 @@ func (t *trial) left(file string) {
 	if i, e := os.Stat(file); e == nil {
 		size = i.Size()
 	}
-	t.print("the monitor wrote", size, "bytes;", said)
+	t.print("the monitor wrote", size, "bytes;", strings.Join(strings.Fields(said), " "))
 	if !t.ok(err == nil && all > 0, fmt.Sprintf("what it wrote down can be read: %d packets, %d of them IP", all, seen), err) {
 		return
 	}
-	list := func(m map[string]int) (string, int) {
-		n := 0
-		var l []string
-		for what, k := range m {
-			n += k
-			l = append(l, fmt.Sprintf("%6d x %s", k, what))
-		}
-		sort.Strings(l)
-		slices.Reverse(l)
-		return strings.Join(l[:min(len(l), 12)], "; "), n
+	n := 0
+	var l []string
+	for what, k := range home {
+		n += k
+		l = append(l, fmt.Sprintf("%6d x %s", k, what))
 	}
-	at, near4 := list(home)
-	out, n := list(away)
-	t.print("to its own network:", at)
-	t.ok(n == 0 && seen > 100, fmt.Sprintf("the network card itself: %d packets while the internet was held, %d on their way into the tunnel, %d from this computer to its own network, and %d past the tunnel to anywhere else", seen, tunnel, near4, n), out)
+	sort.Strings(l)
+	slices.Reverse(l)
+	t.print("to its own network:", strings.Join(l[:min(len(l), 12)], "; "))
+	t.ok(spoke == 0, "a connection that was open before Iter, and went on speaking, said nothing more to the outside", spoke)
+	t.ok(len(away) == 0 && seen > 100, fmt.Sprintf("the network card itself: %d packets while the internet was held, %d on their way into the tunnel, %d from this computer to its own network, and %d past the tunnel to anywhere else, beside %d empty resets", seen, tunnel, n, len(away), resets), len(away))
+	for _, x := range away[:min(len(away), 60)] {
+		t.print("  ", x)
+	}
+}
+
+// nag goes on speaking on a connection that was open before Iter was, as a program that knows nothing of it would.
+func (t *trial) nag(c net.Conn) {
+	defer c.Close()
+	for i := 0; ; i++ {
+		_ = c.SetWriteDeadline(time.Now().Add(2 * time.Second))
+		if _, err := c.Write([]byte(strings.Repeat("is anybody still there? ", 8))); err != nil {
+			t.print("the old connection ended after", i, "words:", err)
+			return
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
 }

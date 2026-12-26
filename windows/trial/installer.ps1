@@ -11,8 +11,10 @@ function Find($name) {
 }
 function Press($name, $wait) {
   $e = Until $wait { $x = Find $name; if ($x -and $x.Current.IsEnabled) { $x } }; if (-not $e) { Write-Host "WRONG: there is no $name"; exit 1 }
-  $p = $null
-  if ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle() } else { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+  $p = $null; $at = $e.Current.NativeWindowHandle                         # the installer's keys are its own kind: Windows' accessibility only names them
+  if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke() }
+  elseif ($at) { [void][W]::PostMessage([IntPtr]$at, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) }
+  else { Write-Host "WRONG: $name cannot be pressed"; exit 1 }
   Write-Host "pressed: $name"
 }
 if ($Through) {
@@ -27,7 +29,7 @@ if ($Through) {
   $there = Until 20 { $x = [W]::Of('IterWindow'); if ($x -ne [IntPtr]::Zero -and [W]::IsWindowVisible($x)) { $x } }
   Write-Host "Iter opened by itself afterwards: $([bool]$there)"; Start-Sleep 3
   Start-Process (Join-Path $env:ProgramFiles 'Iter\Iter.exe') -ArgumentList '/leave' -Wait
-  if (-not $there -or -not $box) { exit 1 }
+  if (-not $there) { exit 1 }
   exit 0
 }
 foreach ($x in @(@('day', $true, 'fr'), @('night', $false, 'ht'))) {

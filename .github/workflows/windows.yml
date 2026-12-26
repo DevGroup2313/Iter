@@ -115,10 +115,10 @@ jobs:
           & "$t\trial.exe" keys $t $ip
           Start-Sleep 3
           # whatever happens, the machine has its internet back after this long
-          Start-Process "$t\trial.exe" -ArgumentList 'guard', '330' -WindowStyle Hidden
+          $guard = Start-Process "$t\trial.exe" -ArgumentList 'guard', '330' -WindowStyle Hidden -PassThru
           & "$t\trial.exe" run $t
           $code = $LASTEXITCODE
-          Get-Process trial -ErrorAction SilentlyContinue | Stop-Process -Force
+          Stop-Process -Id $guard.Id -Force -ErrorAction SilentlyContinue    # this one only: the made-up server bears the same name, and the next step needs it
           "--- the made-up server"; docker logs server
           "--- the service"; Get-Content "$env:APP\Data\service.log" -Tail 120
           "--- the tunnel"; Get-Content "$env:APP\Data\tunnel.log" -Tail 60
