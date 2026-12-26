@@ -22,8 +22,8 @@ def down(im, n):
 
 for look, shade, much in (("day", (58, 66, 140), .34), ("night", (0, 0, 0), .62)):
     globe = Image.open(os.path.join(ROOT, "assets", "icons", "globe-%s.png" % look)).convert("RGBA")
-    small = down(globe, 159); r = small.convert("RGB").filter(ImageFilter.UnsharpMask(.8, 55, 0)); r.putalpha(small.getchannel("A"))
-    r.save(os.path.join(OUT, "setup-corner-%s.png" % look), optimize=True)
+    small = down(globe, 126); r = small.convert("RGB").filter(ImageFilter.UnsharpMask(.8, 55, 0)); r.putalpha(small.getchannel("A"))
+    corner = Image.new("RGBA", (159, 159), (0, 0, 0, 0)); corner.paste(r, (5, 22)); corner.save(os.path.join(OUT, "setup-corner-%s.png" % look), optimize=True)      # with air above it and at its right
     W, H, N = 534, 1022, 452
     side = Image.new("RGBA", (W, H), (0, 0, 0, 0)); x, y = (W - N) // 2, 214
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); d = ((xx - W / 2) / (N * .36)) ** 2 + ((yy - (y + N + 34)) / 17.0) ** 2     # its shadow, on the ground

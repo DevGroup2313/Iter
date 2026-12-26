@@ -45,6 +45,11 @@ for look, block in (("Day", re.search(r':root, :root\[data-look="day"\] \{(.*?)\
         r = ratio(v[ink], v[on]); ok(r >= least, "%s: %s on %s is %.2f, less than %.1f" % (look, ink, on, r, least))
     for on in ("lapA", "lapB"):
         r = ratio("#fdf8ea", v[on]); ok(r >= 4.5, "%s: the main key's words on %s are %.2f" % (look, on, r))
+# titles are set in ordinary letters: the capitals are for the name Iter alone
+rules = "".join(re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "src", "css", f), encoding="utf-8").read(), flags=re.S) for f in sorted(os.listdir(os.path.join(ROOT, "src", "css"))))
+caps = sorted(m[1].strip() for m in re.finditer(r"([^{};]+)\{[^{}]*var\(--caps\)[^{}]*\}", rules))
+ok(caps == ["#veil b", ".cap", ".mark b"], "only the name Iter is set in capitals, not " + ", ".join(caps))
+ok(not re.search(r"text-transform:\s*uppercase|small-caps", rules), "nothing is turned into capitals")
 print("\n".join("  WRONG: " + b for b in bad)) if bad else None
 print(("FAILED" if bad else "passed") + " the page as a file: %d right, %d wrong" % (n - len(bad), len(bad)))
 sys.exit(1 if bad else 0)

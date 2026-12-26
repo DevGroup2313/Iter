@@ -1,6 +1,26 @@
 # What the installer on Windows says by itself; the rest of its words are its maker's, or, in Kreyòl, windows/installer/Kreyol.isl.
 # These do not go into the page (their names begin with "ins.").
 
+[ins.page.h]
+en Put Iter on this computer
+fr Installer Iter sur cet ordinateur
+ht Mete Iter sou òdinatè sa a
+es Poner Iter en este equipo
+pt Colocar o Iter neste computador
+it Metti Iter su questo computer
+nl Iter op deze computer zetten
+de Iter auf diesen Computer bringen
+
+[ins.page.p]
+en One part of Iter is a service of this computer. It opens the tunnel, and it blocks the internet if the connection drops. That is why Windows asks for an administrator's permission.
+fr Une partie d'Iter est un service de cet ordinateur. Elle ouvre le tunnel et bloque Internet si la connexion tombe. C'est pourquoi Windows demande l'accord d'un administrateur.
+ht Yon pati nan Iter se yon sèvis sou òdinatè sa a. Li louvri tinèl la, epi li bloke entènèt la si koneksyon an tonbe. Se pou sa Windows mande pèmisyon yon administratè.
+es Una parte de Iter es un servicio de este equipo. Abre el túnel y bloquea internet si se corta la conexión. Por eso Windows pide el permiso de un administrador.
+pt Uma parte do Iter é um serviço deste computador. Ela abre o túnel e bloqueia a internet se a conexão cair. Por isso o Windows pede a permissão de um administrador.
+it Una parte di Iter è un servizio di questo computer. Apre il tunnel e blocca internet se cade la connessione. Per questo Windows chiede il permesso di un amministratore.
+nl Een deel van Iter is een dienst van deze computer. Die opent de tunnel en blokkeert het internet als de verbinding wegvalt. Daarom vraagt Windows om toestemming van een beheerder.
+de Ein Teil von Iter ist ein Dienst dieses Computers. Er öffnet den Tunnel und sperrt das Internet, wenn die Verbindung abbricht. Deshalb bittet Windows um die Erlaubnis eines Administrators.
+
 [ins.desktop]
 en Put Iter on the Desktop
 fr Mettre Iter sur le Bureau
@@ -47,7 +67,7 @@ fr Iter est activé. Son tunnel doit maintenant se fermer, et les sites verront 
 ht Iter limen. Tinèl li a oblije fèmen kounye a, epi sit yo ap wè vrè peyi w jiskaske ou konekte ankò. Kontinye?
 es Iter está activado. Su túnel tiene que cerrarse ahora, y los sitios verán tu país real hasta que vuelvas a conectarte. ¿Continuar?
 pt O Iter está ativado. O túnel dele precisa fechar agora, e os sites verão seu país real até você se conectar de novo. Continuar?
-it Iter è attivo. Il suo tunnel deve chiudersi ora, e i siti vedranno il tuo vero Paese finché non ti connetti di nuovo. Continuare?
+it Iter è attivo. Il suo tunnel deve chiudersi ora, e i siti vedranno il tuo vero paese finché non ti connetti di nuovo. Continuare?
 nl Iter staat aan. De tunnel moet nu sluiten, en sites zien je echte land tot je opnieuw verbinding maakt. Doorgaan?
 de Iter ist an. Sein Tunnel muss jetzt schließen, und Websites sehen dein echtes Land, bis du dich wieder verbindest. Weiter?
 

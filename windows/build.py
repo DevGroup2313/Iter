@@ -42,10 +42,12 @@ def words():
     rows = W.read(); bad = W.check(rows)
     if bad:
         sys.exit("STOPPED: " + "\n".join(bad))
-    out = ["#define Version \"%s\"" % VERSION, "#define Four \"%s.%s.0\"" % (VERSION, NUMBER), "[CustomMessages]"]
+    out = ["#define Version \"%s\"" % VERSION, "#define Four \"%s.%s.0\"" % (VERSION, NUMBER), "[Messages]"]
+    put = lambda name, r: ["%s.%s=%s" % (l, name, r[l].replace("%", "%%")) for l in W.LANGS]
+    out += put("WizardSelectTasks", rows["ins.page.h"]) + put("SelectTasksDesc", rows["app.tag"]) + put("SelectTasksLabel2", rows["ins.page.p"]) + ["[CustomMessages]"]
     for k, r in rows.items():
         if k.startswith("ins."):
-            out += ["%s.%s=%s" % (l, k.replace(".", "_"), r[l].replace("%", "%%")) for l in W.LANGS]
+            out += put(k.replace(".", "_"), r)
     open(os.path.join(OUT, "words.iss"), "w", encoding="utf-8-sig", newline="\r\n").write("\n".join(out) + "\n")
     if "--trial" in args:       # the names of the keys, for the trial that presses them
         json.dump({k: [r[l] for l in W.LANGS] for k, r in rows.items()}, open(os.path.join(OUT, "words.json"), "w", encoding="utf-8"), ensure_ascii=False)

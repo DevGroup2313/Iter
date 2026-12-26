@@ -101,6 +101,7 @@ func seconds(d time.Duration) string { return fmt.Sprintf("%.1f s", d.Seconds())
 func run(dir string) {
 	t := &trial{t0: time.Now()}
 	defer func() {
+		_, _ = monitor("stop")
 		_ = machine.Stop(machine.Service, 10*time.Second)
 		fmt.Printf("\n%d right, %d wrong\n", t.right, t.wrong)
 		if t.wrong > 0 {
@@ -171,6 +172,7 @@ func run(dir string) {
 		return
 	}
 	t.held.Store(true)
+	card := t.listen(dir)
 	if !arrive(m, "FR", 25*time.Second, "the tunnel to the first server is open") {
 		return
 	}
@@ -195,7 +197,8 @@ func run(dir string) {
 	err = t.call(3 * time.Second)
 	t.ok(refused(err), "around the tunnel, a site is refused by this computer itself", err)
 	_, err = ask(t.here, netip.AddrPortFrom(t.names, 53), "example.com", 2*time.Second)
-	t.ok(refused(err), "around the tunnel, a name is refused by this computer itself", err)
+	t.ok(err != nil, "around the tunnel, a question for a name has no answer (whether it left at all, the network card says below)", err)
+	t.print("said to it:", err)
 	atHome := func() error {
 		c, err := net.DialTimeout("tcp", home, 3*time.Second)
 		if err != nil {
@@ -257,6 +260,7 @@ func run(dir string) {
 	through("51820", "which was there all the while")
 
 	// ---------- off ----------
+	t.left(card)
 	out, tries := t.out.Load(), t.tries.Load()
 	t.ok(out == 0 && tries > 500, fmt.Sprintf("in all this time %d tries to get around the tunnel, and %d that did", tries, out))
 	off := func(what string) {

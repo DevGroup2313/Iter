@@ -84,6 +84,7 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\trial\installer.ps1 -Setup "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -Shots "$env:RUNNER_TEMP\shots"
 
       - name: Install it
+        id: installed
         run: |
           $p = Start-Process "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/LANG=en', "/LOG=$env:RUNNER_TEMP\install.log" -PassThru -Wait
           "The installer ended with $($p.ExitCode)."
@@ -120,7 +121,9 @@ jobs:
           Start-Service Iter
           exit $code
 
+      # the steps below still run when the one before them found something wrong, so that one run tells everything; the job fails all the same
       - name: Open the window as a person would
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
         timeout-minutes: 6
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File windows\trial\window.ps1 -Shots "$env:RUNNER_TEMP\shots" -Words "$env:GITHUB_WORKSPACE\windows\out\words.json"
@@ -128,8 +131,12 @@ jobs:
           "--- the service"; Get-Content "$env:APP\Data\service.log" -Tail 30
           exit $code
 
-      - name: Install it over itself, then take it off
+      - name: Install it over itself by hand, then silently, then take it off
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        timeout-minutes: 6
         run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\trial\installer.ps1 -Setup "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -Shots "$env:RUNNER_TEMP\shots" -Through
+          if ($LASTEXITCODE) { Write-Error "Installing it by hand went wrong."; exit 1 }
           $p = Start-Process "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/LANG=ht', "/LOG=$env:RUNNER_TEMP\update.log" -PassThru -Wait
           "The update ended with $($p.ExitCode); the service is $((Get-Service Iter).Status)."
           $kept = Test-Path "$env:APP\Data\iter.json"

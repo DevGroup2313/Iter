@@ -9,7 +9,7 @@
 .ball { position: absolute; left: 9px; top: 9px; width: var(--b); height: var(--b); border-radius: 50%; cursor: grab; will-change: transform; }
 .ball::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(4,8,30,.72), rgba(4,8,30,0)); }
 .ball .orb { transition: transform .5s var(--lift); } .sw:hover .ball .orb { transform: scale(1.035) translateY(-2px); } .ball.held { cursor: grabbing; } .ball.held .orb { transform: scale(.985); transition-duration: .1s; }
-.sw .end { position: absolute; top: 50%; transform: translateY(-50%); font: 600 calc(var(--b) * .135)/1 var(--caps); letter-spacing: .08em; pointer-events: none; width: calc(100% - var(--b) - 30px); text-align: center; }
+.sw .end { position: absolute; top: 50%; transform: translateY(-50%); font: 600 calc(var(--b) * .175)/1 var(--serif); letter-spacing: .01em; pointer-events: none; width: calc(100% - var(--b) - 30px); text-align: center; }
 .sw .end.a { right: 14px; color: #dfe6ff; opacity: calc(1 - var(--k) * 1.6); text-shadow: 0 -1px 0 rgba(0,0,0,.55); } .sw .end.b { left: 14px; color: #3a2a12; opacity: calc(var(--k) * 1.8 - .8); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
 :root[data-look="night"] .end.b { color: #fff4d8; text-shadow: 0 -1px 0 rgba(0,0,0,.5); }
 .sw:focus-visible { outline: 3px solid var(--focus); outline-offset: 10px; }
