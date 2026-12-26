@@ -133,11 +133,13 @@ jobs:
       - name: Try it as a person would, with another app that tries to get out
         timeout-minutes: 28
         run: |
-          for by in swiftshader lavapipe swangle; do       # if the made-up tablet itself dies, another one is drawn in another way
+          for by in swiftshader lavapipe swangle "swiftshader plain"; do       # if the made-up tablet itself dies, another one is drawn in another way
+            case "$by" in *plain) MORE="--plain yes";; *) MORE="";; esac
             bash fire/trial/start.sh $by
-            R=0; python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots" || R=$?
+            R=0; python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots" $MORE || R=$?
             [ $R = 3 ] || break
-            echo "::warning::the made-up tablet itself died (drawn by $by)"; tail -n 30 "$RUNNER_TEMP/shots/emulator-$by.txt"; sudo dmesg | tail -n 6
+            echo "::warning::the made-up tablet itself died (drawn by $by)"; tail -n 5 "$RUNNER_TEMP/shots/emulator-${by% *}.txt"; sudo dmesg | tail -n 3
+            pkill -9 -f qemu-system || true; sleep 2
           done
           exit $R
 

@@ -111,7 +111,7 @@ def unfold(name):
 
 def lives():
     """Whether the emulator is still there at all."""
-    return " device" in adb("devices", limit=20).replace("\t", " ")
+    return bool(re.search(r"^\S+\tdevice$", adb("devices", limit=20), re.M))
 
 
 # ---------- what Iter writes down (only for a trial) ----------
@@ -148,7 +148,7 @@ class Gone(OSError):
 class Page:
     """The page, through the web view's testing door (the DevTools of Chromium), which Iter opens only when a tester asks."""
     def __init__(self, port=9222):
-        self.port, self.s, self.n, self.said, self.at0 = port, None, 0, [], (0, 0)
+        self.port, self.s, self.n, self.said, self.at0, self.lost = port, None, 0, [], (0, 0), []
 
     def pid(self):
         return sh("pidof " + APP).split(" ")[0]
@@ -268,11 +268,18 @@ class Page:
             ok = now and last and now == last[-1] and now[2] and not now[3]
             last.append(now)
             return now if ok else None
-        v, _ = until(still, limit, .12)
-        if not v:
-            return None
-        touch(self.at0[0] + v[0] * v[4], self.at0[1] + v[1] * v[4])
+        for again in (False, True):
+            v, _ = until(still, limit, .12)
+            if not v:
+                return None
+            self.js(self.HEAR); touch(self.at0[0] + v[0] * v[4], self.at0[1] + v[1] * v[4])
+            if until(lambda: "click" in self.js("__trial.join(' ')"), 2.5)[0]:
+                return v
+            self.lost.append("%s %s: %s" % (sel, text, self.js("__trial.join(', ')") or "nothing came to the page")); last.clear()
         return v
+
+    HEAR = """(function () { if (!window.__trial) { window.__trial = []; ["pointerdown", "pointerup", "pointercancel", "click", "scroll"].forEach(function (k) { addEventListener(k, function (e) {
+      __trial.push(k + (k === "scroll" ? "" : " at " + Math.round(e.clientX) + "," + Math.round(e.clientY) + " on " + (e.target.getAttribute && e.target.getAttribute("class") || e.target.nodeName))); }, true); }); } __trial.length = 0; return true; })()"""
 
 
 # ---------- the probe ----------

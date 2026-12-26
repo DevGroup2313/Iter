@@ -5,6 +5,7 @@ const path = require("path"), http = require("http"), fs = require("fs"), { chro
 const ROOT = path.dirname(__dirname);
 exports.APP = path.join(ROOT, "app", "Iter.html"); exports.PREVIEW = path.join(ROOT, "preview", "Iter_preview.html"); exports.ROOT = ROOT;
 exports.words = () => JSON.parse(execFileSync("python3", ["-I", path.join(ROOT, "tools", "words.py"), "--json"], { maxBuffer: 1e8 }).toString());
+exports.BUILD = fs.readFileSync(path.join(ROOT, "build.py"), "utf8").match(/^BUILD = "(\d+)"/m)[1];
 exports.LANGS = ["en", "fr", "ht", "es", "pt", "it", "nl", "de"];
 let right = 0, wrong = 0, site = "";
 /* the page is served from an address of its own, as every program of Iter does: a browser may forget what a page opened straight from a

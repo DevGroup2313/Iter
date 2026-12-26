@@ -73,10 +73,10 @@ class Trial:
     def show(self, limit=40):
         """Iter's window in front, and the way to its page."""
         sh("am start -n %s/.Front" % APP)
-        t = self.page.open(limit)
-        if t is None:
+        gone = lambda: not T.lives() and "gone"            # the emulator itself has died: nothing to wait for
+        if until(lambda: self.page.open(4) is not None or gone(), limit)[0] in (None, "gone"):
             return False
-        self.ready = bool(until(lambda: self.page.js("document.documentElement.classList.contains('ready')"), limit)[0])
+        self.ready = until(lambda: self.page.js("document.documentElement.classList.contains('ready')") or gone(), limit)[0] is True
         time.sleep(.6); self.page.corner()
         return self.ready
 
@@ -156,6 +156,8 @@ class Trial:
         ok(self.free(20) is not None, "before Iter, the internet is there")
         a = time.monotonic(); self.begin()
         self.show(120)
+        if not self.ready and not T.lives():
+            raise ConnectionError("it died while the page was opening")
         if not ok(self.ready, "its page opens", self.page.said[:5]):
             note("this tablet's web view cannot show the page; what follows is asked of the app without it"); shot("no-page"); return
         say("the page stood %.1f s after the tap; it is %s" % (time.monotonic() - a, self.page.js("[innerWidth, innerHeight, devicePixelRatio, navigator.userAgent].join(' ')")))
@@ -176,6 +178,8 @@ class Trial:
         self.back(); time.sleep(1.5); at = lambda b: [b[0] + self.page.at0[0], b[1] + self.page.at0[1], b[2] + self.page.at0[0], b[3] + self.page.at0[1]]
         n = T.colours(at(self.page.js(self.ROUND))); told = self.page.js("JSON.stringify(Iter.earth.told())"); shot("2-the-globe")
         red = {}
+        if args.get("--plain"):
+            ok('"flat":true' in told and n > 40, "where the web view has no 3D drawing, the globe's picture stands in (%d colours in its middle)" % n, told); return
         for kind in ("2d", "webgl", "webgl2") if n <= 40 else ():
             v = self.page.js(self.PLAIN % kind); time.sleep(1); d = self.page.js("devicePixelRatio"); w, h, b = T.glass(); k = 4 * (int(400 * d + self.page.at0[1]) * w + int(140 * d + self.page.at0[0]))
             red[kind] = b[k] > 200 and b[k + 1] < 60 and b[k + 2] < 60; say("a plain red square, %s: %s; on the glass: %s" % (kind, v, list(b[k:k + 3]))); self.page.js("[].forEach.call(document.querySelectorAll('.trial'), function (n) { n.remove(); })")
@@ -368,6 +372,12 @@ class Trial:
             k = re.search(r"PrivateKey = (\S+)", open(os.path.join(self.dir, f + ".conf")).read())[1]
             self.secrets += [k.encode(), k.rstrip("=").encode(), base64.b64decode(k), base64.b64decode(k).hex().encode(), b"[Interface]"]
         out = open(os.path.join(T.SHOTS, "server.txt"), "w"); server = subprocess.Popen([args["--world"], "run", self.dir], stdout=out, stderr=out)
+        try:
+            return self.parts()
+        finally:
+            server.terminate(); server.wait()
+
+    def parts(self):
         parts = args.get("--parts", "tablet,first,files,connect,move,dead,silent,networks,card,killed,seal,wifi,restart,update,locked,removed").split(",")
         for p in parts:
             if p != "tablet" and not T.lives():
@@ -394,14 +404,13 @@ class Trial:
                 say("the page said:", self.page.said[:12])
         except Exception as e:
             say("no record:", e)
-        server.terminate()
         if not T.lives():
             say("the made-up tablet itself has died at the end"); return 3
         open(os.path.join(T.SHOTS, "iter.txt"), "w").write(adb("logcat", "-d", "-v", "time", "-s", "Iter:V", "AndroidRuntime:E", "chromium:W", "Vpn:V", "Bundle:S")); open(os.path.join(T.SHOTS, "android.txt"), "w").write(adb("logcat", "-d", "-v", "time", "*:I")[-1500000:])
         say("%d right, %d wrong, %d tries to get past it" % (right, len(wrong), getattr(self, "tries", 0)))
         for w in wrong:
             say("  WRONG:", w)
-        for n in notes:
+        for n in notes + ["a touch had to be made twice, on " + x for x in self.page.lost]:
             say("  note:", n)
         return 1 if wrong else 0
 

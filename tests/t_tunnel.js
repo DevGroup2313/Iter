@@ -12,7 +12,7 @@ const PARTS = process.argv.slice(2), part = x => !PARTS.length || PARTS.includes
 L.run("the page and the program" + (PARTS.length ? " (" + PARTS.join(" ") + ")" : ""), async b => {
   for (const host of ["win", "mac", "fire"].filter(part)) {
     const p = await L.open(b, { file: L.APP, host, lang: "en" });
-    L.same(await got(p), [{ build: "1", t: "hello" }], host + ": it says hello, with its build"); L.same(await stood(p), "en day  US", host + ": and how it stands"); L.same(await state(p), "setup", host + ": not set up yet"); L.same(await word(p), en("st.setup"), host + ": and says so");
+    L.same(await got(p), [{ build: L.BUILD, t: "hello" }], host + ": it says hello, with its build"); L.same(await stood(p), "en day  US", host + ": and how it stands"); L.same(await state(p), "setup", host + ": not set up yet"); L.same(await word(p), en("st.setup"), host + ": and says so");
     await p.click(".key.main"); L.same(await p.evaluate(() => Iter.sheet.now()), "settings", host + ": the main key opens Settings"); L.same(await got(p), [], host + ": and asks nothing yet");
     await p.click(".sheet .choice:has-text('Mullvad')"); await p.click(".sheet .key:has-text('Load a file')"); L.same(await got(p), [{ company: "mullvad", country: "", t: "load" }], host + ": a file is asked of the program");
     await hear(p, { t: "files", list: [{ id: "a", company: "mullvad", country: "" }] }); await hear(p, { t: "said", what: "loaded" }); await p.waitForTimeout(650); L.same(await bubble(p), en("co.loaded"), host + ": it says that the file is loaded, over the open sheet"); L.same(await state(p), "off", host + ": ready");
@@ -64,7 +64,7 @@ L.run("the page and the program" + (PARTS.length ? " (" + PARTS.join(" ") + ")" 
   }
   if (!part("none")) return;
   /* no program at all: letters wait in the box */
-  let p = await L.open(b, { file: L.APP }); L.same(await p.evaluate(() => window.__iterMail), ['{"build":"1","t":"hello"}', '{"lang":"en","look":"day","country":"US","company":"","t":"page"}'], "with no program the letters wait"); await L.shut(p);
+  let p = await L.open(b, { file: L.APP }); L.same(await p.evaluate(() => window.__iterMail), ['{"build":"' + L.BUILD + '","t":"hello"}', '{"lang":"en","look":"day","country":"US","company":"","t":"page"}'], "with no program the letters wait"); await L.shut(p);
   /* the program may name a first language, the one chosen while installing; the page's own choice goes before it, and nothing else is taken from an address */
   p = await L.open(b, { file: L.APP, host: "win", said: "ht", first: true }); L.same(await p.evaluate(() => [Iter.lang, document.documentElement.lang]), ["ht", "ht"], "it opens in the language the program names"); await L.shut(p);
   p = await L.open(b, { file: L.APP, host: "win", said: "ht", lang: "de" }); L.same(await p.evaluate(() => Iter.lang), "de", "but the language chosen in it goes first"); await L.shut(p);

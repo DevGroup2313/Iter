@@ -1,3 +1,4 @@
 [
+  {"build": "2", "date": "2026-12-26", "keys": ["news.2.block", "news.2.window", "news.2.globe"]},
   {"build": "1", "date": "2026-12-26", "keys": ["g.does", "ctl.globe.p", "ctl.switch.p", "ctl.dial.p"]}
 ]

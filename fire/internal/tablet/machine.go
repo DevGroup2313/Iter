@@ -3,22 +3,18 @@
 package tablet
 
 import (
-	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"net/netip"
-	"strconv"
-	"strings"
 	"time"
 
 	"golang.zx2c4.com/wireguard/conn"
-	"golang.zx2c4.com/wireguard/device"
 	"golang.zx2c4.com/wireguard/tun"
 
 	"iter/internal/brain"
 	"iter/internal/front"
 	"iter/internal/keep"
 	"iter/internal/wgfile"
+	"iter/internal/wire"
 )
 
 // network is what Android says of the network the tablet is on, beside the tunnel.
@@ -41,8 +37,7 @@ type machine struct {
 	held  bool
 	fd    int // Iter's own hold on that network
 	front *front.Front
-	dev   *device.Device
-	bind  conn.Bind
+	wire  *wire.Wire
 	made  func(fd int) (tun.Device, error)
 }
 
@@ -122,24 +117,6 @@ func (m *machine) Open(file string) error {
 	return m.start(fd, f)
 }
 
-func hexKey(s string) string {
-	b, _ := base64.StdEncoding.DecodeString(s)
-	return hex.EncodeToString(b)
-}
-
-// peer is the other end, in the words of WireGuard's own library.
-func peer(f wgfile.File) string {
-	s := "public_key=" + hexKey(f.Server.Key) + "\n"
-	if f.SharedKey != "" {
-		s += "preshared_key=" + hexKey(f.SharedKey) + "\n"
-	}
-	at := f.Server.Host
-	if strings.Contains(at, ":") {
-		at = "[" + at + "]"
-	}
-	return s + "endpoint=" + at + ":" + strconv.Itoa(f.Server.Port) + "\npersistent_keepalive_interval=25\nallowed_ip=0.0.0.0/0\nallowed_ip=::/0\n"
-}
-
 func (m *machine) start(fd int, f wgfile.File) error {
 	t, err := m.made(fd)
 	if err != nil {
@@ -147,24 +124,8 @@ func (m *machine) start(fd int, f wgfile.File) error {
 		return err
 	}
 	bind := conn.NewStdNetBind()
-	dev := device.NewDevice(m.front.Tunnel(t, f), bind, logger())
-	// its sockets are taken out of the tunnel before the other end is known: the first greeting must not go into the tunnel itself
-	err = dev.IpcSet("private_key=" + hexKey(f.PrivateKey) + "\n")
-	if err == nil {
-		err = dev.Up()
-	}
-	if err == nil {
-		err = m.outside(bind)
-	}
-	if err == nil {
-		err = dev.IpcSet(peer(f))
-	}
-	if err != nil {
-		dev.Close()
-		return err
-	}
-	m.dev, m.bind = dev, bind
-	return nil
+	m.wire, err = wire.Open(m.front.Tunnel(t, f), bind, f, logger(), func() error { return m.outside(bind) })
+	return err
 }
 
 // outside has Android send what the tunnel's own sockets send beside the tunnel.
@@ -173,58 +134,31 @@ func (m *machine) outside(bind conn.Bind) error {
 	return err
 }
 
-// moved is heard when the tablet has gone from one network to another: the sockets are made anew there, and the server is greeted.
+// moved is heard when the tablet has gone from one network to another.
 func (m *machine) moved() {
-	if m.dev == nil {
-		return
-	}
-	if m.dev.BindUpdate() == nil && m.outside(m.bind) == nil {
-		m.dev.SendKeepalivesToPeersWithCurrentKeypair()
+	if m.wire != nil {
+		_ = m.wire.Moved()
 	}
 }
 
 func (m *machine) Close() {
-	if m.dev != nil {
-		m.dev.Close()
-		m.dev, m.bind = nil, nil
+	if m.wire != nil {
+		m.wire.Close()
+		m.wire = nil
 	}
 }
 
 func (m *machine) Arrived() {}
 
 func (m *machine) Pulse() (brain.Pulse, error) {
-	var p brain.Pulse
-	if m.dev == nil {
-		return p, errors.New("no tunnel")
+	if m.wire == nil {
+		return brain.Pulse{}, errors.New("no tunnel")
 	}
-	select {
-	case <-m.dev.Wait():
-		m.dev, m.bind = nil, nil
-		return p, errors.New("the tunnel has ended")
-	default:
+	p, err := m.wire.Pulse()
+	if errors.Is(err, wire.ErrEnded) {
+		m.wire = nil
 	}
-	s, err := m.dev.IpcGet()
-	if err != nil {
-		return p, err
-	}
-	var sec, nano int64
-	for _, l := range strings.Split(s, "\n") {
-		k, v, _ := strings.Cut(l, "=")
-		switch k {
-		case "last_handshake_time_sec":
-			sec, _ = strconv.ParseInt(v, 10, 64)
-		case "last_handshake_time_nsec":
-			nano, _ = strconv.ParseInt(v, 10, 64)
-		case "rx_bytes":
-			p.In, _ = strconv.ParseUint(v, 10, 64)
-		case "tx_bytes":
-			p.Out, _ = strconv.ParseUint(v, 10, 64)
-		}
-	}
-	if sec != 0 || nano != 0 {
-		p.Answered = time.Unix(sec, nano)
-	}
-	return p, nil
+	return p, err
 }
 
 // seal is Android's own key store: the key is made there and never leaves it.

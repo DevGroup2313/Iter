@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import words as W  # noqa: E402
 
-BUILD = "1"
+BUILD = "2"
 DATE = sys.argv[sys.argv.index("--date") + 1] if "--date" in sys.argv else "2026-12-26"
 path = lambda *p: os.path.join(ROOT, *p)
 text = lambda *p: open(path(*p), encoding="utf-8").read()

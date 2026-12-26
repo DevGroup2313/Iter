@@ -1,0 +1,31 @@
+# What each build brought, as About tells it under What's new. src/news.json says which lines belong to which build.
+
+[news.2.block]
+en On Windows the block is stricter: when the tunnel is lost or still opening, nothing leaves for the internet, not even from programs that were connected before Iter.
+fr Sous Windows, le blocage est plus strict : quand le tunnel est perdu ou pas encore ouvert, rien ne sort vers Internet, pas même depuis des programmes connectés avant Iter.
+ht Sou Windows, blokaj la pi sere: lè tinèl la tonbe oswa li poko fin louvri, anyen pa soti ale sou entènèt, menm nan pwogram ki te konekte anvan Iter.
+es En Windows el bloqueo es más estricto: cuando el túnel se ha perdido o aún se está abriendo, nada sale hacia internet, ni siquiera de programas que ya estaban conectados antes que Iter.
+pt No Windows, o bloqueio é mais rigoroso: quando o túnel caiu ou ainda está abrindo, nada sai para a internet, nem de programas que já estavam conectados antes do Iter.
+it Su Windows il blocco è più severo: quando il tunnel è caduto o si sta ancora aprendo, nulla esce verso internet, nemmeno dai programmi che erano connessi prima di Iter.
+nl Op Windows is de blokkade strenger: als de tunnel weg is of nog opengaat, gaat er niets het internet op, ook niet van programma's die al vóór Iter verbonden waren.
+de Unter Windows ist die Sperre strenger: Wenn der Tunnel weg ist oder sich noch öffnet, geht nichts ins Internet, auch nicht von Programmen, die schon vor Iter verbunden waren.
+
+[news.2.window]
+en The page fits small windows and small screens, and Iter's window opens at a size that shows all of it.
+fr La page s'adapte aux petites fenêtres et aux petits écrans, et la fenêtre d'Iter s'ouvre à une taille qui la montre en entier.
+ht Paj la antre nan ti fenèt ak ti ekran, epi fenèt Iter la louvri nan yon gwosè ki montre tout paj la.
+es La página se adapta a ventanas y pantallas pequeñas, y la ventana de Iter se abre con un tamaño que la muestra entera.
+pt A página se adapta a janelas e telas pequenas, e a janela do Iter abre em um tamanho que mostra tudo.
+it La pagina si adatta alle finestre e agli schermi piccoli, e la finestra di Iter si apre a una dimensione che la mostra per intero.
+nl De pagina past in kleine vensters en op kleine schermen, en het venster van Iter opent op een formaat waarin alles te zien is.
+de Die Seite passt in kleine Fenster und auf kleine Bildschirme, und das Fenster von Iter öffnet sich in einer Größe, die alles zeigt.
+
+[news.2.globe]
+en If a device cannot draw the living globe, its picture stands in, so there is always a globe to press.
+fr Si un appareil ne peut pas dessiner le globe vivant, son image le remplace : il y a toujours un globe à presser.
+ht Si yon aparèy pa ka desine glòb vivan an, foto li pran plas li, konsa toujou gen yon glòb pou w peze.
+es Si un dispositivo no puede dibujar el globo vivo, lo sustituye su imagen, así que siempre hay un globo que pulsar.
+pt Se um dispositivo não consegue desenhar o globo vivo, a imagem dele fica no lugar, então há sempre um globo para apertar.
+it Se un dispositivo non riesce a disegnare il globo vivo, al suo posto c'è la sua immagine, così c'è sempre un globo da premere.
+nl Kan een apparaat de levende globe niet tekenen, dan staat zijn afbeelding er, zodat er altijd een globe is om op te drukken.
+de Kann ein Gerät den lebendigen Globus nicht zeichnen, steht sein Bild an seiner Stelle, sodass es immer einen Globus zum Drücken gibt.
