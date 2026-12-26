@@ -1,0 +1,475 @@
+# Iter's words, one block for each line of the app: its name in square brackets, then the eight languages.
+# English is the source. The Kreyòl and the other translations have not been read by native speakers yet.
+# {country}, {company}, {n} and the like are filled in by the app, and stay as they are in every language.
+# A country's name always stands on its own, after a colon or on a line of its own, so no language needs an article for it.
+
+[app.tag]
+en Your way through another country
+fr Votre route par un autre pays
+ht Wout ou pase nan yon lòt peyi
+es Tu camino por otro país
+pt Seu caminho por outro país
+it La tua via attraverso un altro paese
+nl Jouw weg via een ander land
+de Dein Weg über ein anderes Land
+
+[app.means]
+en Iter is Latin for a way, a journey.
+fr Iter veut dire « route » ou « voyage » en latin.
+ht Iter vle di wout oswa vwayaj an laten.
+es Iter significa «camino» o «viaje» en latín.
+pt Iter quer dizer "caminho" ou "viagem" em latim.
+it Iter in latino vuol dire «via», «viaggio».
+nl Iter is Latijn voor weg of reis.
+de Iter ist Latein für Weg oder Reise.
+
+[st.off]
+en Off
+fr Désactivé
+ht Etenn
+es Desactivado
+pt Desativado
+it Disattivato
+nl Uit
+de Aus
+
+[st.off.p]
+en Sites see your own address.
+fr Les sites voient votre propre adresse.
+ht Sit yo wè pwòp adrès ou.
+es Los sitios ven tu propia dirección.
+pt Os sites veem o seu próprio endereço.
+it I siti vedono il tuo indirizzo.
+nl Sites zien je eigen adres.
+de Websites sehen deine eigene Adresse.
+
+[st.opening]
+en Connecting…
+fr Connexion…
+ht N ap konekte…
+es Conectando…
+pt Conectando…
+it Connessione…
+nl Verbinden…
+de Wird verbunden…
+
+[st.opening.p]
+en One moment.
+fr Un instant.
+ht Yon ti moman.
+es Un momento.
+pt Um momento.
+it Un momento.
+nl Een ogenblik.
+de Einen Moment.
+
+[st.on]
+en Connected
+fr Connecté
+ht Konekte
+es Conectado
+pt Conectado
+it Connesso
+nl Verbonden
+de Verbunden
+
+[st.on.p]
+en Sites see a server in this country, not your own address.
+fr Les sites voient un serveur de ce pays, et non votre propre adresse.
+ht Sit yo wè yon sèvè nan peyi sa a, yo pa wè pwòp adrès ou.
+es Los sitios ven un servidor de este país, no tu propia dirección.
+pt Os sites veem um servidor deste país, e não o seu próprio endereço.
+it I siti vedono un server di questo paese, non il tuo indirizzo.
+nl Sites zien een server in dit land, niet je eigen adres.
+de Websites sehen einen Server in diesem Land, nicht deine eigene Adresse.
+
+[st.closing]
+en Turning off…
+fr Désactivation…
+ht N ap etenn li…
+es Desactivando…
+pt Desativando…
+it Disattivazione…
+nl Uitzetten…
+de Wird ausgeschaltet…
+
+[st.lost]
+en Connection lost
+fr Connexion perdue
+ht Koneksyon an tonbe
+es Conexión perdida
+pt Conexão perdida
+it Connessione persa
+nl Verbinding verbroken
+de Verbindung verloren
+
+[st.lost.p]
+en The internet is blocked until the tunnel is back, so nothing leaves outside it. Iter is trying again.
+fr Internet est bloqué jusqu'au retour du tunnel, pour que rien ne sorte en dehors. Iter essaie de nouveau.
+ht Entènèt la bloke jiskaske tinèl la tounen, pou anyen pa soti deyò l. Iter ap eseye ankò.
+es Internet está bloqueado hasta que vuelva el túnel, para que nada salga fuera de él. Iter lo intenta de nuevo.
+pt A internet está bloqueada até o túnel voltar, para que nada saia fora dele. O Iter está tentando de novo.
+it Internet è bloccato finché il tunnel non torna, così nulla esce al di fuori. Iter sta riprovando.
+nl Het internet is geblokkeerd tot de tunnel terug is, zodat er niets buitenom gaat. Iter probeert het opnieuw.
+de Das Internet ist gesperrt, bis der Tunnel wieder steht, damit nichts an ihm vorbeigeht. Iter versucht es erneut.
+
+[st.setup]
+en Not set up yet
+fr Pas encore configuré
+ht Li poko pare
+es Aún sin configurar
+pt Ainda não configurado
+it Non ancora configurato
+nl Nog niet ingesteld
+de Noch nicht eingerichtet
+
+[st.setup.p]
+en First choose a VPN company and load its file.
+fr Choisissez d'abord un fournisseur VPN et chargez son fichier.
+ht Chwazi yon konpayi VPN anvan, epi chaje fichye li a.
+es Primero elige un proveedor de VPN y carga su archivo.
+pt Primeiro escolha um provedor de VPN e carregue o arquivo dele.
+it Prima scegli un fornitore VPN e carica il suo file.
+nl Kies eerst een VPN-aanbieder en laad het bestand ervan.
+de Wähle zuerst einen VPN-Anbieter und lade seine Datei.
+
+[st.since]
+en Since {time}
+fr Depuis {time}
+ht Depi {time}
+es Desde las {time}
+pt Desde {time}
+it Dalle {time}
+nl Sinds {time}
+de Seit {time}
+
+[st.say]
+en {state}: {country}
+fr {state} : {country}
+ht {state}: {country}
+es {state}: {country}
+pt {state}: {country}
+it {state}: {country}
+nl {state}: {country}
+de {state}: {country}
+
+[key.connect]
+en Connect
+fr Connecter
+ht Konekte
+es Conectar
+pt Conectar
+it Connetti
+nl Verbinden
+de Verbinden
+
+[key.off]
+en Turn off
+fr Désactiver
+ht Etenn
+es Desactivar
+pt Desativar
+it Disattiva
+nl Uitzetten
+de Ausschalten
+
+[key.stop]
+en Stop
+fr Arrêter
+ht Kanpe
+es Detener
+pt Parar
+it Ferma
+nl Stoppen
+de Abbrechen
+
+[key.move]
+en Change to this country
+fr Passer à ce pays
+ht Pase nan peyi sa a
+es Cambiar a este país
+pt Mudar para este país
+it Passa a questo paese
+nl Naar dit land wisselen
+de In dieses Land wechseln
+
+[key.setup]
+en Set up
+fr Configurer
+ht Prepare
+es Configurar
+pt Configurar
+it Configura
+nl Instellen
+de Einrichten
+
+[key.again]
+en Try again
+fr Réessayer
+ht Eseye ankò
+es Intentar de nuevo
+pt Tentar de novo
+it Riprova
+nl Opnieuw proberen
+de Erneut versuchen
+
+[key.unblock]
+en Open the internet again
+fr Rouvrir Internet
+ht Relouvri entènèt la
+es Volver a abrir internet
+pt Reabrir a internet
+it Riapri internet
+nl Internet weer openen
+de Internet wieder öffnen
+
+[home.choose]
+en Choose a country
+fr Choisissez un pays
+ht Chwazi yon peyi
+es Elige un país
+pt Escolha um país
+it Scegli un paese
+nl Kies een land
+de Wähle ein Land
+
+[home.hint]
+en Turn the globe and tap a country, or step with the arrows.
+fr Tournez le globe et touchez un pays, ou avancez avec les flèches.
+ht Vire glòb la epi touche yon peyi, oswa avanse ak flèch yo.
+es Gira el globo y toca un país, o avanza con las flechas.
+pt Gire o globo e toque em um país, ou avance com as setas.
+it Gira il globo e tocca un paese, o avanza con le frecce.
+nl Draai de globe en tik op een land, of stap met de pijlen.
+de Dreh den Globus und tippe auf ein Land, oder geh mit den Pfeilen weiter.
+
+[home.yours]
+en Yours first
+fr Les vôtres d'abord
+ht Pa ou yo an premye
+es Primero los tuyos
+pt Primeiro os seus
+it Prima i tuoi
+nl Eerst die van jou
+de Deine zuerst
+
+[home.others]
+en Every other country
+fr Tous les autres pays
+ht Tout lòt peyi yo
+es Todos los demás países
+pt Todos os outros países
+it Tutti gli altri paesi
+nl Alle andere landen
+de Alle anderen Länder
+
+[home.countries]
+en Countries
+fr Pays
+ht Peyi yo
+es Países
+pt Países
+it Paesi
+nl Landen
+de Länder
+
+[home.find]
+en Find a country
+fr Chercher un pays
+ht Chèche yon peyi
+es Buscar un país
+pt Buscar um país
+it Cerca un paese
+nl Zoek een land
+de Land suchen
+
+[home.nofind]
+en No country by that name.
+fr Aucun pays de ce nom.
+ht Pa gen peyi ki rele konsa.
+es Ningún país con ese nombre.
+pt Nenhum país com esse nome.
+it Nessun paese con questo nome.
+nl Geen land met die naam.
+de Kein Land mit diesem Namen.
+
+[home.prev]
+en Previous country
+fr Pays précédent
+ht Peyi anvan an
+es País anterior
+pt País anterior
+it Paese precedente
+nl Vorig land
+de Voriges Land
+
+[home.next]
+en Next country
+fr Pays suivant
+ht Pwochen peyi a
+es País siguiente
+pt Próximo país
+it Paese successivo
+nl Volgend land
+de Nächstes Land
+
+[home.nosrv]
+en No server here
+fr Aucun serveur ici
+ht Pa gen sèvè la a
+es Aquí no hay servidor
+pt Nenhum servidor aqui
+it Nessun server qui
+nl Hier is geen server
+de Hier ist kein Server
+
+[home.nosrv.p]
+en {company} has no server in this country. The bright gold countries have one.
+fr {company} n'a pas de serveur dans ce pays. Les pays d'or vif en ont un.
+ht {company} pa gen sèvè nan peyi sa a. Peyi ki gen lò klere yo gen youn.
+es {company} no tiene servidor en este país. Los países de oro brillante sí lo tienen.
+pt O provedor {company} não tem servidor neste país. Os países em ouro brilhante têm.
+it {company} non ha server in questo paese. I paesi d'oro acceso ne hanno uno.
+nl {company} heeft geen server in dit land. De landen in helder goud hebben er een.
+de {company} hat keinen Server in diesem Land. Die Länder in hellem Gold haben einen.
+
+[home.through]
+en Through {company}
+fr Par {company}
+ht Atravè {company}
+es A través de {company}
+pt Por meio de {company}
+it Tramite {company}
+nl Via {company}
+de Über {company}
+
+[home.last]
+en Last used: {country}, {when}
+fr Dernier utilisé : {country}, {when}
+ht Dènye fwa: {country}, {when}
+es Último usado: {country}, {when}
+pt Último usado: {country}, {when}
+it Ultimo usato: {country}, {when}
+nl Laatst gebruikt: {country}, {when}
+de Zuletzt benutzt: {country}, {when}
+
+[when.today]
+en today at {time}
+fr aujourd'hui à {time}
+ht jodi a a {time}
+es hoy a las {time}
+pt hoje às {time}
+it oggi alle {time}
+nl vandaag om {time}
+de heute um {time}
+
+[when.yesterday]
+en yesterday at {time}
+fr hier à {time}
+ht yè a {time}
+es ayer a las {time}
+pt ontem às {time}
+it ieri alle {time}
+nl gisteren om {time}
+de gestern um {time}
+
+[when.day]
+en {date} at {time}
+fr {date} à {time}
+ht {date} a {time}
+es {date} a las {time}
+pt {date} às {time}
+it {date} alle {time}
+nl {date} om {time}
+de {date} um {time}
+
+[ctl.globe]
+en Globe
+fr Globe
+ht Glòb
+es Globo
+pt Globo
+it Globo
+nl Globe
+de Globus
+
+[ctl.globe.p]
+en It turns to the country you choose.
+fr Il se tourne vers le pays choisi.
+ht Li vire al jwenn peyi ou chwazi a.
+es Gira hacia el país que elijas.
+pt Ele gira até o país que você escolher.
+it Si gira verso il paese che scegli.
+nl Hij draait naar het land dat je kiest.
+de Er dreht sich zu dem Land, das du wählst.
+
+[ctl.switch]
+en Switch and list
+fr Interrupteur et liste
+ht Entèriptè ak lis
+es Interruptor y lista
+pt Interruptor e lista
+it Interruttore e lista
+nl Schakelaar en lijst
+de Schalter und Liste
+
+[ctl.switch.p]
+en One switch, and the countries with their flags.
+fr Un interrupteur, et les pays avec leurs drapeaux.
+ht Yon entèriptè, ak peyi yo ansanm ak drapo yo.
+es Un interruptor, y los países con sus banderas.
+pt Um interruptor, e os países com suas bandeiras.
+it Un interruttore, e i paesi con le loro bandiere.
+nl Eén schakelaar, en de landen met hun vlaggen.
+de Ein Schalter, und die Länder mit ihren Flaggen.
+
+[ctl.switch.say]
+en Turn Iter on or off
+fr Activer ou désactiver Iter
+ht Limen oswa etenn Iter
+es Activar o desactivar Iter
+pt Ativar ou desativar o Iter
+it Attiva o disattiva Iter
+nl Iter aan- of uitzetten
+de Iter ein- oder ausschalten
+
+[ctl.dial]
+en Dial
+fr Cadran
+ht Kadran
+es Dial
+pt Botão giratório
+it Manopola
+nl Draaiknop
+de Drehknopf
+
+[ctl.dial.p]
+en One soft click for each country. Press its centre to connect.
+fr Un léger déclic pour chaque pays. Appuyez au centre pour connecter.
+ht Yon ti klik dous pou chak peyi. Peze mitan l pou konekte.
+es Un clic suave por cada país. Pulsa el centro para conectar.
+pt Um clique suave para cada país. Aperte o centro para conectar.
+it Uno scatto leggero per ogni paese. Premi il centro per connettere.
+nl Een zachte klik voor elk land. Druk op het midden om te verbinden.
+de Ein leises Klicken für jedes Land. Drück auf die Mitte, um zu verbinden.
+
+# Shown only in the preview, whose tunnel is acted.
+[pre.note]
+en Preview: the connection is only acted. No tunnel opens.
+fr Aperçu : la connexion est simulée. Aucun tunnel ne s'ouvre.
+ht Apèsi: koneksyon an se yon demonstrasyon. Okenn tinèl pa louvri.
+es Vista previa: la conexión es simulada. No se abre ningún túnel.
+pt Prévia: a conexão é simulada. Nenhum túnel é aberto.
+it Anteprima: la connessione è simulata. Nessun tunnel si apre.
+nl Voorbeeld: de verbinding is nagespeeld. Er gaat geen tunnel open.
+de Vorschau: Die Verbindung ist nur nachgestellt. Es öffnet sich kein Tunnel.
+
+[pre.drop]
+en Show a dropped connection
+fr Montrer une coupure
+ht Montre yon koneksyon ki koupe
+es Mostrar un corte
+pt Mostrar uma queda
+it Mostra un'interruzione
+nl Toon een onderbreking
+de Eine Unterbrechung zeigen

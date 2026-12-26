@@ -1,0 +1,171 @@
+# The Guide: nine short chapters, each a title and its text.
+
+[guide.h]
+en Guide
+fr Guide
+ht Gid
+es Guía
+pt Guia
+it Guida
+nl Gids
+de Handbuch
+
+[g.does.h]
+en What Iter does
+fr Ce que fait Iter
+ht Sa Iter fè
+es Qué hace Iter
+pt O que o Iter faz
+it Cosa fa Iter
+nl Wat Iter doet
+de Was Iter macht
+
+[g.does]
+en Iter sends this device's internet traffic through a server in the country you choose. The sites you visit see that server's address, not yours. The way between this device and the server is sealed, so the network you are on, a café's Wi-Fi for example, cannot read it.
+fr Iter fait passer le trafic Internet de cet appareil par un serveur du pays que vous choisissez. Les sites que vous visitez voient l'adresse de ce serveur, et non la vôtre. Le trajet entre cet appareil et le serveur est scellé : le réseau où vous êtes, le Wi-Fi d'un café par exemple, ne peut pas le lire.
+ht Iter fè trafik entènèt aparèy sa a pase nan yon sèvè ki nan peyi ou chwazi a. Sit ou vizite yo wè adrès sèvè sa a, yo pa wè pa ou a. Wout ant aparèy sa a ak sèvè a sele, konsa rezo kote ou ye a, tankou Wi-Fi yon kafe, pa ka li sa k ap pase ladan l.
+es Iter hace pasar el tráfico de internet de este dispositivo por un servidor del país que elijas. Los sitios que visitas ven la dirección de ese servidor, no la tuya. El camino entre este dispositivo y el servidor va sellado, así que la red en la que estás, la wifi de un café por ejemplo, no puede leerlo.
+pt O Iter faz o tráfego de internet deste dispositivo passar por um servidor do país que você escolher. Os sites que você visita veem o endereço desse servidor, e não o seu. O caminho entre este dispositivo e o servidor vai selado, então a rede em que você está, o Wi-Fi de um café por exemplo, não consegue lê-lo.
+it Iter fa passare il traffico internet di questo dispositivo da un server nel paese che scegli. I siti che visiti vedono l'indirizzo di quel server, non il tuo. Il percorso tra questo dispositivo e il server è sigillato, quindi la rete in cui ti trovi, il Wi-Fi di un bar per esempio, non può leggerlo.
+nl Iter stuurt het internetverkeer van dit apparaat via een server in het land dat je kiest. De sites die je bezoekt zien het adres van die server, niet dat van jou. De weg tussen dit apparaat en de server is verzegeld, dus het netwerk waarop je zit, de wifi van een café bijvoorbeeld, kan het niet lezen.
+de Iter leitet den Internetverkehr dieses Geräts über einen Server in dem Land, das du wählst. Die Websites, die du besuchst, sehen die Adresse dieses Servers, nicht deine. Der Weg zwischen diesem Gerät und dem Server ist versiegelt, sodass das Netz, in dem du gerade bist, etwa das WLAN eines Cafés, ihn nicht mitlesen kann.
+
+[g.not.h]
+en What it does not do
+fr Ce qu'il ne fait pas
+ht Sa li pa fè
+es Lo que no hace
+pt O que ele não faz
+it Cosa non fa
+nl Wat het niet doet
+de Was es nicht macht
+
+[g.not]
+en It does not make you invisible. A site you sign in to still knows who you are, and cookies already in your browser still work. The VPN company can see where your traffic goes, so choose one you trust.
+fr Il ne vous rend pas invisible. Un site où vous vous connectez sait toujours qui vous êtes, et les cookies déjà dans votre navigateur fonctionnent encore. Le fournisseur VPN peut voir où va votre trafic : choisissez-en un en qui vous avez confiance.
+ht Li pa fè ou envizib. Yon sit kote ou antre ak kont ou toujou konnen ki moun ou ye, e cookie ki deja nan navigatè ou a toujou mache. Konpayi VPN lan ka wè ki kote trafik ou ale, kidonk chwazi youn ou fè konfyans.
+es No te hace invisible. Un sitio donde inicias sesión sigue sabiendo quién eres, y las cookies que ya están en tu navegador siguen funcionando. El proveedor de VPN puede ver adónde va tu tráfico, así que elige uno en el que confíes.
+pt Ele não deixa você invisível. Um site em que você entra com sua conta continua sabendo quem você é, e os cookies que já estão no seu navegador continuam funcionando. O provedor de VPN pode ver para onde vai o seu tráfego, então escolha um em que você confia.
+it Non ti rende invisibile. Un sito in cui accedi sa ancora chi sei, e i cookie già nel tuo browser funzionano ancora. Il fornitore VPN può vedere dove va il tuo traffico, quindi scegline uno di cui ti fidi.
+nl Het maakt je niet onzichtbaar. Een site waarop je je aanmeldt weet nog steeds wie je bent, en cookies die al in je browser staan werken nog. De VPN-aanbieder kan zien waar je verkeer naartoe gaat, dus kies er een die je vertrouwt.
+de Es macht dich nicht unsichtbar. Eine Website, bei der du dich anmeldest, weiß weiterhin, wer du bist, und Cookies, die schon in deinem Browser sind, wirken weiter. Der VPN-Anbieter kann sehen, wohin dein Verkehr geht, also wähle einen, dem du vertraust.
+
+[g.set.h]
+en Set it up once
+fr À configurer une seule fois
+ht Prepare l yon sèl fwa
+es Configúralo una vez
+pt Configure uma vez
+it Configuralo una volta
+nl Eén keer instellen
+de Einmal einrichten
+
+[g.set]
+en In Settings, choose a VPN company and follow its three steps. Iter then shows the countries you can reach.
+fr Dans les Réglages, choisissez un fournisseur VPN et suivez ses trois étapes. Iter montre ensuite les pays que vous pouvez atteindre.
+ht Nan Reglaj, chwazi yon konpayi VPN epi swiv twa etap li yo. Apre sa, Iter montre peyi ou ka rive yo.
+es En Ajustes, elige un proveedor de VPN y sigue sus tres pasos. Después, Iter muestra los países a los que puedes llegar.
+pt Em Configurações, escolha um provedor de VPN e siga os três passos dele. Depois, o Iter mostra os países que você pode alcançar.
+it Nelle Impostazioni, scegli un fornitore VPN e segui i suoi tre passi. Poi Iter mostra i paesi che puoi raggiungere.
+nl Kies bij Instellingen een VPN-aanbieder en volg de drie stappen. Daarna toont Iter de landen die je kunt bereiken.
+de Wähle in den Einstellungen einen VPN-Anbieter und folge seinen drei Schritten. Danach zeigt Iter die Länder, die du erreichen kannst.
+
+[g.use.h]
+en Connect, and change country
+fr Se connecter, et changer de pays
+ht Konekte, epi chanje peyi
+es Conectar y cambiar de país
+pt Conectar e mudar de país
+it Connettere e cambiare paese
+nl Verbinden en van land wisselen
+de Verbinden und das Land wechseln
+
+[g.use]
+en Turn the globe and tap a country, or step with the arrows, then press Connect. To change, choose another country and press Change to this country. The switch and the dial do the same: Settings has all three.
+fr Tournez le globe et touchez un pays, ou avancez avec les flèches, puis appuyez sur Connecter. Pour changer, choisissez un autre pays et appuyez sur Passer à ce pays. L'interrupteur et le cadran font la même chose : les Réglages offrent les trois.
+ht Vire glòb la epi touche yon peyi, oswa avanse ak flèch yo, apre sa peze Konekte. Pou chanje, chwazi yon lòt peyi epi peze Pase nan peyi sa a. Entèriptè a ak kadran an fè menm bagay la: Reglaj gen tou twa.
+es Gira el globo y toca un país, o avanza con las flechas, y pulsa Conectar. Para cambiar, elige otro país y pulsa Cambiar a este país. El interruptor y el dial hacen lo mismo: en Ajustes están los tres.
+pt Gire o globo e toque em um país, ou avance com as setas, e aperte Conectar. Para mudar, escolha outro país e aperte Mudar para este país. O interruptor e o botão giratório fazem o mesmo: Configurações tem os três.
+it Gira il globo e tocca un paese, o avanza con le frecce, poi premi Connetti. Per cambiare, scegli un altro paese e premi Passa a questo paese. L'interruttore e la manopola fanno lo stesso: nelle Impostazioni ci sono tutti e tre.
+nl Draai de globe en tik op een land, of stap met de pijlen, en druk dan op Verbinden. Om te wisselen kies je een ander land en druk je op Naar dit land wisselen. De schakelaar en de draaiknop doen hetzelfde: bij Instellingen staan ze alle drie.
+de Dreh den Globus und tippe auf ein Land, oder geh mit den Pfeilen weiter, dann drück auf Verbinden. Zum Wechseln wählst du ein anderes Land und drückst auf In dieses Land wechseln. Schalter und Drehknopf tun dasselbe: In den Einstellungen gibt es alle drei.
+
+[g.drop]
+en Iter blocks the internet and tries again by itself, so nothing leaves outside the tunnel. To go on without it, press Open the internet again.
+fr Iter bloque Internet et essaie de nouveau tout seul, pour que rien ne sorte hors du tunnel. Pour continuer sans lui, appuyez sur Rouvrir Internet.
+ht Iter bloke entènèt la epi li eseye ankò poukont li, pou anyen pa soti deyò tinèl la. Pou kontinye san li, peze Relouvri entènèt la.
+es Iter bloquea internet y lo intenta de nuevo por sí solo, para que nada salga fuera del túnel. Para seguir sin él, pulsa Volver a abrir internet.
+pt O Iter bloqueia a internet e tenta de novo sozinho, para que nada saia fora do túnel. Para continuar sem ele, aperte Reabrir a internet.
+it Iter blocca internet e riprova da solo, così nulla esce fuori dal tunnel. Per continuare senza, premi Riapri internet.
+nl Iter blokkeert het internet en probeert het vanzelf opnieuw, zodat er niets buiten de tunnel om gaat. Wil je zonder verder, druk dan op Internet weer openen.
+de Iter sperrt das Internet und versucht es von selbst erneut, damit nichts am Tunnel vorbeigeht. Um ohne ihn weiterzumachen, drück auf Internet wieder öffnen.
+
+[g.price.h]
+en Prices in other countries
+fr Les prix dans les autres pays
+ht Pri nan lòt peyi yo
+es Precios en otros países
+pt Preços em outros países
+it Prezzi in altri paesi
+nl Prijzen in andere landen
+de Preise in anderen Ländern
+
+[g.price]
+en Some shops and airlines show another price, or another currency, in another country. Connect, then open Clavis Travel: its Check shows the country sites see. A shop may still ask where you live when you pay.
+fr Certains magasins et compagnies aériennes affichent un autre prix, ou une autre monnaie, dans un autre pays. Connectez-vous, puis ouvrez Voyages dans Clavis : Vérifier montre le pays que voient les sites. Un magasin peut quand même demander où vous habitez au moment de payer.
+ht Kèk magazen ak konpayi avyon montre yon lòt pri, oswa yon lòt lajan, nan yon lòt peyi. Konekte, epi louvri Vwayaj nan Clavis: Verifye montre peyi sit yo wè a. Yon magazen ka toujou mande ki kote ou rete lè w ap peye.
+es Algunas tiendas y aerolíneas muestran otro precio, u otra moneda, en otro país. Conéctate y abre Viajes en Clavis: Comprobar muestra el país que ven los sitios. Una tienda aún puede preguntar dónde vives al pagar.
+pt Algumas lojas e companhias aéreas mostram outro preço, ou outra moeda, em outro país. Conecte e abra Viagens no Clavis: Verificar mostra o país que os sites veem. Uma loja ainda pode perguntar onde você mora na hora de pagar.
+it Alcuni negozi e compagnie aeree mostrano un altro prezzo, o un'altra valuta, in un altro paese. Connettiti, poi apri Viaggi in Clavis: Verifica mostra il paese che vedono i siti. Un negozio può comunque chiederti dove abiti quando paghi.
+nl Sommige winkels en luchtvaartmaatschappijen tonen in een ander land een andere prijs of een andere munt. Verbind, en open dan Reizen in Clavis: Controleren toont het land dat sites zien. Een winkel kan bij het betalen nog steeds vragen waar je woont.
+de Manche Geschäfte und Fluggesellschaften zeigen in einem anderen Land einen anderen Preis oder eine andere Währung. Verbinde dich und öffne dann Reisen in Clavis: Prüfen zeigt das Land, das Websites sehen. Ein Geschäft kann beim Bezahlen trotzdem fragen, wo du wohnst.
+
+[g.refuse.h]
+en If a site refuses
+fr Si un site refuse
+ht Si yon sit refize
+es Si un sitio se niega
+pt Se um site recusar
+it Se un sito rifiuta
+nl Als een site weigert
+de Wenn eine Website ablehnt
+
+[g.refuse]
+en Some sites do not accept VPN addresses. Try another country, or turn Iter off while you use that site.
+fr Certains sites n'acceptent pas les adresses VPN. Essayez un autre pays, ou désactivez Iter le temps d'utiliser ce site.
+ht Kèk sit pa aksepte adrès VPN. Eseye yon lòt peyi, oswa etenn Iter pandan w ap sèvi ak sit sa a.
+es Algunos sitios no aceptan direcciones de VPN. Prueba otro país o desactiva Iter mientras usas ese sitio.
+pt Alguns sites não aceitam endereços de VPN. Tente outro país, ou desative o Iter enquanto usa esse site.
+it Alcuni siti non accettano indirizzi VPN. Prova un altro paese, o disattiva Iter mentre usi quel sito.
+nl Sommige sites accepteren geen VPN-adressen. Probeer een ander land, of zet Iter uit zolang je die site gebruikt.
+de Manche Websites akzeptieren keine VPN-Adressen. Versuch ein anderes Land oder schalte Iter aus, solange du diese Website nutzt.
+
+[g.home]
+en Printers, speakers and other devices on your own network are reached directly, as before.
+fr Les imprimantes, les enceintes et les autres appareils de votre réseau sont atteints directement, comme avant.
+ht Enprimant, opalè ak lòt aparèy ki sou pwòp rezo ou jwenn dirèk, menm jan ak anvan.
+es A las impresoras, los altavoces y los demás dispositivos de tu red se llega directamente, como antes.
+pt Impressoras, caixas de som e outros dispositivos da sua rede são acessados diretamente, como antes.
+it Stampanti, casse e altri dispositivi della tua rete si raggiungono direttamente, come prima.
+nl Printers, luidsprekers en andere apparaten op je eigen netwerk bereik je rechtstreeks, zoals voorheen.
+de Drucker, Lautsprecher und andere Geräte in deinem eigenen Netz erreichst du direkt, wie zuvor.
+
+[g.speed.h]
+en If the internet feels slow
+fr Si Internet paraît lent
+ht Si entènèt la parèt lant
+es Si internet va lento
+pt Se a internet parecer lenta
+it Se internet sembra lento
+nl Als het internet traag aanvoelt
+de Wenn das Internet langsam wirkt
+
+[g.speed]
+en Every page goes to the chosen country and back, so a nearer country is usually faster.
+fr Chaque page va jusqu'au pays choisi et en revient : un pays plus proche est donc en général plus rapide.
+ht Chak paj ale nan peyi ou chwazi a epi li tounen, kidonk yon peyi ki pi pre pi rapid anjeneral.
+es Cada página va al país elegido y vuelve, así que un país más cercano suele ser más rápido.
+pt Cada página vai até o país escolhido e volta, então um país mais próximo costuma ser mais rápido.
+it Ogni pagina va fino al paese scelto e ritorna, quindi un paese più vicino di solito è più veloce.
+nl Elke pagina gaat naar het gekozen land en terug, dus een land dichterbij is meestal sneller.
+de Jede Seite geht in das gewählte Land und zurück, deshalb ist ein näheres Land meist schneller.

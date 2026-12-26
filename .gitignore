@@ -3,3 +3,6 @@ __pycache__/
 build/
 dist/
 .DS_Store
+# built from src/ and assets/ by build.py
+/app/
+/preview/

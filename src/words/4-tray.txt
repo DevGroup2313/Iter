@@ -1,0 +1,81 @@
+# The menu bar on a Mac, the corner by the clock on Windows, the notice on a Fire tablet, and the notices of the system.
+
+[tray.open]
+en Open Iter
+fr Ouvrir Iter
+ht Louvri Iter
+es Abrir Iter
+pt Abrir o Iter
+it Apri Iter
+nl Iter openen
+de Iter öffnen
+
+[tray.connect]
+en Connect: {country}
+fr Connecter : {country}
+ht Konekte: {country}
+es Conectar: {country}
+pt Conectar: {country}
+it Connetti: {country}
+nl Verbinden: {country}
+de Verbinden: {country}
+
+[tray.off]
+en Turn Iter off
+fr Désactiver Iter
+ht Etenn Iter
+es Desactivar Iter
+pt Desativar o Iter
+it Disattiva Iter
+nl Iter uitzetten
+de Iter ausschalten
+
+[tray.quit]
+en Quit Iter
+fr Quitter Iter
+ht Kite Iter
+es Salir de Iter
+pt Sair do Iter
+it Esci da Iter
+nl Iter afsluiten
+de Iter beenden
+
+[tray.is.off]
+en Iter is off
+fr Iter est désactivé
+ht Iter etenn
+es Iter está desactivado
+pt O Iter está desativado
+it Iter è disattivato
+nl Iter staat uit
+de Iter ist aus
+
+[tray.is.on]
+en Iter is on: {country}
+fr Iter est activé : {country}
+ht Iter limen: {country}
+es Iter está activado: {country}
+pt O Iter está ativado: {country}
+it Iter è attivo: {country}
+nl Iter staat aan: {country}
+de Iter ist an: {country}
+
+[tray.is.lost]
+en Iter: connection lost, internet blocked
+fr Iter : connexion perdue, Internet bloqué
+ht Iter: koneksyon an tonbe, entènèt la bloke
+es Iter: conexión perdida, internet bloqueado
+pt Iter: conexão perdida, internet bloqueada
+it Iter: connessione persa, internet bloccato
+nl Iter: verbinding verbroken, internet geblokkeerd
+de Iter: Verbindung verloren, Internet gesperrt
+
+[tray.quit.ask]
+en Iter is on. If you quit, the tunnel closes and sites see your own address again.
+fr Iter est activé. Si vous quittez, le tunnel se ferme et les sites voient de nouveau votre propre adresse.
+ht Iter limen. Si ou kite l, tinèl la fèmen epi sit yo wè pwòp adrès ou ankò.
+es Iter está activado. Si sales, el túnel se cierra y los sitios vuelven a ver tu propia dirección.
+pt O Iter está ativado. Se você sair, o túnel se fecha e os sites voltam a ver o seu próprio endereço.
+it Iter è attivo. Se esci, il tunnel si chiude e i siti vedono di nuovo il tuo indirizzo.
+nl Iter staat aan. Als je afsluit, sluit de tunnel en zien sites weer je eigen adres.
+de Iter ist an. Wenn du es beendest, schließt sich der Tunnel und Websites sehen wieder deine eigene Adresse.

@@ -1,0 +1,791 @@
+# Settings, the VPN companies, what Iter keeps, and what goes wrong.
+
+[set.h]
+en Settings
+fr Réglages
+ht Reglaj
+es Ajustes
+pt Configurações
+it Impostazioni
+nl Instellingen
+de Einstellungen
+
+[set.control]
+en Main control
+fr Commande principale
+ht Bouton prensipal la
+es Control principal
+pt Controle principal
+it Comando principale
+nl Hoofdbediening
+de Hauptbedienung
+
+[set.control.p]
+en The part you use to choose a country and connect.
+fr La partie qui sert à choisir un pays et à connecter.
+ht Pati ou sèvi pou chwazi yon peyi epi konekte.
+es La parte que usas para elegir un país y conectar.
+pt A parte que você usa para escolher um país e conectar.
+it La parte che usi per scegliere un paese e connettere.
+nl Het deel waarmee je een land kiest en verbindt.
+de Der Teil, mit dem du ein Land wählst und verbindest.
+
+[set.when]
+en When Iter connects
+fr Quand Iter se connecte
+ht Kilè Iter konekte
+es Cuándo se conecta Iter
+pt Quando o Iter se conecta
+it Quando si connette Iter
+nl Wanneer Iter verbindt
+de Wann Iter verbindet
+
+[when.press]
+en Only when you press
+fr Seulement quand vous appuyez
+ht Sèlman lè ou peze
+es Solo cuando pulsas
+pt Só quando você aperta
+it Solo quando premi
+nl Alleen als je drukt
+de Nur wenn du drückst
+
+[when.press.p]
+en Iter stays off until you press Connect.
+fr Iter reste désactivé jusqu'à ce que vous appuyiez sur Connecter.
+ht Iter rete etenn jiskaske ou peze Konekte.
+es Iter sigue desactivado hasta que pulsas Conectar.
+pt O Iter fica desativado até você apertar Conectar.
+it Iter resta disattivato finché non premi Connetti.
+nl Iter blijft uit tot je op Verbinden drukt.
+de Iter bleibt aus, bis du auf Verbinden drückst.
+
+[when.signin]
+en At every sign in
+fr À chaque ouverture de session
+ht Chak fwa ou konekte sou aparèy la
+es En cada inicio de sesión
+pt A cada início de sessão
+it A ogni accesso
+nl Bij elke aanmelding
+de Bei jeder Anmeldung
+
+[when.signin.p]
+en Iter opens with this device and connects to the last country.
+fr Iter s'ouvre avec cet appareil et se connecte au dernier pays.
+ht Iter louvri ansanm ak aparèy sa a epi li konekte ak dènye peyi a.
+es Iter se abre con este dispositivo y se conecta al último país.
+pt O Iter abre com este dispositivo e se conecta ao último país.
+it Iter si apre con questo dispositivo e si connette all'ultimo paese.
+nl Iter opent samen met dit apparaat en verbindt met het laatste land.
+de Iter öffnet sich mit diesem Gerät und verbindet mit dem letzten Land.
+
+[when.wifi]
+en On other Wi-Fi networks
+fr Sur les autres réseaux Wi-Fi
+ht Sou lòt rezo Wi-Fi yo
+es En otras redes wifi
+pt Em outras redes Wi-Fi
+it Sulle altre reti Wi-Fi
+nl Op andere wifinetwerken
+de In anderen WLAN-Netzen
+
+[when.wifi.p]
+en Iter connects when this device joins a Wi-Fi network you have not marked as your own.
+fr Iter se connecte quand cet appareil rejoint un réseau Wi-Fi que vous n'avez pas marqué comme le vôtre.
+ht Iter konekte lè aparèy sa a antre sou yon rezo Wi-Fi ou pa make kòm pa ou.
+es Iter se conecta cuando este dispositivo entra en una red wifi que no has marcado como tuya.
+pt O Iter se conecta quando este dispositivo entra em uma rede Wi-Fi que você não marcou como sua.
+it Iter si connette quando questo dispositivo entra in una rete Wi-Fi che non hai segnato come tua.
+nl Iter verbindt wanneer dit apparaat op een wifinetwerk komt dat je niet als het jouwe hebt gemarkeerd.
+de Iter verbindet, wenn dieses Gerät einem WLAN beitritt, das du nicht als dein eigenes markiert hast.
+
+[wifi.h]
+en Your own networks
+fr Vos propres réseaux
+ht Pwòp rezo ou yo
+es Tus propias redes
+pt Suas próprias redes
+it Le tue reti
+nl Je eigen netwerken
+de Deine eigenen Netze
+
+[wifi.p]
+en Iter does not connect by itself on these.
+fr Iter ne se connecte pas de lui-même sur ceux-ci.
+ht Iter pa konekte poukont li sou sa yo.
+es En estas, Iter no se conecta por sí solo.
+pt Nestas, o Iter não se conecta sozinho.
+it Su queste, Iter non si connette da solo.
+nl Hierop verbindt Iter niet vanzelf.
+de In diesen verbindet sich Iter nicht von selbst.
+
+[wifi.add]
+en Mark this network as mine
+fr Marquer ce réseau comme le mien
+ht Make rezo sa a kòm pa m
+es Marcar esta red como mía
+pt Marcar esta rede como minha
+it Segna questa rete come mia
+nl Dit netwerk als het mijne markeren
+de Dieses Netz als meines markieren
+
+[wifi.none]
+en None marked yet.
+fr Aucun pour l'instant.
+ht Poko gen okenn.
+es Ninguna todavía.
+pt Nenhuma ainda.
+it Ancora nessuna.
+nl Nog geen.
+de Noch keines.
+
+[wifi.not]
+en This device is not on Wi-Fi now.
+fr Cet appareil n'est pas sur un réseau Wi-Fi en ce moment.
+ht Aparèy sa a pa sou Wi-Fi kounye a.
+es Este dispositivo no está ahora en una red wifi.
+pt Este dispositivo não está em uma rede Wi-Fi agora.
+it Questo dispositivo ora non è su una rete Wi-Fi.
+nl Dit apparaat zit nu niet op wifi.
+de Dieses Gerät ist gerade nicht im WLAN.
+
+[wifi.perm]
+en To read the network's name, this device asks for the location permission. Iter uses it for the name only.
+fr Pour lire le nom du réseau, cet appareil demande l'autorisation de localisation. Iter ne s'en sert que pour le nom.
+ht Pou li non rezo a, aparèy sa a mande pèmisyon kote ou ye. Iter sèvi ak li pou non an sèlman.
+es Para leer el nombre de la red, este dispositivo pide el permiso de ubicación. Iter lo usa solo para el nombre.
+pt Para ler o nome da rede, este dispositivo pede a permissão de localização. O Iter a usa só para o nome.
+it Per leggere il nome della rete, questo dispositivo chiede il permesso di posizione. Iter lo usa solo per il nome.
+nl Om de naam van het netwerk te lezen vraagt dit apparaat toestemming voor de locatie. Iter gebruikt die alleen voor de naam.
+de Um den Namen des Netzes zu lesen, fragt dieses Gerät nach der Standortfreigabe. Iter nutzt sie nur für den Namen.
+
+[set.company]
+en VPN company
+fr Fournisseur VPN
+ht Konpayi VPN
+es Proveedor de VPN
+pt Provedor de VPN
+it Fornitore VPN
+nl VPN-aanbieder
+de VPN-Anbieter
+
+[set.company.p]
+en You choose the company and pay it, not Iter. Iter is not part of any of them.
+fr Vous choisissez le fournisseur et c'est lui que vous payez, pas Iter. Iter ne fait partie d'aucun d'eux.
+ht Ou chwazi konpayi a epi se li ou peye, se pa Iter. Iter pa fè pati okenn ladan yo.
+es Tú eliges el proveedor y le pagas a él, no a Iter. Iter no forma parte de ninguno.
+pt Você escolhe o provedor e paga a ele, não ao Iter. O Iter não faz parte de nenhum deles.
+it Scegli tu il fornitore e paghi lui, non Iter. Iter non fa parte di nessuno di loro.
+nl Jij kiest de aanbieder en betaalt die, niet Iter. Iter hoort bij geen van hen.
+de Du wählst den Anbieter und bezahlst ihn, nicht Iter. Iter gehört zu keinem von ihnen.
+
+[co.own]
+en Your own server
+fr Votre propre serveur
+ht Pwòp sèvè ou
+es Tu propio servidor
+pt Seu próprio servidor
+it Il tuo server
+nl Je eigen server
+de Dein eigener Server
+
+[co.mullvad.p]
+en One file is enough for every country Mullvad has.
+fr Un seul fichier suffit pour tous les pays de Mullvad.
+ht Yon sèl fichye ase pou tout peyi Mullvad genyen.
+es Basta un archivo para todos los países de Mullvad.
+pt Um só arquivo basta para todos os países da Mullvad.
+it Basta un file per tutti i paesi di Mullvad.
+nl Eén bestand is genoeg voor alle landen van Mullvad.
+de Eine Datei genügt für alle Länder von Mullvad.
+
+[co.proton.p]
+en One file for each country you want.
+fr Un fichier pour chaque pays voulu.
+ht Yon fichye pou chak peyi ou vle.
+es Un archivo por cada país que quieras.
+pt Um arquivo para cada país que você quiser.
+it Un file per ogni paese che vuoi.
+nl Eén bestand voor elk land dat je wilt.
+de Eine Datei für jedes Land, das du möchtest.
+
+[co.own.p]
+en A server you rent or run yourself, with WireGuard on it.
+fr Un serveur que vous louez ou gérez vous-même, avec WireGuard.
+ht Yon sèvè ou lwe oswa ou jere poukont ou, ak WireGuard sou li.
+es Un servidor que alquilas o llevas tú, con WireGuard.
+pt Um servidor que você aluga ou cuida, com WireGuard.
+it Un server che affitti o gestisci tu, con WireGuard.
+nl Een server die je huurt of zelf beheert, met WireGuard erop.
+de Ein Server, den du mietest oder selbst betreibst, mit WireGuard.
+
+[co.mullvad.1]
+en Open an account on mullvad.net.
+fr Ouvrez un compte sur mullvad.net.
+ht Louvri yon kont sou mullvad.net.
+es Abre una cuenta en mullvad.net.
+pt Abra uma conta em mullvad.net.
+it Apri un conto su mullvad.net.
+nl Open een account op mullvad.net.
+de Eröffne ein Konto auf mullvad.net.
+
+[co.mullvad.2]
+en On its site, open the WireGuard configuration file generator and download one file, for any country.
+fr Sur son site, ouvrez le générateur de fichiers de configuration WireGuard et téléchargez un fichier, pour n'importe quel pays.
+ht Sou sit yo a, louvri paj ki fè fichye konfigirasyon WireGuard yo epi telechaje yon fichye, pou nenpòt peyi.
+es En su sitio, abre el generador de archivos de configuración de WireGuard y descarga un archivo, de cualquier país.
+pt No site, abra o gerador de arquivos de configuração do WireGuard e baixe um arquivo, de qualquer país.
+it Sul suo sito, apri il generatore di file di configurazione WireGuard e scarica un file, di qualsiasi paese.
+nl Open op de site de generator voor WireGuard-configuratiebestanden en download één bestand, voor een willekeurig land.
+de Öffne auf der Website den Generator für WireGuard-Konfigurationsdateien und lade eine Datei herunter, für ein beliebiges Land.
+
+[co.proton.1]
+en Sign in at account.protonvpn.com.
+fr Connectez-vous sur account.protonvpn.com.
+ht Antre nan kont ou sou account.protonvpn.com.
+es Inicia sesión en account.protonvpn.com.
+pt Entre em account.protonvpn.com.
+it Accedi su account.protonvpn.com.
+nl Meld je aan op account.protonvpn.com.
+de Melde dich auf account.protonvpn.com an.
+
+[co.proton.2]
+en Open Downloads, then WireGuard configuration. Choose a server in the country you want, press Create, then Download.
+fr Ouvrez Downloads, puis WireGuard configuration. Choisissez un serveur dans le pays voulu, appuyez sur Create, puis sur Download.
+ht Louvri Downloads, epi WireGuard configuration. Chwazi yon sèvè nan peyi ou vle a, peze Create, epi Download.
+es Abre Downloads y luego WireGuard configuration. Elige un servidor del país que quieras, pulsa Create y luego Download.
+pt Abra Downloads e depois WireGuard configuration. Escolha um servidor do país que você quiser, aperte Create e depois Download.
+it Apri Downloads, poi WireGuard configuration. Scegli un server nel paese che vuoi, premi Create e poi Download.
+nl Open Downloads en dan WireGuard configuration. Kies een server in het land dat je wilt, druk op Create en dan op Download.
+de Öffne Downloads und dann WireGuard configuration. Wähle einen Server in dem Land, das du möchtest, drück auf Create und dann auf Download.
+
+[co.own.1]
+en On your server, make a WireGuard file for this device.
+fr Sur votre serveur, créez un fichier WireGuard pour cet appareil.
+ht Sou sèvè ou a, fè yon fichye WireGuard pou aparèy sa a.
+es En tu servidor, crea un archivo de WireGuard para este dispositivo.
+pt No seu servidor, crie um arquivo do WireGuard para este dispositivo.
+it Sul tuo server, crea un file WireGuard per questo dispositivo.
+nl Maak op je server een WireGuard-bestand voor dit apparaat.
+de Erstelle auf deinem Server eine WireGuard-Datei für dieses Gerät.
+
+[co.load.1]
+en Load that file here.
+fr Chargez ce fichier ici.
+ht Chaje fichye sa a isit la.
+es Carga ese archivo aquí.
+pt Carregue esse arquivo aqui.
+it Carica quel file qui.
+nl Laad dat bestand hier.
+de Lade diese Datei hier.
+
+[co.load.more]
+en Load that file here. Do the same for each country you want.
+fr Chargez ce fichier ici. Faites de même pour chaque pays voulu.
+ht Chaje fichye sa a isit la. Fè menm bagay la pou chak peyi ou vle.
+es Carga ese archivo aquí. Haz lo mismo con cada país que quieras.
+pt Carregue esse arquivo aqui. Faça o mesmo para cada país que você quiser.
+it Carica quel file qui. Fai lo stesso per ogni paese che vuoi.
+nl Laad dat bestand hier. Doe hetzelfde voor elk land dat je wilt.
+de Lade diese Datei hier. Mach dasselbe für jedes Land, das du möchtest.
+
+[co.load]
+en Load a file
+fr Charger un fichier
+ht Chaje yon fichye
+es Cargar un archivo
+pt Carregar um arquivo
+it Carica un file
+nl Een bestand laden
+de Datei laden
+
+[co.where]
+en Which country is this server in?
+fr Dans quel pays se trouve ce serveur ?
+ht Nan ki peyi sèvè sa a ye?
+es ¿En qué país está este servidor?
+pt Em que país fica este servidor?
+it In quale paese si trova questo server?
+nl In welk land staat deze server?
+de In welchem Land steht dieser Server?
+
+[co.files.0]
+en No file loaded yet
+fr Aucun fichier chargé
+ht Poko gen fichye
+es Ningún archivo cargado
+pt Nenhum arquivo carregado
+it Nessun file caricato
+nl Nog geen bestand geladen
+de Noch keine Datei geladen
+
+[co.files.1]
+en 1 file loaded
+fr 1 fichier chargé
+ht 1 fichye chaje
+es 1 archivo cargado
+pt 1 arquivo carregado
+it 1 file caricato
+nl 1 bestand geladen
+de 1 Datei geladen
+
+[co.files.n]
+en {n} files loaded
+fr {n} fichiers chargés
+ht {n} fichye chaje
+es {n} archivos cargados
+pt {n} arquivos carregados
+it {n} file caricati
+nl {n} bestanden geladen
+de {n} Dateien geladen
+
+[co.loaded]
+en The file is loaded.
+fr Le fichier est chargé.
+ht Fichye a chaje.
+es El archivo está cargado.
+pt O arquivo foi carregado.
+it Il file è caricato.
+nl Het bestand is geladen.
+de Die Datei ist geladen.
+
+[co.bad]
+en Iter cannot read this file. It must be a WireGuard file, ending in .conf. Nothing was kept.
+fr Iter ne peut pas lire ce fichier. Il doit s'agir d'un fichier WireGuard, qui se termine par .conf. Rien n'a été gardé.
+ht Iter pa ka li fichye sa a. Fòk se yon fichye WireGuard, ki fini ak .conf. Anyen pa rete.
+es Iter no puede leer este archivo. Debe ser un archivo de WireGuard, terminado en .conf. No se guardó nada.
+pt O Iter não consegue ler este arquivo. Ele precisa ser um arquivo do WireGuard, terminado em .conf. Nada foi guardado.
+it Iter non riesce a leggere questo file. Deve essere un file WireGuard, che finisce in .conf. Non è stato conservato nulla.
+nl Iter kan dit bestand niet lezen. Het moet een WireGuard-bestand zijn, dat eindigt op .conf. Er is niets bewaard.
+de Iter kann diese Datei nicht lesen. Es muss eine WireGuard-Datei sein, die auf .conf endet. Nichts wurde behalten.
+
+[co.remove]
+en Remove this file
+fr Retirer ce fichier
+ht Retire fichye sa a
+es Quitar este archivo
+pt Remover este arquivo
+it Rimuovi questo file
+nl Dit bestand verwijderen
+de Diese Datei entfernen
+
+[co.removed]
+en The file and its key are removed.
+fr Le fichier et sa clé sont retirés.
+ht Fichye a ak kle li a retire.
+es El archivo y su clave se han quitado.
+pt O arquivo e sua chave foram removidos.
+it Il file e la sua chiave sono stati rimossi.
+nl Het bestand en de sleutel zijn verwijderd.
+de Die Datei und ihr Schlüssel sind entfernt.
+
+[co.list]
+en Countries read from {company}'s public list on {date}.
+fr Pays lus dans la liste publique de {company} le {date}.
+ht Peyi ki soti nan lis piblik {company}, {date}.
+es Países leídos en la lista pública de {company} el {date}.
+pt Países lidos na lista pública de {company} em {date}.
+it Paesi letti dall'elenco pubblico di {company} il {date}.
+nl Landen gelezen uit de openbare lijst van {company} op {date}.
+de Länder aus der öffentlichen Liste von {company}, gelesen am {date}.
+
+[co.list.again]
+en Read the list again
+fr Relire la liste
+ht Li lis la ankò
+es Leer la lista de nuevo
+pt Ler a lista de novo
+it Rileggi l'elenco
+nl De lijst opnieuw lezen
+de Liste neu lesen
+
+[co.list.fail]
+en The list could not be read. Iter uses the last one it has.
+fr La liste n'a pas pu être lue. Iter utilise la dernière qu'il a.
+ht Lis la pa t ka li. Iter sèvi ak dènye lis li genyen an.
+es No se pudo leer la lista. Iter usa la última que tiene.
+pt Não foi possível ler a lista. O Iter usa a última que tem.
+it Non è stato possibile leggere l'elenco. Iter usa l'ultimo che ha.
+nl De lijst kon niet worden gelezen. Iter gebruikt de laatste die het heeft.
+de Die Liste konnte nicht gelesen werden. Iter verwendet die letzte, die es hat.
+
+[set.key]
+en The tunnel's key
+fr La clé du tunnel
+ht Kle tinèl la
+es La clave del túnel
+pt A chave do túnel
+it La chiave del tunnel
+nl De sleutel van de tunnel
+de Der Schlüssel des Tunnels
+
+[key.sealed]
+en Sealed on this device
+fr Scellée sur cet appareil
+ht Sele sou aparèy sa a
+es Sellada en este dispositivo
+pt Selada neste dispositivo
+it Sigillata su questo dispositivo
+nl Verzegeld op dit apparaat
+de Auf diesem Gerät versiegelt
+
+[key.sealed.p]
+en Kept in this device's own key store, so Iter can connect again without the file.
+fr Gardée dans le coffre à clés de cet appareil, pour qu'Iter puisse se reconnecter sans le fichier.
+ht Li rete nan kès kle aparèy la, konsa Iter ka konekte ankò san fichye a.
+es Guardada en el almacén de claves de este dispositivo, para que Iter pueda conectarse otra vez sin el archivo.
+pt Guardada no cofre de chaves deste dispositivo, para que o Iter possa se conectar de novo sem o arquivo.
+it Conservata nel portachiavi di questo dispositivo, così Iter può riconnettersi senza il file.
+nl Bewaard in de sleutelopslag van dit apparaat, zodat Iter zonder het bestand opnieuw kan verbinden.
+de Im Schlüsselspeicher dieses Geräts aufbewahrt, damit sich Iter ohne die Datei wieder verbinden kann.
+
+[key.each]
+en Loaded again at each start
+fr Rechargée à chaque démarrage
+ht Chaje ankò chak fwa Iter louvri
+es Cargada de nuevo en cada inicio
+pt Carregada de novo a cada início
+it Ricaricata a ogni avvio
+nl Bij elke start opnieuw geladen
+de Bei jedem Start neu geladen
+
+[key.each.p]
+en Nothing is kept. You load the file each time Iter opens.
+fr Rien n'est gardé. Vous chargez le fichier à chaque ouverture d'Iter.
+ht Anyen pa rete. Ou chaje fichye a chak fwa Iter louvri.
+es No se guarda nada. Cargas el archivo cada vez que se abre Iter.
+pt Nada é guardado. Você carrega o arquivo cada vez que o Iter abre.
+it Non si conserva nulla. Carichi il file ogni volta che Iter si apre.
+nl Er wordt niets bewaard. Je laadt het bestand telkens als Iter opent.
+de Nichts wird behalten. Du lädst die Datei bei jedem Öffnen von Iter.
+
+[set.safe]
+en Always so
+fr Toujours ainsi
+ht Toujou konsa
+es Siempre así
+pt Sempre assim
+it Sempre così
+nl Altijd zo
+de Immer so
+
+[safe.drop]
+en If the connection drops
+fr Si la connexion tombe
+ht Si koneksyon an tonbe
+es Si se corta la conexión
+pt Se a conexão cair
+it Se cade la connessione
+nl Als de verbinding wegvalt
+de Wenn die Verbindung abbricht
+
+[safe.drop.p]
+en The internet is blocked until it is back.
+fr Internet est bloqué jusqu'à son retour.
+ht Entènèt la bloke jiskaske li tounen.
+es Internet queda bloqueado hasta que vuelva.
+pt A internet fica bloqueada até ela voltar.
+it Internet resta bloccato finché non torna.
+nl Het internet is geblokkeerd tot die terug is.
+de Das Internet ist gesperrt, bis sie wieder steht.
+
+[safe.home]
+en Printers and devices at home
+fr Imprimantes et appareils de la maison
+ht Enprimant ak aparèy lakay ou
+es Impresoras y dispositivos de casa
+pt Impressoras e dispositivos de casa
+it Stampanti e dispositivi di casa
+nl Printers en apparaten thuis
+de Drucker und Geräte zu Hause
+
+[safe.home.p]
+en Reached directly, outside the tunnel.
+fr Atteints directement, en dehors du tunnel.
+ht Aparèy la jwenn yo dirèk, deyò tinèl la.
+es Se llega a ellos directamente, fuera del túnel.
+pt Acessados diretamente, fora do túnel.
+it Raggiunti direttamente, fuori dal tunnel.
+nl Rechtstreeks bereikt, buiten de tunnel om.
+de Direkt erreicht, außerhalb des Tunnels.
+
+[safe.dns]
+en Names of sites
+fr Noms des sites
+ht Non sit yo
+es Nombres de los sitios
+pt Nomes dos sites
+it Nomi dei siti
+nl Namen van sites
+de Namen der Websites
+
+[safe.dns.p]
+en Looked up through the tunnel, by the company's own servers.
+fr Recherchés par le tunnel, par les serveurs du fournisseur.
+ht Yo chèche yo nan tinèl la, ak pwòp sèvè konpayi a.
+es Se buscan por el túnel, con los servidores del proveedor.
+pt Procurados pelo túnel, pelos servidores do provedor.
+it Cercati attraverso il tunnel, dai server del fornitore.
+nl Opgezocht via de tunnel, door de servers van de aanbieder.
+de Durch den Tunnel nachgeschlagen, von den Servern des Anbieters.
+
+[safe.apps]
+en What goes through
+fr Ce qui passe par le tunnel
+ht Sa ki pase nan tinèl la
+es Lo que pasa por el túnel
+pt O que passa pelo túnel
+it Ciò che passa nel tunnel
+nl Wat erdoorheen gaat
+de Was hindurchgeht
+
+[safe.apps.p]
+en Every app on this device.
+fr Toutes les applications de cet appareil.
+ht Tout aplikasyon ki sou aparèy sa a.
+es Todas las aplicaciones de este dispositivo.
+pt Todos os aplicativos deste dispositivo.
+it Tutte le app di questo dispositivo.
+nl Alle apps op dit apparaat.
+de Alle Apps auf diesem Gerät.
+
+[set.show]
+en Where Iter shows
+fr Où Iter se montre
+ht Kote Iter parèt
+es Dónde se ve Iter
+pt Onde o Iter aparece
+it Dove si vede Iter
+nl Waar Iter te zien is
+de Wo Iter zu sehen ist
+
+[show.mac]
+en In the menu bar
+fr Dans la barre des menus
+ht Nan ba meni an
+es En la barra de menús
+pt Na barra de menus
+it Nella barra dei menu
+nl In de menubalk
+de In der Menüleiste
+
+[show.win]
+en Beside the clock
+fr À côté de l'horloge
+ht Bò kote revèy la
+es Junto al reloj
+pt Ao lado do relógio
+it Accanto all'orologio
+nl Naast de klok
+de Neben der Uhr
+
+[show.p]
+en A small globe whose menu connects and turns off.
+fr Un petit globe dont le menu connecte et désactive.
+ht Yon ti glòb ak yon meni ki konekte epi ki etenn.
+es Un pequeño globo cuyo menú conecta y desactiva.
+pt Um pequeno globo cujo menu conecta e desativa.
+it Un piccolo globo il cui menu connette e disattiva.
+nl Een kleine globe met een menu om te verbinden en uit te zetten.
+de Ein kleiner Globus, dessen Menü verbindet und ausschaltet.
+
+[show.dot]
+en A dot in the other apps
+fr Un point dans les autres applications
+ht Yon ti pwen nan lòt aplikasyon yo
+es Un punto en las otras aplicaciones
+pt Um ponto nos outros aplicativos
+it Un punto nelle altre app
+nl Een stip in de andere apps
+de Ein Punkt in den anderen Apps
+
+[show.dot.p]
+en Small, in the top bar of Ingenium, Phaistos and Lakay, while Iter is on.
+fr Petit, dans la barre du haut d'Ingenium, de Phaistos et de Lakay, quand Iter est activé.
+ht Tou piti, nan ba anwo Ingenium, Phaistos ak Lakay, pandan Iter limen.
+es Pequeño, en la barra superior de Ingenium, Phaistos y Lakay, mientras Iter está activado.
+pt Pequeno, na barra superior do Ingenium, do Phaistos e do Lakay, enquanto o Iter está ativado.
+it Piccolo, nella barra in alto di Ingenium, Phaistos e Lakay, mentre Iter è attivo.
+nl Klein, in de bovenbalk van Ingenium, Phaistos en Lakay, zolang Iter aan is.
+de Klein, in der oberen Leiste von Ingenium, Phaistos und Lakay, solange Iter an ist.
+
+[show.clavis]
+en Clavis Travel
+fr Voyages, dans Clavis
+ht Vwayaj, nan Clavis
+es Viajes, en Clavis
+pt Viagens, no Clavis
+it Viaggi, in Clavis
+nl Reizen, in Clavis
+de Reisen, in Clavis
+
+[show.clavis.p]
+en A key there opens Iter. After a change, its Check shows the country sites see.
+fr Une touche y ouvre Iter. Après un changement, Vérifier montre le pays que voient les sites.
+ht Yon bouton la louvri Iter. Apre yon chanjman, Verifye montre peyi sit yo wè a.
+es Una tecla de allí abre Iter. Tras un cambio, Comprobar muestra el país que ven los sitios.
+pt Uma tecla ali abre o Iter. Depois de uma mudança, Verificar mostra o país que os sites veem.
+it Lì un tasto apre Iter. Dopo un cambio, Verifica mostra il paese che vedono i siti.
+nl Een toets daar opent Iter. Na een wisseling toont Controleren het land dat sites zien.
+de Eine Taste dort öffnet Iter. Nach einem Wechsel zeigt Prüfen das Land, das Websites sehen.
+
+[set.keep]
+en What Iter keeps
+fr Ce qu'Iter garde
+ht Sa Iter kenbe
+es Lo que guarda Iter
+pt O que o Iter guarda
+it Cosa conserva Iter
+nl Wat Iter bewaart
+de Was Iter behält
+
+[set.keep.p]
+en Only the last country and when it connected, on this device.
+fr Seulement le dernier pays et l'heure de connexion, sur cet appareil.
+ht Sèlman dènye peyi a ak lè li te konekte, sou aparèy sa a.
+es Solo el último país y cuándo se conectó, en este dispositivo.
+pt Só o último país e quando se conectou, neste dispositivo.
+it Solo l'ultimo paese e quando si è connesso, su questo dispositivo.
+nl Alleen het laatste land en wanneer het verbond, op dit apparaat.
+de Nur das letzte Land und wann verbunden wurde, auf diesem Gerät.
+
+[keep.clear]
+en Forget them
+fr Les oublier
+ht Bliye yo
+es Olvidarlos
+pt Esquecer
+it Dimenticali
+nl Vergeten
+de Vergessen
+
+[keep.cleared]
+en Forgotten.
+fr C'est oublié.
+ht Li bliye yo.
+es Olvidado.
+pt Esquecido.
+it Dimenticati.
+nl Vergeten.
+de Vergessen.
+
+[keep.nothing]
+en Nothing is kept now.
+fr Rien n'est gardé pour l'instant.
+ht Pa gen anyen li kenbe kounye a.
+es Ahora no se guarda nada.
+pt Nada está guardado agora.
+it Ora non è conservato nulla.
+nl Er wordt nu niets bewaard.
+de Zurzeit ist nichts gespeichert.
+
+[set.look]
+en Look and sound
+fr Aspect et sons
+ht Aparans ak son
+es Aspecto y sonido
+pt Aparência e som
+it Aspetto e suoni
+nl Uiterlijk en geluid
+de Aussehen und Klang
+
+[calm]
+en Calm
+fr Calme
+ht Kalm
+es Calma
+pt Calma
+it Calma
+nl Rust
+de Ruhe
+
+[calm.p]
+en Nothing moves and nothing sounds.
+fr Rien ne bouge et rien ne sonne.
+ht Anyen pa bouje, anyen pa sonnen.
+es Nada se mueve y nada suena.
+pt Nada se move e nada toca.
+it Nulla si muove e nulla suona.
+nl Niets beweegt en niets klinkt.
+de Nichts bewegt sich und nichts klingt.
+
+[err.nofile]
+en Load a file from your VPN company first, in Settings.
+fr Chargez d'abord un fichier de votre fournisseur VPN, dans les Réglages.
+ht Chaje yon fichye konpayi VPN ou a anvan, nan Reglaj.
+es Primero carga un archivo de tu proveedor de VPN, en Ajustes.
+pt Primeiro carregue um arquivo do seu provedor de VPN, em Configurações.
+it Prima carica un file del tuo fornitore VPN, nelle Impostazioni.
+nl Laad eerst een bestand van je VPN-aanbieder, bij Instellingen.
+de Lade zuerst eine Datei deines VPN-Anbieters, in den Einstellungen.
+
+[err.win]
+en Windows asked for permission and the answer was no. Iter needs it to open the tunnel.
+fr Windows a demandé l'autorisation et la réponse a été non. Iter en a besoin pour ouvrir le tunnel.
+ht Windows te mande pèmisyon e repons lan te non. Iter bezwen li pou louvri tinèl la.
+es Windows pidió permiso y la respuesta fue no. Iter lo necesita para abrir el túnel.
+pt O Windows pediu permissão e a resposta foi não. O Iter precisa dela para abrir o túnel.
+it Windows ha chiesto il permesso e la risposta è stata no. Iter ne ha bisogno per aprire il tunnel.
+nl Windows vroeg om toestemming en het antwoord was nee. Iter heeft die nodig om de tunnel te openen.
+de Windows hat um Erlaubnis gefragt und die Antwort war Nein. Iter braucht sie, um den Tunnel zu öffnen.
+
+[err.device]
+en This device asked whether Iter may open a VPN, and the answer was no.
+fr Cet appareil a demandé si Iter pouvait ouvrir un VPN, et la réponse a été non.
+ht Aparèy sa a te mande si Iter ka louvri yon VPN, e repons lan te non.
+es Este dispositivo preguntó si Iter puede abrir una VPN, y la respuesta fue no.
+pt Este dispositivo perguntou se o Iter pode abrir uma VPN, e a resposta foi não.
+it Questo dispositivo ha chiesto se Iter può aprire una VPN, e la risposta è stata no.
+nl Dit apparaat vroeg of Iter een VPN mag openen, en het antwoord was nee.
+de Dieses Gerät hat gefragt, ob Iter ein VPN öffnen darf, und die Antwort war Nein.
+
+[err.apple]
+en This copy of Iter is not signed through the Apple Developer Program yet. Apple opens a tunnel only for signed copies.
+fr Cette copie d'Iter n'est pas encore signée par le programme Apple Developer. Apple n'ouvre un tunnel que pour les copies signées.
+ht Kopi Iter sa a poko siyen ak pwogram Apple Developer a. Apple louvri yon tinèl sèlman pou kopi ki siyen.
+es Esta copia de Iter aún no está firmada con el programa Apple Developer. Apple solo abre un túnel para las copias firmadas.
+pt Esta cópia do Iter ainda não está assinada pelo programa Apple Developer. A Apple só abre um túnel para cópias assinadas.
+it Questa copia di Iter non è ancora firmata con il programma Apple Developer. Apple apre un tunnel solo per le copie firmate.
+nl Dit exemplaar van Iter is nog niet ondertekend via het Apple Developer-programma. Apple opent alleen een tunnel voor ondertekende exemplaren.
+de Diese Kopie von Iter ist noch nicht über das Apple Developer Program signiert. Apple öffnet einen Tunnel nur für signierte Kopien.
+
+[err.noanswer]
+en The server did not answer. Check the internet, try another country, or load a new file from the company.
+fr Le serveur n'a pas répondu. Vérifiez Internet, essayez un autre pays, ou chargez un nouveau fichier du fournisseur.
+ht Sèvè a pa reponn. Verifye entènèt la, eseye yon lòt peyi, oswa chaje yon nouvo fichye konpayi a.
+es El servidor no respondió. Revisa internet, prueba otro país o carga un archivo nuevo del proveedor.
+pt O servidor não respondeu. Verifique a internet, tente outro país ou carregue um arquivo novo do provedor.
+it Il server non ha risposto. Controlla internet, prova un altro paese o carica un nuovo file del fornitore.
+nl De server antwoordde niet. Controleer het internet, probeer een ander land, of laad een nieuw bestand van de aanbieder.
+de Der Server hat nicht geantwortet. Prüfe das Internet, versuch ein anderes Land oder lade eine neue Datei des Anbieters.
+
+[err.nonet]
+en This device has no internet connection.
+fr Cet appareil n'a pas de connexion Internet.
+ht Aparèy sa a pa gen koneksyon entènèt.
+es Este dispositivo no tiene conexión a internet.
+pt Este dispositivo está sem conexão com a internet.
+it Questo dispositivo non ha una connessione a internet.
+nl Dit apparaat heeft geen internetverbinding.
+de Dieses Gerät hat keine Internetverbindung.
+
+[err.other.vpn]
+en Another VPN is on. Turn it off first.
+fr Un autre VPN est activé. Désactivez-le d'abord.
+ht Gen yon lòt VPN ki limen. Etenn li anvan.
+es Hay otra VPN activada. Desactívala primero.
+pt Outra VPN está ativada. Desative-a primeiro.
+it È attiva un'altra VPN. Disattivala prima.
+nl Er staat een andere VPN aan. Zet die eerst uit.
+de Ein anderes VPN ist an. Schalte es zuerst aus.
+
+[err.other]
+en Something went wrong. Nothing was changed. Please try again.
+fr Un problème est survenu. Rien n'a été modifié. Réessayez.
+ht Gen yon pwoblèm. Anyen pa chanje. Tanpri eseye ankò.
+es Algo salió mal. No se cambió nada. Inténtalo de nuevo.
+pt Algo deu errado. Nada foi mudado. Tente de novo.
+it Qualcosa è andato storto. Non è cambiato nulla. Riprova.
+nl Er ging iets mis. Er is niets veranderd. Probeer het opnieuw.
+de Etwas ist schiefgegangen. Nichts wurde geändert. Bitte versuch es erneut.

@@ -4,7 +4,7 @@ Iter opens a private tunnel, a VPN, from a device to a server in the country a p
 that country, and the network they are on sees only the tunnel. Iter is the companion of Clavis: Clavis Travel will gain a key
 that opens it, and after a change of country, Clavis's Check will show the new one.
 
-Iter is being built. There is no release yet (25 December 2026).
+Iter is being built. Its page is finished and tested; the programs for each device come next. There is no release yet (26 December 2026).
 
 ## Devices
 
@@ -41,5 +41,5 @@ it will use WireGuard's own tunnel software:
 
 ## Licence
 
-Iter belongs to its owner alone: see `LICENCE.txt`. The work of others that Iter's programs and apps carry will be listed, with
-each licence, in `THIRD_PARTY_NOTICES.txt` from the first build.
+Iter belongs to its owner alone: see `LICENCE.txt`. The work of others that Iter's programs and apps carry is listed, with each
+licence, in `THIRD_PARTY_NOTICES.txt`.

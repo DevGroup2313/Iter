@@ -1,0 +1,120 @@
+/* ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+   Day: soft pastel light, pearl keys, lapis ink. Night: an Oxbridge library after dark, ink blue and aubergine, cream letters.
+   The gold is champagne, used only as a fine line or a bead. Everything that can be pressed is raised, lifts towards the pointer and
+   sinks when pressed; nothing is shaded under the pointer. */
+@font-face { font-family: "Iter Cinzel"; src: url("@@FONT:cinzel-var@@") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Iter Cormorant"; src: url("@@FONT:cormorant-600@@") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Iter Atkinson"; src: url("@@FONT:ah-400@@") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Iter Atkinson"; src: url("@@FONT:ah-700@@") format("woff2"); font-weight: 700; font-display: block; }
+:root {
+  --caps: "Iter Cinzel", Cinzel, Georgia, serif; --serif: "Iter Cormorant", "Cormorant Garamond", Georgia, serif; --sans: "Iter Atkinson", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.35,.64,1); --lift: cubic-bezier(.34,1.3,.64,1);
+}
+:root, :root[data-look="day"] {
+  --ground: #f2f1fb; --ink: #20284e; --ink2: #575d86; --hair: rgba(38,48,116,.13); --hair2: rgba(38,48,116,.07);
+  --A: #ffffff; --B: #f3f2fb; --hi: rgba(255,255,255,.96); --edge: rgba(58,66,140,.24); --a1: rgba(36,44,116,.13); --a2: rgba(36,44,116,.09);
+  --well: #e7e8f6; --well2: #f1f1fb; --wellsh: rgba(40,48,120,.20);
+  --lapA: #4163b9; --lapB: #29478f; --lapE: #182d66; --lap: #2c4a99; --gold: #cdb283; --goldhi: #f4e6c4; --goldlo: #ab9061;
+  --seat1: rgba(70,102,200,.15); --seat2: rgba(70,102,200,.07); --seatr: rgba(70,102,200,.30); --focus: rgba(65,99,185,.55); --alert: #9b3f4c; --veil: rgba(226,227,244,.62);
+}
+:root[data-look="night"] {
+  --ground: #11101b; --ink: #efe6d4; --ink2: #aaa4bd; --hair: rgba(255,255,255,.10); --hair2: rgba(255,255,255,.055);
+  --A: #282539; --B: #1d1b2b; --hi: rgba(255,255,255,.085); --edge: rgba(0,0,0,.74); --a1: rgba(0,0,0,.46); --a2: rgba(0,0,0,.32);
+  --well: #12111d; --well2: #191727; --wellsh: rgba(0,0,0,.62);
+  --lapA: #3b5cae; --lapB: #233f88; --lapE: #0c1a42; --lap: #a9bdf0; --gold: #d3bb8b; --goldhi: #f3e2b8; --goldlo: #94794b;
+  --seat1: rgba(132,160,240,.19); --seat2: rgba(132,160,240,.09); --seatr: rgba(150,176,245,.34); --focus: rgba(169,189,240,.6); --alert: #eba6ab; --veil: rgba(9,8,16,.66);
+}
+:root {
+  --sh-card: inset 0 1px 0 var(--hi), 0 0 0 1px var(--hair2), 0 1px 0 var(--edge), 0 3px 6px var(--a2);
+  --sh-up: inset 0 1px 0 var(--hi), 0 0 0 1px var(--hair), 0 4px 0 var(--edge), 0 12px 18px var(--a1), 0 24px 36px var(--a2);
+  --sh-in: inset 0 2px 6px var(--a1), 0 0 0 1px var(--hair), 0 1px 0 var(--edge);
+  --sh-key: inset 0 1px 0 var(--hi), inset 0 -1.5px 0 var(--a2), 0 0 0 1px var(--hair), 0 2px 0 var(--edge), 0 4px 6px var(--a1), 0 9px 14px var(--a2);
+  --sh-keyup: inset 0 1px 0 var(--hi), inset 0 -1.5px 0 var(--a2), 0 0 0 1px var(--hair), 0 4px 0 var(--edge), 0 9px 13px var(--a1), 0 18px 26px var(--a2);
+  --sh-well: inset 0 2px 5px var(--wellsh), inset 0 0 0 1px var(--hair), 0 1px 0 var(--hi);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+html { background: var(--ground); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
+body { min-height: 100%; -webkit-user-select: none; user-select: none; overflow-x: hidden; scrollbar-width: none; }
+body::-webkit-scrollbar { display: none; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; margin: 0; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+.sign { width: 20px; height: 20px; display: block; flex: none; }
+.sign path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the sky behind the page: by Day dawn, by Night a deep library blue; drawn once, still */
+#sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(60vmax 46vmax at 34% 46%, rgba(255,255,255,.88), rgba(255,255,255,0) 70%), radial-gradient(70vmax 50vmax at 92% 4%, rgba(196,208,248,.80), rgba(196,208,248,0) 72%),
+  radial-gradient(64vmax 44vmax at 4% 100%, rgba(250,222,218,.66), rgba(250,222,218,0) 72%), radial-gradient(50vmax 40vmax at 78% 104%, rgba(252,240,214,.72), rgba(252,240,214,0) 72%), linear-gradient(180deg, #eceefb, #f5f1fa 55%, #faf4f3); }
+:root[data-look="night"] #sky { background:
+  radial-gradient(56vmax 44vmax at 34% 44%, rgba(38,66,142,.40), rgba(38,66,142,0) 72%), radial-gradient(60vmax 44vmax at 100% 0%, rgba(58,38,78,.52), rgba(58,38,78,0) 72%),
+  radial-gradient(60vmax 40vmax at 0% 104%, rgba(74,42,58,.34), rgba(74,42,58,0) 72%), linear-gradient(180deg, #100f1b, #14121f 60%, #120f19); }
+#sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* the lift */
+.pop { --lx: 0deg; --ly: 0deg; --lz: 0px; --ls: 1; transform: perspective(700px) rotateX(var(--ly)) rotateY(var(--lx)) translateY(var(--lz)) scale(var(--ls)); transition: transform .5s var(--lift), box-shadow .3s ease; will-change: auto; }
+.pop.up:not(:disabled) { --lz: -4px; --ls: 1.012; transition-duration: .28s, .3s; }
+.pop.in:not(:disabled) { --lz: 1px; --ls: .985; transition-duration: .08s, .08s; }
+.key { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px; border-radius: 13px; font-weight: 700; font-size: 15px; color: var(--ink); white-space: nowrap;
+  background: linear-gradient(180deg, var(--A), var(--B)); box-shadow: var(--sh-key); }
+.key.up:not(:disabled) { box-shadow: var(--sh-keyup); --lz: -3px; --ls: 1.02; }
+.key.in:not(:disabled) { box-shadow: var(--sh-in); }
+.key:disabled { opacity: .5; }
+.key:focus-visible, .land:focus-visible, .choice:focus-visible, .tab:focus-visible { box-shadow: var(--sh-key), 0 0 0 3px var(--focus); }
+.key.round { width: 42px; padding: 0; border-radius: 50%; }
+.key.small { min-height: 34px; padding: 0 13px; border-radius: 11px; font-size: 13.5px; }
+.key.round.small { width: 36px; min-height: 36px; border-radius: 50%; padding: 0; }
+.key .sign { transition: transform .5s var(--lift); }
+.key.up .sign { transform: scale(1.1); }
+.key .sign.turns { animation: turnin .6s var(--spring); }
+@keyframes turnin { from { transform: rotate(-120deg) scale(.4); opacity: 0; } }
+/* the main key: lapis enamel in a fine champagne ring; quiet pearl once the tunnel is open */
+.key.main { min-height: 50px; padding: 0 26px 0 21px; border-radius: 17px; font-size: 16.5px; letter-spacing: .01em; color: #fdf8ea; background: linear-gradient(180deg, var(--lapA), var(--lapB));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -2px 3px rgba(8,16,50,.28), 0 0 0 1px var(--lapE), 0 0 0 2.6px var(--gold), 0 0 0 3.4px var(--goldlo), 0 6px 1px var(--edge), 0 9px 14px var(--a1), 0 16px 24px var(--a2); }
+.key.main.up:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -2px 3px rgba(8,16,50,.28), 0 0 0 1px var(--lapE), 0 0 0 2.6px var(--goldhi), 0 0 0 3.4px var(--goldlo), 0 9px 1px var(--edge), 0 17px 22px var(--a1), 0 30px 40px var(--a2); }
+.key.main.in:not(:disabled) { box-shadow: inset 0 3px 7px rgba(6,12,40,.5), 0 0 0 1px var(--lapE), 0 0 0 2.6px var(--gold), 0 0 0 3.4px var(--goldlo), 0 3px 0 var(--edge); }
+.key.main.quiet { color: var(--ink); background: linear-gradient(180deg, var(--A), var(--B)); box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--hair), 0 0 0 2.6px var(--gold), 0 0 0 3.4px var(--goldlo), 0 6px 1px var(--edge), 0 9px 14px var(--a1), 0 16px 24px var(--a2); }
+.key.main.quiet.up:not(:disabled) { box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--hair), 0 0 0 2.6px var(--goldhi), 0 0 0 3.4px var(--goldlo), 0 9px 1px var(--edge), 0 17px 22px var(--a1), 0 30px 40px var(--a2); }
+.key.main:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
+.key.main > span { position: relative; }
+
+.flag { display: inline-block; flex: none; width: 32px; height: 24px; border-radius: 4px; background-image: var(--p-flags); background-size: 2083.3333% 1372.2222%; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(20,24,60,.16), 0 2px 4px rgba(20,24,60,.18), inset 0 1px 0 rgba(255,255,255,.28); }
+:root[data-look="night"] .flag { box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 2px 5px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16); }
+.flag.none { background-image: none; background-color: var(--well); }
+.flag.coin { animation: coin .46s cubic-bezier(.3,.7,.3,1); }
+@keyframes coin { 0% { transform: rotateY(0) scale(1); } 43% { transform: rotateY(88deg) scale(.93); } 57% { transform: rotateY(-88deg) scale(.93); } 100% { transform: rotateY(0) scale(1); } }
+
+.seal { display: inline-block; flex: none; width: 40px; height: 40px; background: var(--p-seal-day) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(20,24,70,.30)); }
+:root[data-look="night"] .seal { background-image: var(--p-seal-night); filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.seal.big { width: 76px; height: 76px; } .seal.huge { width: 92px; height: 92px; }
+
+/* a bead of champagne that lights on what is chosen */
+.bead { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-left: auto; background: radial-gradient(circle at 36% 30%, var(--goldhi), var(--gold) 55%, var(--goldlo)); box-shadow: 0 0 0 1px rgba(90,70,30,.22), 0 1px 2px var(--a1); opacity: 0; transform: scale(.2); transition: opacity .2s ease, transform .5s var(--spring); }
+[aria-pressed="true"] > .bead, [aria-checked="true"] > .bead { opacity: 1; transform: none; }
+
+/* a name for a sign */
+.tip { position: fixed; z-index: 4000; padding: 6px 11px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--ink); background: linear-gradient(180deg, var(--A), var(--B)); box-shadow: var(--sh-card), 0 8px 20px var(--a1); pointer-events: none; opacity: 0; transform: translateY(var(--ty, -5px)) scale(.95); transition: opacity .14s ease, transform .3s var(--spring); max-width: 260px; }
+.tip.on { opacity: 1; transform: none; }
+
+/* parts arrive one after another */
+.arrive { animation: arrive .62s cubic-bezier(.22,1.12,.4,1) backwards; animation-delay: calc(var(--i, 0) * 34ms); }
+@keyframes arrive { from { opacity: 0; translate: 0 18px; scale: .975; } to { opacity: 1; translate: 0 0; scale: 1; } }
+/* words that change places */
+.w { display: inline-block; } .w.out { position: absolute; left: 0; right: 0; pointer-events: none; }
+.w.out.left { animation: goL .24s ease-in both; } .w.in.left { animation: comeR .42s var(--ease) both; } .w.out.right { animation: goR .24s ease-in both; } .w.in.right { animation: comeL .42s var(--ease) both; }
+.w.out.up { animation: goU .2s ease-in both; } .w.in.up { animation: comeD .38s var(--ease) both; }
+@keyframes goL { to { opacity: 0; transform: translateX(-34px); } } @keyframes comeR { from { opacity: 0; transform: translateX(38px); } } @keyframes goR { to { opacity: 0; transform: translateX(34px); } } @keyframes comeL { from { opacity: 0; transform: translateX(-38px); } }
+@keyframes goU { to { opacity: 0; transform: translateY(-9px); } } @keyframes comeD { from { opacity: 0; transform: translateY(11px); } }
+
+/* Day and Night change as light does */
+:root.dawn::view-transition-old(root), :root.dawn::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root.dawn::view-transition-new(root) { z-index: 2; } :root.dawn::view-transition-old(root) { z-index: 1; }
+
+/* Calm: nothing moves */
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after { animation: none !important; transition: none !important; }
+:root[data-calm] .pop { --lx: 0deg !important; --ly: 0deg !important; }

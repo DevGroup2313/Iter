@@ -1,0 +1,32 @@
+/* ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+   The sheet: Settings, the Guide and the texts open on it, over the page, with weight; the page steps back a little behind it. It
+   closes with its key, with Escape or with a press beside it, and the keyboard goes back to the key that opened it. */
+"use strict";
+(function () {
+  var S = I.sheet = {}, el = null, head = null, body = null, back = null, now = "", opener = null, shutT = 0, bk = null, trail = [];
+  S.pages = {};                                                                                    /* name: {title: fn, draw: fn(body)} */
+  function build() {
+    if (el) return; head = h("h2.sheet-h#sheetH"); body = h("div.sheet-b", { tabindex: "-1" });
+    bk = I.page.key(".round.small", "back", "", function () { trail.pop(); var t = trail.pop(); if (t) S.open(t); });
+    var x = I.page.key(".round.small", "close", "", function () { S.close(); }); S.__say = function () { I.tip(x, I.t("close")); I.tip(bk, I.t("back")); };
+    el = h("section.sheet", { role: "dialog", "aria-modal": "true", "aria-labelledby": "sheetH" }, [h("header", null, [bk, head, x]), body]); back = h("div.veil", { hidden: true, onpointerdown: function (e) { if (e.target === back) S.close(); } }, [el]); document.body.appendChild(back);
+    back.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return; var f = Array.prototype.filter.call(el.querySelectorAll("button, input, a[href], select, [tabindex='0']"), function (n) { return !n.disabled && n.offsetParent !== null; }); if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === body)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape" && now) { e.preventDefault(); S.close(); } });
+  }
+  function fill(keep) { var y = keep ? body.scrollTop : 0, p = S.pages[now]; clear(body); body.className = "sheet-b " + now; head.textContent = p.title(); p.draw(body); body.scrollTop = y; bk.style.visibility = trail.length > 1 ? "" : "hidden"; S.__say(); }
+  S.open = function (n) {
+    if (!S.pages[n]) return; build(); var was = now; if (!was) { opener = document.activeElement; trail = []; } if (trail[trail.length - 1] !== n) trail.push(n); now = n; fill(false); I.sound.play("page"); clearTimeout(shutT);
+    if (!was) { back.hidden = false; back.classList.remove("shut"); void back.offsetWidth; back.classList.add("open"); document.documentElement.classList.add("behind"); }
+    I.arrive(body, ".card, .chapter, .tabs"); body.focus({ preventScroll: true });
+  };
+  S.close = function () {
+    if (!now) return; now = ""; trail = []; document.documentElement.classList.remove("behind"); back.classList.remove("open"); back.classList.add("shut"); clearTimeout(shutT); shutT = setTimeout(function () { back.hidden = true; back.classList.remove("shut"); clear(body); }, I.calm() ? 0 : 240);
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true }); I.tell("closed");
+  };
+  S.again = function () { if (now) fill(true); }; S.now = function () { return now; };
+  I.on("open", function (n) { S.open(n); });
+  ["lang", "files", "served", "wifi", "device", "set:company"].forEach(function (w) { I.on(w, function () { S.again(); }); });
+})();

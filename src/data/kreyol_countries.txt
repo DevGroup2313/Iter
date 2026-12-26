@@ -1,0 +1,253 @@
+# The names of countries and territories in Kreyòl, written by hand for Iter, since Unicode's CLDR has none for it.
+# One line each: the ISO 3166-1 code, then the name. A line ending in "?" is less certain than the others.
+# To be read by a native speaker. tools/make_countries.py lists where a name differs from Wikidata's Kreyòl label.
+AD Andò
+AE Emira Arab Ini
+AF Afganistan
+AG Antigwa ak Babouda
+AI Angiya ?
+AL Albani
+AM Ameni
+AO Angola
+AQ Antatik
+AR Ajantin
+AS Samoa Ameriken
+AT Otrich
+AU Ostrali
+AW Awouba
+AX Zile Åland
+AZ Azèbaydjan
+BA Bosni ak Èzegovin
+BB Lababad
+BD Bangladèch
+BE Bèljik
+BF Boukina Faso
+BG Bilgari
+BH Barayn
+BI Bouroundi
+BJ Benen
+BL Sen Batelemi
+BM Bèmid
+BN Brouney
+BO Bolivi
+BQ Peyiba Karayib
+BR Brezil
+BS Bahamas
+BT Boutan
+BV Zile Bouvè ?
+BW Botswana
+BY Byelorisi
+BZ Beliz
+CA Kanada
+CC Zile Kokos
+CD Kongo Kinchasa
+CF Repiblik Santafriken
+CG Kongo Brazavil
+CH Swis
+CI Kòt Divwa
+CK Zile Kouk
+CL Chili
+CM Kamewoun
+CN Lachin
+CO Kolonbi
+CR Kostarika
+CU Kiba
+CV Kap Vè
+CW Kiraso
+CX Zile Kristmas
+CY Chip
+CZ Repiblik Tchèk
+DE Almay
+DJ Djibouti
+DK Danmak
+DM Dominik
+DO Repiblik Dominikèn
+DZ Aljeri
+EC Ekwatè
+EE Estoni
+EG Ejip
+EH Sahara Oksidantal
+ER Eritre
+ES Espay
+ET Etyopi
+FI Fenlann
+FJ Fidji
+FK Zile Falkland
+FM Mikwonezi
+FO Zile Fewowe
+FR Lafrans
+GA Gabon
+GB Wayòm Ini
+GD Grenad
+GE Jeoji
+GF Giyàn Franse
+GG Gènze ?
+GH Gana
+GI Jibralta ?
+GL Gwoenlann
+GM Ganbi
+GN Gine
+GP Gwadloup
+GQ Gine Ekwatoryal
+GR Grès
+GS Jeoji di Sid ak Zile Sandwich di Sid
+GT Gwatemala
+GU Gwanm
+GW Gine Bisao
+GY Giyana
+HK Hong Kong
+HM Zile Heard ak McDonald
+HN Ondiras
+HR Kwoasi
+HT Ayiti
+HU Ongri
+ID Endonezi
+IE Ilann
+IL Izrayèl
+IM Zile Man
+IN End
+IO Teritwa Britanik nan Oseyan Endyen
+IQ Irak
+IR Iran
+IS Islann
+IT Itali
+JE Jèze ?
+JM Jamayik
+JO Jòdani
+JP Japon
+KE Kenya
+KG Kigizistan
+KH Kanbòdj
+KI Kiribati
+KM Komò
+KN Sen Kits ak Nevis
+KP Kore di Nò
+KR Kore di Sid
+KW Kowet
+KY Zile Kayiman
+KZ Kazakstan
+LA Laos
+LB Liban
+LC Sent Lisi
+LI Lichtènstayn
+LK Sri Lanka
+LR Liberya
+LS Lezoto
+LT Lityani
+LU Liksanbou
+LV Letoni
+LY Libi
+MA Mawòk
+MC Monako
+MD Moldavi
+ME Montenegwo
+MF Sen Maten
+MG Madagaskar
+MH Zile Machal
+MK Masedwan di Nò
+ML Mali
+MM Myanma
+MN Mongoli
+MO Makao
+MP Zile Maryàn di Nò
+MQ Matinik
+MR Moritani
+MS Monsera
+MT Malt
+MU Moris
+MV Maldiv
+MW Malawi
+MX Meksik
+MY Malezi
+MZ Mozanbik
+NA Namibi
+NC Nouvèl Kaledoni
+NE Nijè
+NF Zile Nòfòk
+NG Nijerya
+NI Nikaragwa
+NL Peyiba
+NO Nòvèj
+NP Nepal
+NR Nawou ?
+NU Niwe ?
+NZ Nouvèl Zelann
+OM Omàn
+PA Panama
+PE Pewou
+PF Polinezi Franse
+PG Papwazi Nouvèl Gine
+PH Filipin
+PK Pakistan
+PL Polòy
+PM Sen Pyè ak Mikelon
+PN Zile Pitkèn ?
+PR Pòtoriko
+PS Palestin
+PT Pòtigal
+PW Palao
+PY Paragwe
+QA Kata
+RE Reyinyon
+RO Woumani
+RS Sèbi
+RU Larisi
+RW Rwanda
+SA Arabi Sawoudit
+SB Zile Salomon
+SC Sechèl
+SD Soudan
+SE Syèd
+SG Sengapou
+SH Sent Elèn
+SI Sloveni
+SJ Svalbad ak Jan Mayen ?
+SK Slovaki
+SL Syera Leyòn
+SM Sen Maren
+SN Senegal
+SO Somali
+SR Sirinam
+SS Soudan di Sid
+ST Sen Tome ak Prensip
+SV Salvadò
+SX Sint Maarten
+SY Siri
+SZ Eswatini
+TC Zile Tik ak Kayik
+TD Tchad
+TF Tè Franse nan Sid yo ?
+TG Togo
+TH Tayilann
+TJ Tadjikistan
+TK Tokelaou ?
+TL Timò Oryantal
+TM Tikmenistan
+TN Tinizi
+TO Tonga
+TR Tiki
+TT Trinidad ak Tobago
+TV Touvalou
+TW Taywann
+TZ Tanzani
+UA Ikrèn
+UG Ouganda
+UM Ti Zile Etazini yo ?
+US Etazini
+UY Irigwe
+UZ Ouzbekistan
+VA Vatikan
+VC Sen Vensan ak Grenadin
+VE Venezwela
+VG Zile Vyèj Britanik
+VI Zile Vyèj Ameriken
+VN Vyetnam
+VU Vanwatou
+WF Walis ak Foutouna
+WS Samoa
+XK Kosovo
+YE Yemèn
+YT Mayòt
+ZA Afrik di Sid
+ZM Zanbi
+ZW Zimbabwe

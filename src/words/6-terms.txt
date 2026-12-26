@@ -1,0 +1,311 @@
+# The terms and the privacy notice, short and plain, agreed once. Not read by a lawyer.
+
+[terms.version]
+en Version 1, 26 December 2026
+fr Version 1, 26 décembre 2026
+ht Vèsyon 1, 26 desanm 2026
+es Versión 1, 26 de diciembre de 2026
+pt Versão 1, 26 de dezembro de 2026
+it Versione 1, 26 dicembre 2026
+nl Versie 1, 26 december 2026
+de Version 1, 26. Dezember 2026
+
+[terms.before]
+en Before you begin
+fr Avant de commencer
+ht Anvan ou kòmanse
+es Antes de empezar
+pt Antes de começar
+it Prima di iniziare
+nl Voordat je begint
+de Bevor du beginnst
+
+[terms.agree]
+en I have read this and I agree
+fr J'ai lu ceci et j'accepte
+ht Mwen li sa a e mwen dakò
+es Lo he leído y estoy de acuerdo
+pt Li isto e concordo
+it Ho letto e accetto
+nl Ik heb dit gelezen en ga akkoord
+de Ich habe dies gelesen und stimme zu
+
+[terms.go]
+en Open Iter
+fr Ouvrir Iter
+ht Louvri Iter
+es Abrir Iter
+pt Abrir o Iter
+it Apri Iter
+nl Iter openen
+de Iter öffnen
+
+[terms.not]
+en Without agreeing, Iter stays closed and changes nothing on this device.
+fr Sans votre accord, Iter reste fermé et ne change rien sur cet appareil.
+ht Si ou pa dakò, Iter rete fèmen e li pa chanje anyen sou aparèy sa a.
+es Si no aceptas, Iter sigue cerrado y no cambia nada en este dispositivo.
+pt Sem a sua concordância, o Iter fica fechado e não muda nada neste dispositivo.
+it Se non accetti, Iter resta chiuso e non cambia nulla su questo dispositivo.
+nl Zonder akkoord blijft Iter gesloten en verandert er niets op dit apparaat.
+de Ohne deine Zustimmung bleibt Iter geschlossen und ändert nichts auf diesem Gerät.
+
+[short.1.h]
+en Nothing goes to Iter's maker
+fr Rien n'est envoyé à l'auteur d'Iter
+ht Anyen pa voye bay moun ki fè Iter a
+es Nada va a quien hace Iter
+pt Nada vai para quem fez o Iter
+it Nulla va a chi ha creato Iter
+nl Er gaat niets naar de maker van Iter
+de Nichts geht an die Person hinter Iter
+
+[short.1]
+en Iter has no account, no statistics and no server of its own.
+fr Iter n'a ni compte, ni statistiques, ni serveur à lui.
+ht Iter pa gen kont, li pa gen estatistik, e li pa gen sèvè pa l.
+es Iter no tiene cuentas, ni estadísticas, ni servidor propio.
+pt O Iter não tem conta, nem estatísticas, nem servidor próprio.
+it Iter non ha account, né statistiche, né un server proprio.
+nl Iter heeft geen account, geen statistieken en geen eigen server.
+de Iter hat kein Konto, keine Statistik und keinen eigenen Server.
+
+[short.2.h]
+en Your traffic goes to the company you choose
+fr Votre trafic va au fournisseur que vous choisissez
+ht Trafik ou ale kote konpayi ou chwazi a
+es Tu tráfico va al proveedor que eliges
+pt O seu tráfego vai para o provedor que você escolhe
+it Il tuo traffico va al fornitore che scegli
+nl Je verkeer gaat naar de aanbieder die je kiest
+de Dein Verkehr geht an den Anbieter, den du wählst
+
+[short.2]
+en It passes through that company's server, under that company's own terms.
+fr Il passe par le serveur de ce fournisseur, selon ses propres conditions.
+ht Li pase nan sèvè konpayi sa a, dapre pwòp kondisyon konpayi a.
+es Pasa por el servidor de ese proveedor, según las condiciones de ese proveedor.
+pt Ele passa pelo servidor desse provedor, segundo os termos dele.
+it Passa dal server di quel fornitore, secondo le sue condizioni.
+nl Het gaat via de server van die aanbieder, onder diens eigen voorwaarden.
+de Er läuft über den Server dieses Anbieters, nach dessen eigenen Bedingungen.
+
+[short.3.h]
+en The rest stays on this device
+fr Le reste demeure sur cet appareil
+ht Rès la rete sou aparèy sa a
+es Lo demás se queda en este dispositivo
+pt O resto fica neste dispositivo
+it Il resto rimane su questo dispositivo
+nl De rest blijft op dit apparaat
+de Der Rest bleibt auf diesem Gerät
+
+[short.3]
+en The last country, when it connected, your settings, and the tunnel's key if you choose to seal it.
+fr Le dernier pays, l'heure de connexion, vos réglages, et la clé du tunnel si vous choisissez de la sceller.
+ht Dènye peyi a, lè li te konekte, reglaj ou yo, ak kle tinèl la si ou chwazi sele l.
+es El último país, cuándo se conectó, tus ajustes y la clave del túnel si eliges sellarla.
+pt O último país, quando se conectou, suas configurações e a chave do túnel, se você escolher selá-la.
+it L'ultimo paese, quando si è connesso, le tue impostazioni e la chiave del tunnel, se scegli di sigillarla.
+nl Het laatste land, wanneer het verbond, je instellingen, en de sleutel van de tunnel als je die laat verzegelen.
+de Das letzte Land, wann verbunden wurde, deine Einstellungen und der Schlüssel des Tunnels, wenn du ihn versiegeln lässt.
+
+[t.1.h]
+en 1. What Iter is
+fr 1. Ce qu'est Iter
+ht 1. Sa Iter ye
+es 1. Qué es Iter
+pt 1. O que é o Iter
+it 1. Che cos'è Iter
+nl 1. Wat Iter is
+de 1. Was Iter ist
+
+[t.1]
+en Iter opens a WireGuard tunnel from this device to a server you choose. It belongs to Yannie D. Forest under its licence. These terms say how it may be used. If they ever differ from the licence, the licence applies.
+fr Iter ouvre un tunnel WireGuard entre cet appareil et un serveur que vous choisissez. Il appartient à Yannie D. Forest selon sa licence. Ces conditions disent comment l'utiliser. Si elles diffèrent un jour de la licence, c'est la licence qui s'applique.
+ht Iter louvri yon tinèl WireGuard ant aparèy sa a ak yon sèvè ou chwazi. Li se pou Yannie D. Forest dapre lisans li. Kondisyon sa yo di kijan yo ka sèvi ak li. Si yon jou yo pa di menm bagay ak lisans lan, se lisans lan ki aplike.
+es Iter abre un túnel WireGuard entre este dispositivo y un servidor que eliges. Pertenece a Yannie D. Forest según su licencia. Estas condiciones dicen cómo se puede usar. Si alguna vez difieren de la licencia, se aplica la licencia.
+pt O Iter abre um túnel WireGuard entre este dispositivo e um servidor que você escolhe. Ele pertence a Yannie D. Forest, segundo a sua licença. Estes termos dizem como ele pode ser usado. Se algum dia forem diferentes da licença, vale a licença.
+it Iter apre un tunnel WireGuard tra questo dispositivo e un server che scegli. Appartiene a Yannie D. Forest secondo la sua licenza. Queste condizioni dicono come si può usare. Se dovessero mai differire dalla licenza, vale la licenza.
+nl Iter opent een WireGuard-tunnel van dit apparaat naar een server die je kiest. Het is eigendom van Yannie D. Forest volgens de licentie. Deze voorwaarden zeggen hoe het gebruikt mag worden. Wijken ze ooit af van de licentie, dan geldt de licentie.
+de Iter öffnet einen WireGuard-Tunnel von diesem Gerät zu einem Server, den du wählst. Es gehört nach seiner Lizenz Yannie D. Forest. Diese Bedingungen sagen, wie es genutzt werden darf. Sollten sie je von der Lizenz abweichen, gilt die Lizenz.
+
+[t.2.h]
+en 2. The VPN company is separate
+fr 2. Le fournisseur VPN est distinct
+ht 2. Konpayi VPN lan apa
+es 2. El proveedor de VPN es independiente
+pt 2. O provedor de VPN é separado
+it 2. Il fornitore VPN è separato
+nl 2. De VPN-aanbieder staat los van Iter
+de 2. Der VPN-Anbieter ist eigenständig
+
+[t.2]
+en Mullvad, Proton VPN and any server you rent are not part of Iter, and have neither made nor approved it. You choose one, pay it and accept its own terms. Its service, its speed and its countries are its own.
+fr Mullvad, Proton VPN et tout serveur que vous louez ne font pas partie d'Iter ; ils ne l'ont ni fait ni approuvé. Vous en choisissez un, vous le payez et vous acceptez ses propres conditions. Son service, sa vitesse et ses pays relèvent de lui.
+ht Mullvad, Proton VPN ak nenpòt sèvè ou lwe pa fè pati Iter; yo pa fè l, yo pa apwouve l. Ou chwazi youn, ou peye l epi ou aksepte pwòp kondisyon li. Sèvis li, vitès li ak peyi li yo se zafè pa l.
+es Mullvad, Proton VPN y cualquier servidor que alquiles no forman parte de Iter; no lo han hecho ni aprobado. Tú eliges uno, le pagas y aceptas sus propias condiciones. Su servicio, su velocidad y sus países son cosa suya.
+pt A Mullvad, a Proton VPN e qualquer servidor que você alugue não fazem parte do Iter; não o fizeram nem o aprovaram. Você escolhe um, paga a ele e aceita os termos dele. O serviço, a velocidade e os países são dele.
+it Mullvad, Proton VPN e qualsiasi server che affitti non fanno parte di Iter; non lo hanno creato né approvato. Ne scegli uno, lo paghi e accetti le sue condizioni. Il servizio, la velocità e i paesi sono suoi.
+nl Mullvad, Proton VPN en elke server die je huurt horen niet bij Iter; zij hebben het niet gemaakt of goedgekeurd. Je kiest er een, betaalt die en aanvaardt de eigen voorwaarden ervan. De dienst, de snelheid en de landen zijn van de aanbieder.
+de Mullvad, Proton VPN und jeder Server, den du mietest, gehören nicht zu Iter; sie haben es weder gemacht noch genehmigt. Du wählst einen, bezahlst ihn und akzeptierst seine eigenen Bedingungen. Dienst, Geschwindigkeit und Länder sind seine Sache.
+
+[t.3.h]
+en 3. Lawful use
+fr 3. Un usage licite
+ht 3. Itilizasyon ki respekte lalwa
+es 3. Uso conforme a la ley
+pt 3. Uso dentro da lei
+it 3. Uso lecito
+nl 3. Gebruik binnen de wet
+de 3. Rechtmäßige Nutzung
+
+[t.3]
+en The laws of the place where you are apply, and so do the terms of the sites you use. Some places restrict VPNs, and some sites refuse them. It is for you to check.
+fr Les lois du lieu où vous êtes s'appliquent, tout comme les conditions des sites que vous utilisez. Certains lieux limitent les VPN, et certains sites les refusent. C'est à vous de le vérifier.
+ht Lwa kote ou ye a aplike, menm jan ak kondisyon sit ou sèvi yo. Gen kote ki limite VPN, e gen sit ki refize yo. Se ou ki pou verifye sa.
+es Se aplican las leyes del lugar donde estás, y también las condiciones de los sitios que usas. Algunos lugares restringen las VPN y algunos sitios las rechazan. Te toca a ti comprobarlo.
+pt Valem as leis do lugar onde você está, e também os termos dos sites que você usa. Alguns lugares restringem as VPNs, e alguns sites as recusam. Cabe a você verificar.
+it Valgono le leggi del luogo in cui ti trovi, e anche le condizioni dei siti che usi. Alcuni luoghi limitano le VPN, e alcuni siti le rifiutano. Sta a te verificarlo.
+nl De wetten van de plaats waar je bent gelden, net als de voorwaarden van de sites die je gebruikt. Sommige plaatsen beperken VPN's, en sommige sites weigeren ze. Het is aan jou om dat na te gaan.
+de Es gelten die Gesetze des Ortes, an dem du bist, und auch die Bedingungen der Websites, die du nutzt. Manche Orte schränken VPNs ein, und manche Websites lehnen sie ab. Es liegt an dir, das zu prüfen.
+
+[t.4.h]
+en 4. What it cannot promise
+fr 4. Ce qu'il ne peut pas promettre
+ht 4. Sa li pa ka pwomèt
+es 4. Lo que no puede prometer
+pt 4. O que ele não pode prometer
+it 4. Cosa non può promettere
+nl 4. Wat het niet kan beloven
+de 4. Was es nicht versprechen kann
+
+[t.4]
+en Iter is given as it is. There is no promise that it is free of faults, that it always connects, or that it hides you from everyone. Do not rely on it where your safety depends on it.
+fr Iter est fourni tel quel. Rien ne promet qu'il soit sans défaut, qu'il se connecte toujours, ou qu'il vous cache de tous. Ne comptez pas sur lui là où votre sécurité en dépend.
+ht Iter bay jan li ye a. Pa gen pwomès ke li pa gen defo, ke l ap toujou konekte, oswa ke li kache ou pou tout moun. Pa konte sou li kote sekirite ou depann de li.
+es Iter se ofrece tal como es. No se promete que no tenga fallos, que siempre se conecte ni que te oculte de todos. No confíes en él cuando tu seguridad dependa de ello.
+pt O Iter é oferecido como está. Não há promessa de que não tenha falhas, de que sempre se conecte ou de que esconda você de todos. Não conte com ele quando a sua segurança depender disso.
+it Iter è fornito così com'è. Non si promette che sia privo di difetti, che si connetta sempre o che ti nasconda a tutti. Non farci affidamento dove ne dipende la tua sicurezza.
+nl Iter wordt gegeven zoals het is. Er is geen belofte dat het zonder fouten is, dat het altijd verbindt, of dat het je voor iedereen verbergt. Vertrouw er niet op waar je veiligheid ervan afhangt.
+de Iter wird so bereitgestellt, wie es ist. Es gibt kein Versprechen, dass es fehlerfrei ist, dass es sich immer verbindet oder dass es dich vor allen verbirgt. Verlass dich nicht darauf, wo deine Sicherheit davon abhängt.
+
+[t.5.h]
+en 5. Your rights, and changes
+fr 5. Vos droits, et les changements
+ht 5. Dwa ou yo, ak chanjman
+es 5. Tus derechos y los cambios
+pt 5. Seus direitos e mudanças
+it 5. I tuoi diritti e i cambiamenti
+nl 5. Je rechten, en wijzigingen
+de 5. Deine Rechte und Änderungen
+
+[t.5]
+en Nothing here takes away a right the law gives you. If these terms change, Iter shows them and asks you again.
+fr Rien ici ne retire un droit que la loi vous donne. Si ces conditions changent, Iter les montre et vous demande de nouveau votre accord.
+ht Anyen isit la pa retire yon dwa lalwa ba ou. Si kondisyon sa yo chanje, Iter montre yo epi li mande ou ankò.
+es Nada de esto quita un derecho que la ley te da. Si estas condiciones cambian, Iter las muestra y te pregunta de nuevo.
+pt Nada aqui tira um direito que a lei lhe dá. Se estes termos mudarem, o Iter os mostra e pergunta de novo.
+it Nulla di tutto questo toglie un diritto che la legge ti dà. Se queste condizioni cambiano, Iter le mostra e te lo chiede di nuovo.
+nl Niets hier neemt een recht weg dat de wet je geeft. Als deze voorwaarden veranderen, toont Iter ze en vraagt het je opnieuw.
+de Nichts hiervon nimmt dir ein Recht, das dir das Gesetz gibt. Wenn sich diese Bedingungen ändern, zeigt Iter sie und fragt dich erneut.
+
+[p.1.h]
+en 1. Who this notice is from
+fr 1. De qui vient cet avis
+ht 1. Ki moun avi sa a soti
+es 1. De quién es este aviso
+pt 1. De quem é este aviso
+it 1. Da chi viene questo avviso
+nl 1. Van wie deze verklaring komt
+de 1. Von wem dieser Hinweis stammt
+
+[p.1]
+en From Yannie D. Forest, who made Iter and receives nothing from it: no account, no statistics, no reports. Questions can be asked on Iter's page on GitHub, where it is published.
+fr De Yannie D. Forest, qui a fait Iter et n'en reçoit rien : ni compte, ni statistiques, ni rapports. Les questions peuvent être posées sur la page d'Iter sur GitHub, où il est publié.
+ht Li soti nan men Yannie D. Forest, ki fè Iter e ki pa resevwa anyen ladan l: ni kont, ni estatistik, ni rapò. Ou ka poze kesyon sou paj Iter sou GitHub, kote li pibliye a.
+es De Yannie D. Forest, que hizo Iter y no recibe nada de él: ni cuentas, ni estadísticas, ni informes. Las preguntas se pueden hacer en la página de Iter en GitHub, donde se publica.
+pt De Yannie D. Forest, que fez o Iter e não recebe nada dele: nem contas, nem estatísticas, nem relatórios. Perguntas podem ser feitas na página do Iter no GitHub, onde ele é publicado.
+it Da Yannie D. Forest, che ha creato Iter e non ne riceve nulla: né account, né statistiche, né rapporti. Le domande si possono fare sulla pagina di Iter su GitHub, dove è pubblicato.
+nl Van Yannie D. Forest, die Iter heeft gemaakt en er niets van ontvangt: geen account, geen statistieken, geen rapporten. Vragen kunnen worden gesteld op de pagina van Iter op GitHub, waar het is gepubliceerd.
+de Von Yannie D. Forest. Iter stammt von Yannie D. Forest und sendet nichts dorthin: kein Konto, keine Statistik, keine Berichte. Fragen kannst du auf der GitHub-Seite von Iter stellen, wo es veröffentlicht ist.
+
+[p.2.h]
+en 2. What Iter keeps, on this device only
+fr 2. Ce qu'Iter garde, sur cet appareil seulement
+ht 2. Sa Iter kenbe, sou aparèy sa a sèlman
+es 2. Lo que guarda Iter, solo en este dispositivo
+pt 2. O que o Iter guarda, só neste dispositivo
+it 2. Cosa conserva Iter, solo su questo dispositivo
+nl 2. Wat Iter bewaart, alleen op dit apparaat
+de 2. Was Iter behält, nur auf diesem Gerät
+
+[p.2]
+en The last country and when it connected; your settings; the names of the Wi-Fi networks you mark as your own; when you agreed to these terms; and the tunnel's key, if you choose to seal it. It keeps no list of what you visit.
+fr Le dernier pays et l'heure de connexion ; vos réglages ; les noms des réseaux Wi-Fi que vous marquez comme les vôtres ; le moment où vous avez accepté ces conditions ; et la clé du tunnel, si vous choisissez de la sceller. Il ne garde aucune liste de ce que vous visitez.
+ht Dènye peyi a ak lè li te konekte; reglaj ou yo; non rezo Wi-Fi ou make kòm pa ou; lè ou te dakò ak kondisyon sa yo; ak kle tinèl la, si ou chwazi sele l. Li pa kenbe okenn lis sa ou vizite.
+es El último país y cuándo se conectó; tus ajustes; los nombres de las redes wifi que marcas como tuyas; cuándo aceptaste estas condiciones; y la clave del túnel, si eliges sellarla. No guarda ninguna lista de lo que visitas.
+pt O último país e quando se conectou; suas configurações; os nomes das redes Wi-Fi que você marca como suas; quando você concordou com estes termos; e a chave do túnel, se você escolher selá-la. Ele não guarda nenhuma lista do que você visita.
+it L'ultimo paese e quando si è connesso; le tue impostazioni; i nomi delle reti Wi-Fi che segni come tue; quando hai accettato queste condizioni; e la chiave del tunnel, se scegli di sigillarla. Non conserva alcun elenco di ciò che visiti.
+nl Het laatste land en wanneer het verbond; je instellingen; de namen van de wifinetwerken die je als het jouwe markeert; wanneer je met deze voorwaarden akkoord ging; en de sleutel van de tunnel, als je die laat verzegelen. Het bewaart geen lijst van wat je bezoekt.
+de Das letzte Land und wann verbunden wurde; deine Einstellungen; die Namen der WLAN-Netze, die du als deine eigenen markierst; wann du diesen Bedingungen zugestimmt hast; und den Schlüssel des Tunnels, wenn du ihn versiegeln lässt. Es führt keine Liste darüber, was du besuchst.
+
+[p.3.h]
+en 3. What leaves this device
+fr 3. Ce qui sort de cet appareil
+ht 3. Sa ki soti sou aparèy sa a
+es 3. Lo que sale de este dispositivo
+pt 3. O que sai deste dispositivo
+it 3. Cosa esce da questo dispositivo
+nl 3. Wat dit apparaat verlaat
+de 3. Was dieses Gerät verlässt
+
+[p.3]
+en While Iter is on, your internet traffic goes, sealed, to the server you chose. That company can see your own address and where your traffic goes; its privacy notice says what it keeps. To show Mullvad's countries, Iter reads Mullvad's public list of servers from Mullvad's own site. Nothing else is sent anywhere.
+fr Quand Iter est activé, votre trafic Internet part, scellé, vers le serveur que vous avez choisi. Ce fournisseur peut voir votre propre adresse et où va votre trafic ; son avis de confidentialité dit ce qu'il garde. Pour montrer les pays de Mullvad, Iter lit la liste publique de ses serveurs sur le site de Mullvad. Rien d'autre n'est envoyé où que ce soit.
+ht Pandan Iter limen, trafik entènèt ou ale, sele, nan sèvè ou chwazi a. Konpayi sa a ka wè pwòp adrès ou ak ki kote trafik ou ale; avi sou vi prive li di sa li kenbe. Pou montre peyi Mullvad yo, Iter li lis piblik sèvè Mullvad yo sou pwòp sit Mullvad. Anyen lòt pa voye okenn kote.
+es Mientras Iter está activado, tu tráfico de internet va, sellado, al servidor que elegiste. Ese proveedor puede ver tu propia dirección y adónde va tu tráfico; su aviso de privacidad dice qué guarda. Para mostrar los países de Mullvad, Iter lee la lista pública de servidores en el sitio de Mullvad. No se envía nada más a ningún lugar.
+pt Enquanto o Iter está ativado, o seu tráfego de internet vai, selado, para o servidor que você escolheu. Esse provedor pode ver o seu próprio endereço e para onde vai o seu tráfego; o aviso de privacidade dele diz o que ele guarda. Para mostrar os países da Mullvad, o Iter lê a lista pública de servidores no site da própria Mullvad. Nada mais é enviado a lugar nenhum.
+it Mentre Iter è attivo, il tuo traffico internet va, sigillato, al server che hai scelto. Quel fornitore può vedere il tuo indirizzo e dove va il tuo traffico; il suo avviso sulla privacy dice cosa conserva. Per mostrare i paesi di Mullvad, Iter legge l'elenco pubblico dei server dal sito di Mullvad. Nient'altro viene inviato da nessuna parte.
+nl Zolang Iter aan is, gaat je internetverkeer verzegeld naar de server die je hebt gekozen. Die aanbieder kan je eigen adres zien en waar je verkeer naartoe gaat; de privacyverklaring ervan zegt wat er wordt bewaard. Om de landen van Mullvad te tonen leest Iter de openbare lijst met servers op de site van Mullvad zelf. Verder wordt er niets verzonden.
+de Solange Iter an ist, geht dein Internetverkehr versiegelt zu dem Server, den du gewählt hast. Dieser Anbieter kann deine eigene Adresse sehen und wohin dein Verkehr geht; sein Datenschutzhinweis sagt, was er speichert. Um die Länder von Mullvad zu zeigen, liest Iter die öffentliche Liste der Server auf der Website von Mullvad. Sonst wird nirgendwohin etwas gesendet.
+
+[p.4.h]
+en 4. What sites see
+fr 4. Ce que voient les sites
+ht 4. Sa sit yo wè
+es 4. Lo que ven los sitios
+pt 4. O que os sites veem
+it 4. Cosa vedono i siti
+nl 4. Wat sites zien
+de 4. Was Websites sehen
+
+[p.4]
+en The address of the server, in its country. A site you sign in to still knows who you are.
+fr L'adresse du serveur, dans son pays. Un site où vous vous connectez sait toujours qui vous êtes.
+ht Adrès sèvè a, nan peyi li. Yon sit kote ou antre ak kont ou toujou konnen ki moun ou ye.
+es La dirección del servidor, en su país. Un sitio donde inicias sesión sigue sabiendo quién eres.
+pt O endereço do servidor, no país dele. Um site em que você entra com sua conta continua sabendo quem você é.
+it L'indirizzo del server, nel suo paese. Un sito in cui accedi sa ancora chi sei.
+nl Het adres van de server, in het land ervan. Een site waarop je je aanmeldt weet nog steeds wie je bent.
+de Die Adresse des Servers, in seinem Land. Eine Website, bei der du dich anmeldest, weiß weiterhin, wer du bist.
+
+[p.5.h]
+en 5. How to erase it
+fr 5. Comment l'effacer
+ht 5. Kijan pou efase l
+es 5. Cómo borrarlo
+pt 5. Como apagar
+it 5. Come cancellarlo
+nl 5. Hoe je het wist
+de 5. Wie du es löschst
+
+[p.5]
+en In Settings, What Iter keeps erases the last country and the time. Removing a file erases its key. Uninstalling Iter erases the rest.
+fr Dans les Réglages, Ce qu'Iter garde efface le dernier pays et l'heure. Retirer un fichier efface sa clé. Désinstaller Iter efface le reste.
+ht Nan Reglaj, Sa Iter kenbe efase dènye peyi a ak lè a. Retire yon fichye efase kle li. Dezenstale Iter efase rès la.
+es En Ajustes, Lo que guarda Iter borra el último país y la hora. Quitar un archivo borra su clave. Desinstalar Iter borra lo demás.
+pt Em Configurações, O que o Iter guarda apaga o último país e a hora. Remover um arquivo apaga a chave dele. Desinstalar o Iter apaga o resto.
+it Nelle Impostazioni, Cosa conserva Iter cancella l'ultimo paese e l'ora. Rimuovere un file ne cancella la chiave. Disinstallare Iter cancella il resto.
+nl Bij Instellingen wist Wat Iter bewaart het laatste land en de tijd. Een bestand verwijderen wist de sleutel ervan. Iter verwijderen van het apparaat wist de rest.
+de In den Einstellungen löscht Was Iter behält das letzte Land und die Uhrzeit. Eine Datei zu entfernen löscht ihren Schlüssel. Iter zu deinstallieren löscht den Rest.

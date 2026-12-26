@@ -5,17 +5,17 @@ are public: they name no person, plan or key beyond what Iter itself needs.
 
 ## In progress
 
-Iter 1: the owner chooses one of three emblems and one of three main controls, from previews by Day and by Night (sent on
-25 December 2026). Iter 2 and Iter 3 go on meanwhile, with the recommended choices (the Roman arch and the brass toggle) until
-the owner chooses.
+Iter 2: the page is finished and tested (26 December 2026). Next: each device's program and its build on GitHub (Iter 2), then the
+tunnels (Iter 3).
 
 ## What the owner decided (25 December 2026)
 
 1. The name: Iter.
-2. The emblem: a raised seal by Day and by Night; previews of three (a Roman arch with a small keyhole in its keystone, a
-   compass rose, a globe with one bright meridian) for the owner to choose.
-3. The main control: previews of three (a brass toggle switch with a list of countries and their flags, a rotary dial with a
-   soft click at each country, a globe that turns to the country chosen) for the owner to choose.
+2. The emblem and the main control: a globe of gold lands and deep blue seas, the same deep blue by Day and by Night, that
+   opens on a green and hidden world with its waterfall, its trees and its lit windows (approved on 26 December 2026). No
+   medallion, no stand, and no water falling outside the globe.
+3. The two other controls, in Settings under "Main control": the switch with the list of countries, and the dial. In both the
+   globe itself is the moving part.
 4. Sounds: soft mechanical clicks, silent under Calm.
 5. Languages: the eight of Lakay and Ingenium (English, French, Haitian Creole, Spanish, Portuguese as Brazil writes it,
    Italian, Dutch, German).
@@ -43,11 +43,38 @@ the owner chooses.
 
 ## Stages
 
-- Iter 1: previews of the emblems and the controls. Sent 25 December 2026; the owner's choice awaited.
-- Iter 2: this repository: licence, notes, the page, the shells for each device, a build for each device on GitHub.
+- Iter 1: previews of the emblem and the controls. Done: chosen and approved on 26 December 2026.
+- Iter 2: this repository: licence, notes, the page (done), the program for each device, a build for each device on GitHub.
 - Iter 3: the tunnels: Windows (WireGuard's embeddable service), the Fire tablet (Android's VpnService with WireGuard's
   library), the Mac, iPhone and iPad (packet tunnel with WireGuardKit; they run once signed).
 - Iter 4: providers, settings, the Clavis Travel key, the dot in the other apps, terms and privacy, tests, release.
+
+## The page
+
+`python3 -I build.py` joins `src/` and `assets/` into `app/Iter.html` and `preview/Iter_preview.html` (neither is kept in the
+repository: the same sources always give the same page). It stops when a word is missing in any of the eight languages, when the code
+reads markup from a string or runs a string as code, and when an outside address stands in it. The page's policy allows one script,
+named by its SHA-256, and no connection at all.
+
+- `src/js`: `00-core` (drawing, what is kept, who tells whom), `01-words`, `02-look` (Day, Night, Auto), `03-sound`, `03-sky`,
+  `04-motion` (the lift, springs, one clock), `05-globe` (the shader), `06-data`, `07-tunnel` (docs/HOST.md), `08-earth` (the live
+  globe under the hand), `09-tips`, `10-stage`, `12-switch`, `13-dial`, `20-lang`, `21-sheet`, `22-settings`, `23-texts`, `90-start`.
+- `src/words`: every line of the app in eight languages, one block a line. `tools/words.py` checks them. No translation has been read
+  by a native speaker yet, and no lawyer has read the terms.
+- `src/data`: names of countries (CLDR; the Kreyol names were written for Iter), where each lies, the flags' order, and the countries
+  Mullvad serves, with the day its list was read.
+- `assets/globe`: heights of the coasts and mountains, the borders, two balls of light for the gold and the sea by Day and by Night, the
+  hidden world by Day and by Night with its depth and its water, the seals, and the numbers of the countries.
+
+The globe is whole while Iter is off, so that a country can be chosen on it. When the tunnel opens, the globe opens on the hidden world;
+when a hand turns it, it closes, comes back and opens again. After half a minute without a touch the water slows to rest and nothing
+more is drawn. Under Calm it only changes. Where there is no WebGL 2, a picture stands in its place.
+
+## Tests
+
+`tests/run.sh` (Playwright, three at a time): the built file, every page in every language on a computer and a phone (nothing left in
+English, nothing cut), the messages, the door, the keyboard, the three controls, what is kept, the globe under a hand, its opening, its
+rest, Calm, and the picture that stands in for it. All passed on 26 December 2026.
 
 ## Checked facts
 

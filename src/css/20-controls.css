@@ -1,0 +1,28 @@
+/* ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+   The switch: the globe in its groove, night at one end and dawn at the other. The dial: a weighted ring of flags round the globe. */
+.swseat { padding: 26px 0 20px; width: 100%; display: flex; justify-content: center; }
+.sw { --k: 0; --b: min(210px, 25vh, 44vw); position: relative; width: min(calc(var(--b) * 2.62), 100%); height: calc(var(--b) + 18px); border-radius: 999px; cursor: pointer; touch-action: pan-y; overflow: visible;
+  background: linear-gradient(180deg, #1a2350, #2c3a76 58%, #46568f); box-shadow: inset 0 6px 16px rgba(6,10,36,.62), inset 0 -2px 4px rgba(255,255,255,.18), 0 0 0 1px var(--goldlo), 0 0 0 4px var(--gold), 0 0 0 5px var(--goldlo), 0 2px 0 5px var(--edge), 0 20px 36px var(--a1), 0 34px 54px var(--a2); }
+:root[data-look="night"] .sw { background: linear-gradient(180deg, #0a0d20, #131a3a 58%, #202b58); box-shadow: inset 0 6px 18px rgba(0,0,0,.8), inset 0 -2px 4px rgba(255,255,255,.08), 0 0 0 1px var(--goldlo), 0 0 0 4px #a88f5f, 0 0 0 5px #6d5936, 0 2px 0 5px var(--edge), 0 20px 36px var(--a1), 0 34px 54px var(--a2); }
+.dawn { position: absolute; inset: 0; border-radius: inherit; opacity: var(--k); pointer-events: none; background: radial-gradient(60% 130% at 76% 112%, rgba(255,230,164,.95), rgba(255,206,140,.55) 38%, rgba(255,206,140,0) 72%), linear-gradient(180deg, #5f93c9, #a9c9e4 46%, #f6dfb8 84%, #f3c98a); box-shadow: inset 0 6px 16px rgba(50,40,30,.42), inset 0 -2px 4px rgba(255,255,255,.3); }
+:root[data-look="night"] .dawn { background: radial-gradient(60% 130% at 76% 112%, rgba(255,206,122,.85), rgba(226,150,84,.45) 38%, rgba(226,150,84,0) 72%), linear-gradient(180deg, #1c3a6c, #3d6690 46%, #b98f63 86%, #d9a45e); }
+.ball { position: absolute; left: 9px; top: 9px; width: var(--b); height: var(--b); border-radius: 50%; cursor: grab; will-change: transform; }
+.ball::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(4,8,30,.72), rgba(4,8,30,0)); }
+.ball .orb { transition: transform .5s var(--lift); } .sw:hover .ball .orb { transform: scale(1.035) translateY(-2px); } .ball.held { cursor: grabbing; } .ball.held .orb { transform: scale(.985); transition-duration: .1s; }
+.sw .end { position: absolute; top: 50%; transform: translateY(-50%); font: 600 calc(var(--b) * .135)/1 var(--caps); letter-spacing: .08em; pointer-events: none; width: calc(100% - var(--b) - 30px); text-align: center; }
+.sw .end.a { right: 14px; color: #dfe6ff; opacity: calc(1 - var(--k) * 1.6); text-shadow: 0 -1px 0 rgba(0,0,0,.55); } .sw .end.b { left: 14px; color: #3a2a12; opacity: calc(var(--k) * 1.8 - .8); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+:root[data-look="night"] .end.b { color: #fff4d8; text-shadow: 0 -1px 0 rgba(0,0,0,.5); }
+.sw:focus-visible { outline: 3px solid var(--focus); outline-offset: 10px; }
+
+.dialseat { padding: 6px 0 4px; }
+.dial { --d: min(calc(var(--g) * 1.02), 560px, calc(100vw - 30px)); position: relative; width: var(--d); height: var(--d); border-radius: 50%; touch-action: none; cursor: grab; } .dial.held { cursor: grabbing; }
+.plate { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
+.dial::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 24%, var(--A), var(--B) 62%, color-mix(in srgb, var(--B) 86%, var(--lap))); box-shadow: inset 0 2px 1px var(--hi), inset 0 -3px 8px var(--a2), 0 0 0 1px var(--goldlo), 0 0 0 3.4px var(--gold), 0 0 0 4.4px var(--goldlo), 0 4px 0 4px var(--edge), 0 24px 40px var(--a1), 0 40px 64px var(--a2); }
+.ticks { position: absolute; inset: 0; width: 100%; height: 100%; } .ticks line { stroke: var(--ink2); stroke-width: .9; opacity: .5; } .ticks .long { stroke: var(--goldlo); stroke-width: 1.7; opacity: .95; }
+.ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.peg { position: absolute; width: calc(var(--d) * .092); height: calc(var(--d) * .069); margin: calc(var(--d) * -.0345) 0 0 calc(var(--d) * -.046); border-radius: 5px; will-change: transform; } .peg.at { box-shadow: 0 0 0 1.5px var(--gold), 0 0 0 2.4px var(--goldlo), 0 6px 12px var(--a1); }
+.index { position: absolute; left: 50%; top: -7px; width: 20px; height: 15px; margin-left: -10px; background: linear-gradient(180deg, var(--goldhi), var(--gold) 60%, var(--goldlo)); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 12; }
+.hub { position: absolute; inset: 17.4%; border-radius: 50%; display: block; z-index: 11; transition: transform .5s var(--lift); box-shadow: 0 0 0 1px var(--goldlo), 0 0 0 calc(var(--d) * .011) var(--B), 0 0 0 calc(var(--d) * .011 + 1px) var(--goldlo), inset 0 0 20px rgba(4,8,30,.5), 0 12px 26px var(--a1); background: radial-gradient(circle at 50% 40%, var(--well2), var(--well)); }
+.hub:hover { transform: scale(1.022) translateY(-2px); } .hub:active { transform: scale(.982); transition-duration: .08s; } .hub:focus-visible, .dial:focus-visible { outline: 3px solid var(--focus); outline-offset: 8px; }
+:root[data-state="on"] .stage[data-here="1"] .hub { box-shadow: 0 0 0 1px var(--goldlo), 0 0 0 calc(var(--d) * .011) var(--goldhi), 0 0 0 calc(var(--d) * .011 + 1px) var(--goldlo), 0 0 34px 8px rgba(255,206,112,.5), 0 12px 26px var(--a1); }
+.stage[data-control="dial"] .place { margin-top: 22px; } .stage[data-control="switch"] .place { margin-top: 12px; }

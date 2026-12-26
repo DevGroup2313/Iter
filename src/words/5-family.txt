@@ -1,0 +1,501 @@
+# The family's shared words, exactly as the owner's other apps write them.
+
+[close]
+en Close
+fr Fermer
+ht Fèmen
+es Cerrar
+pt Fechar
+it Chiudi
+nl Sluiten
+de Schließen
+
+[back]
+en Back
+fr Retour
+ht Retounen
+es Atrás
+pt Voltar
+it Indietro
+nl Terug
+de Zurück
+
+[cancel]
+en Cancel
+fr Annuler
+ht Anile
+es Cancelar
+pt Cancelar
+it Annulla
+nl Annuleren
+de Abbrechen
+
+[gotIt]
+en Got it
+fr Compris
+ht Mwen konprann
+es Entendido
+pt Entendi
+it Capito
+nl Begrepen
+de Verstanden
+
+[language]
+en Language
+fr Langue
+ht Lang
+es Idioma
+pt Idioma
+it Lingua
+nl Taal
+de Sprache
+
+[theme]
+en Light
+fr Lumière
+ht Limyè
+es Luz
+pt Luz
+it Luce
+nl Licht
+de Licht
+
+[theme.day]
+en Day
+fr Jour
+ht Jou
+es Día
+pt Dia
+it Giorno
+nl Dag
+de Tag
+
+[theme.night]
+en Night
+fr Nuit
+ht Lannwit
+es Noche
+pt Noite
+it Notte
+nl Nacht
+de Nacht
+
+[theme.auto]
+en Auto
+fr Auto
+ht Otomatik
+es Auto
+pt Auto
+it Auto
+nl Auto
+de Auto
+
+[disp.sound]
+en Sounds
+fr Sons
+ht Son
+es Sonidos
+pt Sons
+it Suoni
+nl Geluiden
+de Klänge
+
+[disp.vol]
+en Volume
+fr Volume
+ht Volim
+es Volumen
+pt Volume
+it Volume
+nl Volume
+de Lautstärke
+
+[disp.vol.soft]
+en Soft
+fr Doux
+ht Dous
+es Suave
+pt Suave
+it Basso
+nl Zacht
+de Leise
+
+[disp.vol.mid]
+en Medium
+fr Moyen
+ht Mwayen
+es Medio
+pt Médio
+it Medio
+nl Middel
+de Mittel
+
+[disp.vol.full]
+en Full
+fr Plein
+ht Plen
+es Alto
+pt Alto
+it Pieno
+nl Vol
+de Voll
+
+[on]
+en On
+fr Oui
+ht Wi
+es Activado
+pt Ativado
+it Attivo
+nl Aan
+de An
+
+[off]
+en Off
+fr Non
+ht Non
+es Desactivado
+pt Desativado
+it Disattivato
+nl Uit
+de Aus
+
+[lang.en]
+en English
+fr English
+ht English
+es English
+pt English
+it English
+nl English
+de English
+
+[lang.fr]
+en Français
+fr Français
+ht Français
+es Français
+pt Français
+it Français
+nl Français
+de Français
+
+[lang.ht]
+en Kreyòl
+fr Kreyòl
+ht Kreyòl
+es Kreyòl
+pt Kreyòl
+it Kreyòl
+nl Kreyòl
+de Kreyòl
+
+[lang.es]
+en Español
+fr Español
+ht Español
+es Español
+pt Español
+it Español
+nl Español
+de Español
+
+[lang.pt]
+en Português
+fr Português
+ht Português
+es Português
+pt Português
+it Português
+nl Português
+de Português
+
+[lang.it]
+en Italiano
+fr Italiano
+ht Italiano
+es Italiano
+pt Italiano
+it Italiano
+nl Italiano
+de Italiano
+
+[lang.nl]
+en Nederlands
+fr Nederlands
+ht Nederlands
+es Nederlands
+pt Nederlands
+it Nederlands
+nl Nederlands
+de Nederlands
+
+[lang.de]
+en Deutsch
+fr Deutsch
+ht Deutsch
+es Deutsch
+pt Deutsch
+it Deutsch
+nl Deutsch
+de Deutsch
+
+[lang.key]
+en Language: {name}
+fr Langue : {name}
+ht Lang: {name}
+es Idioma: {name}
+pt Idioma: {name}
+it Lingua: {name}
+nl Taal: {name}
+de Sprache: {name}
+
+[lang.in.en]
+en English
+fr Anglais
+ht Anglè
+es Inglés
+pt Inglês
+it Inglese
+nl Engels
+de Englisch
+
+[lang.in.fr]
+en French
+fr Français
+ht Fransè
+es Francés
+pt Francês
+it Francese
+nl Frans
+de Französisch
+
+[lang.in.ht]
+en Haitian Creole
+fr Créole haïtien
+ht Kreyòl ayisyen
+es Criollo haitiano
+pt Crioulo haitiano
+it Creolo haitiano
+nl Haïtiaans Creools
+de Haitianisches Kreolisch
+
+[lang.in.es]
+en Spanish
+fr Espagnol
+ht Panyòl
+es Español
+pt Espanhol
+it Spagnolo
+nl Spaans
+de Spanisch
+
+[lang.in.pt]
+en Portuguese
+fr Portugais
+ht Pòtigè
+es Portugués
+pt Português
+it Portoghese
+nl Portugees
+de Portugiesisch
+
+[lang.in.it]
+en Italian
+fr Italien
+ht Italyen
+es Italiano
+pt Italiano
+it Italiano
+nl Italiaans
+de Italienisch
+
+[lang.in.nl]
+en Dutch
+fr Néerlandais
+ht Olandè
+es Neerlandés
+pt Holandês
+it Olandese
+nl Nederlands
+de Niederländisch
+
+[lang.in.de]
+en German
+fr Allemand
+ht Alman
+es Alemán
+pt Alemão
+it Tedesco
+nl Duits
+de Deutsch
+
+[lang.say]
+en Iter's words in the language you choose
+fr Les mots d'Iter dans la langue que vous choisissez
+ht Mo Iter yo nan lang ou chwazi a
+es Las palabras de Iter en el idioma que elijas
+pt As palavras do Iter no idioma que você escolher
+it Le parole di Iter nella lingua che scegli
+nl De woorden van Iter in de taal die je kiest
+de Die Worte von Iter in der Sprache, die du wählst
+
+[lang.foot]
+en Until you choose one, Iter uses this device's own language if Iter has it, and English if not.
+fr Tant que vous n'en choisissez aucune, Iter utilise la langue de cet appareil si Iter l'a, et l'anglais sinon.
+ht Toutotan ou pa chwazi youn, Iter sèvi ak lang aparèy sa a si Iter genyen l, sinon angle.
+es Hasta que elijas uno, Iter usa el idioma de este dispositivo si Iter lo tiene, y el inglés si no.
+pt Até você escolher um, o Iter usa o idioma deste dispositivo se o Iter o tiver, e inglês se não tiver.
+it Finché non ne scegli una, Iter usa la lingua di questo dispositivo se Iter ce l'ha, e l'inglese se no.
+nl Tot je er een kiest, gebruikt Iter de taal van dit apparaat als Iter die heeft, en anders Engels.
+de Bis du eine wählst, verwendet Iter die Sprache dieses Geräts, wenn Iter sie hat, und sonst Englisch.
+
+[set.about]
+en About
+fr À propos
+ht Konsènan
+es Acerca de
+pt Sobre
+it Informazioni
+nl Over
+de Über
+
+[about.licence]
+en Licence
+fr Licence
+ht Lisans
+es Licencia
+pt Licença
+it Licenza
+nl Licentie
+de Lizenz
+
+[about.lang]
+en Languages
+fr Langues
+ht Lang
+es Idiomas
+pt Idiomas
+it Lingue
+nl Talen
+de Sprachen
+
+[foot.made]
+en Designed and built by Yannie D. Forest
+fr Conçu et réalisé par Yannie D. Forest
+ht Konsepsyon ak fabrikasyon: Yannie D. Forest
+es Diseñado y construido por Yannie D. Forest
+pt Projetado e construído por Yannie D. Forest
+it Progettato e realizzato da Yannie D. Forest
+nl Ontworpen en gebouwd door Yannie D. Forest
+de Entworfen und gebaut von Yannie D. Forest
+
+[foot.rights]
+en All rights reserved.
+fr Tous droits réservés.
+ht Tout dwa rezève.
+es Todos los derechos reservados.
+pt Todos os direitos reservados.
+it Tutti i diritti riservati.
+nl Alle rechten voorbehouden.
+de Alle Rechte vorbehalten.
+
+[news.title]
+en What's new
+fr Quoi de neuf
+ht Sa ki nouvo
+es Novedades
+pt Novidades
+it Novità
+nl Wat is er nieuw
+de Neuigkeiten
+
+[news.newest]
+en The newest
+fr La plus récente
+ht Pi nouvo a
+es La más reciente
+pt A mais recente
+it La più recente
+nl De nieuwste
+de Die neueste
+
+[news.more]
+en Read more
+fr Lire la suite
+ht Li plis
+es Leer más
+pt Ler mais
+it Leggi di più
+nl Lees meer
+de Mehr lesen
+
+[news.fold]
+en Fold
+fr Replier
+ht Pliye
+es Plegar
+pt Recolher
+it Ripiega
+nl Inklappen
+de Einklappen
+
+[terms.h]
+en Terms and privacy
+fr Conditions et confidentialité
+ht Kondisyon ak vi prive
+es Condiciones y privacidad
+pt Termos e privacidade
+it Condizioni e privacy
+nl Voorwaarden en privacy
+de Bedingungen und Datenschutz
+
+[terms.p.short]
+en In short
+fr En bref
+ht An kout
+es En resumen
+pt Em resumo
+it In breve
+nl In het kort
+de Kurz gesagt
+
+[terms.p.privacy]
+en Privacy notice
+fr Avis de confidentialité
+ht Avi sou vi prive
+es Aviso de privacidad
+pt Aviso de privacidade
+it Avviso sulla privacy
+nl Privacyverklaring
+de Datenschutzhinweis
+
+[terms.p.terms]
+en Terms of use
+fr Conditions d'utilisation
+ht Kondisyon itilizasyon
+es Condiciones de uso
+pt Termos de uso
+it Condizioni d'uso
+nl Gebruiksvoorwaarden
+de Nutzungsbedingungen
+
+[terms.agreed]
+en You agreed to these terms ({v}) on {d} at {t}. Kept on this device only.
+fr Vous avez accepté ces conditions ({v}) le {d} à {t}. Gardé sur cet appareil seulement.
+ht Ou te dakò ak kondisyon sa yo ({v}) {d} a {t}. Sa rete sou aparèy sa a sèlman.
+es Aceptaste estas condiciones ({v}) el {d} a las {t}. Se guarda solo en este dispositivo.
+pt Você concordou com estes termos ({v}) em {d} às {t}. Guardado só neste dispositivo.
+it Hai accettato queste condizioni ({v}) il {d} alle {t}. Conservato solo su questo dispositivo.
+nl Je bent op {d} om {t} akkoord gegaan met deze voorwaarden ({v}). Alleen op dit apparaat bewaard.
+de Du hast diesen Bedingungen ({v}) am {d} um {t} zugestimmt. Nur auf diesem Gerät gespeichert.
+
+[terms.governs]
+en These texts are given in English, French, Kreyòl, Spanish, Portuguese, Italian, Dutch and German. If a translation ever differs from the English, the English applies.
+fr Ces textes sont donnés en anglais, en français, en kreyòl, en espagnol, en portugais, en italien, en néerlandais et en allemand. Si une traduction diffère un jour de l'anglais, c'est l'anglais qui s'applique.
+ht Tèks sa yo an angle, an franse, an kreyòl, an panyòl, an pòtigè, an italyen, an olandè ak an alman. Si yon jou yon tradiksyon pa di menm bagay ak angle a, se angle a ki aplike.
+es Estos textos se ofrecen en inglés, francés, kreyòl, español, portugués, italiano, neerlandés y alemán. Si alguna vez una traducción difiere del inglés, se aplica el inglés.
+pt Estes textos são oferecidos em inglês, francês, kreyòl, espanhol, português, italiano, holandês e alemão. Se algum dia uma tradução for diferente do inglês, vale o inglês.
+it Questi testi sono forniti in inglese, francese, kreyòl, spagnolo, portoghese, italiano, olandese e tedesco. Se una traduzione dovesse mai differire dall'inglese, si applica l'inglese.
+nl Deze teksten zijn er in het Engels, Frans, Kreyòl, Spaans, Portugees, Italiaans, Nederlands en Duits. Als een vertaling ooit afwijkt van het Engels, geldt het Engels.
+de Diese Texte gibt es auf Englisch, Französisch, Kreyòl, Spanisch, Portugiesisch, Italienisch, Niederländisch und Deutsch. Weicht eine Übersetzung einmal vom Englischen ab, gilt das Englische.
