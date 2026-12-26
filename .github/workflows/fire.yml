@@ -119,10 +119,11 @@ jobs:
           T="$ANDROID_HOME/cmdline-tools/latest/bin"; IMAGE="system-images;android-$API;default;x86_64"
           yes 2>/dev/null | "$T/sdkmanager" --licenses > /dev/null || true
           for i in 1 2 3; do "$T/sdkmanager" --install platform-tools emulator "$IMAGE" > "$RUNNER_TEMP/sdk.txt" 2>&1 && break; tail -n 5 "$RUNNER_TEMP/sdk.txt"; sleep $((i * 10)); done
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_EMULATOR_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$T/avdmanager" --silent create avd --force --name iter --package "$IMAGE" > /dev/null
-          AVD=$(find "$HOME" "${ANDROID_AVD_HOME:-$HOME/.android/avd}" -path '*iter.avd/config.ini' 2>/dev/null | head -n 1)
+          AVD="$ANDROID_AVD_HOME/iter.avd/config.ini"; test -s "$AVD"
           printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1200 hw.lcd.density=240 hw.initialOrientation=landscape hw.ramSize=4096 hw.cpu.ncore=3 hw.gpu.enabled=yes hw.gpu.mode=swiftshader_indirect hw.keyboard=yes disk.dataPartition.size=2048M >> "$AVD"
-          mkdir -p "$HOME/.android" && echo "GLESDynamicVersion = on" >> "$HOME/.android/advancedFeatures.ini"
+          echo "GLESDynamicVersion = on" >> "$HOME/.android/advancedFeatures.ini"
           wait $APT || tail -n 20 "$RUNNER_TEMP/apt.txt"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64"; ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" && exit 1; unset LD_LIBRARY_PATH
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
