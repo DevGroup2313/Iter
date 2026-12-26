@@ -157,6 +157,8 @@ var Globe = (function () {
     gl.uniform2f(U.uIdSize, opt.idw, opt.idh);
     return {
       gl: gl,
+      /* whether anything stands in the middle, asked in the same moment as it was drawn */
+      there: function () { var a = new Uint8Array(4); gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, a); return a[3] > 250; },
       /* which countries have a server: one byte for each number */
       serve: function (a) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.lut); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 1, 0, gl.RED, gl.UNSIGNED_BYTE, a); },
       draw: function (st) {

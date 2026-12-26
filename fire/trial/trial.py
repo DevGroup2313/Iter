@@ -13,7 +13,7 @@ import base64, json, os, re, subprocess, sys, tempfile, time, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import tablet as T
-from tablet import APP, adb, sh, shot, seen, press, until
+from tablet import APP, adb, sh, shot, seen, press, finger, until
 
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 T.SHOTS = args["--shots"]; os.makedirs(T.SHOTS, exist_ok=True)
@@ -42,7 +42,7 @@ def note(*a):
 
 
 class Trial:
-    page, probe, cards, log, sdk, uid, ready, from_, held = T.Page(), None, None, None, 0, "", False, 0, False
+    page, probe, cards, log, sdk, uid, ready, from_, held, wires = T.Page(), None, None, None, 0, "", False, 0, False, []
 
     # ---------- small hands ----------
 
@@ -105,15 +105,27 @@ class Trial:
     def hold(self, on, how="free"):
         """From now on nothing may get out (or it may again): what the probe and the kernel have counted meanwhile is judged."""
         if on and not self.held:
-            self.was = self.cards.count(); self.probe.say("held"); self.before = self.probe.say("counts").get("held", {"tries": 0, "out": 0})
+            self.wires = self.wires or [T.Wire(c) for c in self.nets()]
+            self.was = self.cards.count(); self.probe.say("held"); self.since_ = T.now(); self.before = self.probe.say("counts").get("held", {"tries": 0, "out": 0})
         elif not on and self.held:
             c = self.probe.say("counts")["held"]; self.probe.say(how); now = self.cards.count()
             self.tries = getattr(self, "tries", 0) + c["tries"] - self.before["tries"]
             past = {k: now[k] - self.was[k] for k in now}
             ok(c["out"] == self.before["out"] and past["apps"] == 0, "nothing got past the tunnel: %d tries, %d sealed packets" % (c["tries"] - self.before["tries"], past["tunnel"]), c, past)
+            seen_ = [(w.card,) + w.end() for w in self.wires]; self.wires = []
+            for card, l, whole in seen_ if past["apps"] else []:
+                self.tell(card, l, whole)
             if past["system"] or past["iter"] or past["nobody"]:
                 note("beside the tunnel meanwhile: Android itself %(system)d packets, Iter %(iter)d, nobody's %(nobody)d" % past)
         self.held = on
+
+    def tell(self, card, l, whole):
+        """The packets of other apps that left by a card while nothing should have, each with its whole conversation, and how things stood."""
+        late = {re.search(r"from port (\d+)", x)[1] for t, there, x in l if there and t > self.since_ and "from port" in x}
+        say("on the card %s, %d packets to and from the probe's places%s; those that left after the hold began, with all of their conversation:" % (card, len(l), "" if whole else " (the record broke off)"))
+        for t, there, x in [y for y in l if any("port %s" % p in y[2] for p in late)][:40]:
+            stood = next((s.split("state: ")[1] for _, s in reversed(self.log.lines) if "state: " in s and float(s.split()[0]) <= t), "none yet")
+            say("   %+9.3f s  %s  %s  (Iter: %s)" % (t - self.since_, "went out" if there else "came in ", x, stood))
 
     def free(self, limit=15):
         v, t = until(lambda: self.probe.ask("call 1.1.1.1:443"), limit, .1)
@@ -143,7 +155,7 @@ class Trial:
         say("the probe:", self.probe.first, "| the counters:", self.cards.said[:200] or "in place", self.cards.count())
         ok(self.free(20) is not None, "before Iter, the internet is there")
         a = time.monotonic(); self.begin()
-        self.show(60)
+        self.show(120)
         if not ok(self.ready, "its page opens", self.page.said[:5]):
             note("this tablet's web view cannot show the page; what follows is asked of the app without it"); shot("no-page"); return
         say("the page stood %.1f s after the tap; it is %s" % (time.monotonic() - a, self.page.js("[innerWidth, innerHeight, devicePixelRatio, navigator.userAgent].join(' ')")))
@@ -152,22 +164,42 @@ class Trial:
         until(lambda: self.page.js("!document.querySelector('.door')"), 5); time.sleep(1.2); shot("2-not-set-up")
         self.key(".key.main"); ok(until(lambda: self.page.js("Iter.sheet.now()") == "settings", 5)[0], "the main key leads to Settings while nothing is set up")
         ok(self.key(".sheet .choice", WORDS["co.own"]), "a server of one's own")
+        self.globe()
+
+    ROUND = "(function (r, d) { return [r.left + r.width * .3, r.top + r.height * .3, r.right - r.width * .3, r.bottom - r.height * .3].map(function (v) { return v * d; }); })(document.querySelector('.globeseat .orb').getBoundingClientRect(), devicePixelRatio)"
+    PLAIN = """(function (kind) { var c = document.createElement("canvas"), a = new Uint8Array(4), g, x; c.className = "trial"; c.width = c.height = 200; c.style.cssText = "position:fixed;left:40px;top:300px;z-index:99;width:200px;height:200px"; document.body.appendChild(c);
+      if (kind === "2d") { g = c.getContext("2d"); g.fillStyle = "#f00"; g.fillRect(0, 0, 200, 200); return "drawn"; }
+      g = c.getContext(kind, { preserveDrawingBuffer: true }); if (!g) return "not to be had"; g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); g.readPixels(9, 9, 1, 1, g.RGBA, g.UNSIGNED_BYTE, a); x = g.getExtension("WEBGL_debug_renderer_info"); return "drawn as " + [].join.call(a) + " by " + g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) + ", " + g.getParameter(g.VERSION); })("%s")"""
+
+    def globe(self):
+        """The globe itself is on the glass, live or as its picture. If it is not, what this web view can show at all is tried."""
+        self.back(); time.sleep(1.5); at = lambda b: [b[0] + self.page.at0[0], b[1] + self.page.at0[1], b[2] + self.page.at0[0], b[3] + self.page.at0[1]]
+        n = T.colours(at(self.page.js(self.ROUND))); told = self.page.js("JSON.stringify(Iter.earth.told())"); shot("2-the-globe")
+        if not ok(n > 40, "the globe itself is seen (%d colours in its middle)" % n, told):
+            for kind in ("2d", "webgl", "webgl2"):
+                v = self.page.js(self.PLAIN % kind); time.sleep(1); d = self.page.js("devicePixelRatio"); w, h, b = T.glass(); k = 4 * (int(400 * d + self.page.at0[1]) * w + int(140 * d + self.page.at0[0]))
+                note("a plain red square, %s: %s; on the glass: %s" % (kind, v, list(b[k:k + 3]))); self.page.js("[].forEach.call(document.querySelectorAll('.trial'), function (n) { n.remove(); })")
+        say("the globe is", "a picture" if '"flat":true' in told else "live", told)
 
     def p_files(self):
         for c in ("FR", "US", "DE"):
             if self.ready:
-                self.settings()
+                self.settings(); time.sleep(.4)
                 self.page.js("(function (s) { s.value = '%s'; s.dispatchEvent(new Event('change')); })(document.querySelector('.sheet select.pick'))" % c)
                 self.key(".sheet .key", WORDS["co.load"])
             else:
                 self.post(t="load", company="own", country=c)
-            n = press(re.escape(c + ".conf"), 20)
-            v, _ = until(lambda: self.page.js("Iter.tunnel.files.some(function (f) { return f.country === '%s'; })" % c), 10) if self.ready else (n, 0)
+            here = lambda: self.page.js("Iter.tunnel.files.some(function (f) { return f.country === '%s'; })" % c)
+            n = press(re.escape(c + ".conf"), 20, finger)
+            v, _ = until(here, 8) if self.ready else (n, 0)
+            if n and not v and press(re.escape(c + ".conf"), 3):
+                note("the finger did nothing in Android's chooser; the shell's touch was tried after it"); v, _ = until(here, 8)
             ok(n and v, "Android's own chooser gives it " + c + ".conf", [x["text"] for x in T.screen() if x["text"]][:30] if not n else "")
         if self.ready:
             time.sleep(.6); shot("3-settings"); self.back(); ok(self.page.js("Iter.sheet.now()") == "", "the tablet's own Back key closes Settings")
 
     def p_connect(self):
+        self.wires = [T.Wire(c) for c in self.nets()]; self.probe.say("gap")   # ten tries a second already, so that some are under way when the tunnel opens
         self.connect("FR")
         n = seen(r"android:id/button1", 15); shot("4-android-asks")
         ok(n, "Android asks whether Iter may open a VPN"); time.sleep(.3); press(r"android:id/button1")
@@ -244,17 +276,23 @@ class Trial:
         return [c for c in dict.fromkeys(re.findall(r"^\d+: (\S+)\s+inet ", sh("ip -o -4 addr show up"), 8)) if not re.match(r"lo|tun|dummy", c)]
 
     def p_killed(self):
-        self.hold(False, "gap"); self.begin(); sh("kill -9 " + sh("pidof " + APP))
-        t = self.state("on FR", 60); c = self.probe.say("counts")["gap"]
-        ok(t is not None, "ended by force, it is started again and takes the tunnel up", self.log.lines[-12:]); say("open again after %.1f s" % (t or 0))
-        note("ended by force: something could get out from %.1f s to %.1f s (%d of %d tries)" % (c["first"] / 1000, c["last"] / 1000, c["out"], c["tries"]) if c["out"] else "ended by force: nothing got out in %d tries" % c["tries"])
-        time.sleep(.5); self.hold(True); self.through(51820, "and everything goes through it again"); self.show()
+        """Iter runs as two processes, and either may be ended by force: nothing gets out, and it is whole again by itself."""
+        second = "pidof %s:hand" % APP; n = sh(second); ok(n, "a second process holds the tunnel's network too")
+        if n:
+            sh("kill -9 " + n); v, t = until(lambda: sh(second) not in ("", n), 30); ok(v, "ended by force, the second one is back"); say("after %.1f s" % t); self.through(51820, "and the tunnel went on")
+        time.sleep(1.5); self.begin(); sh("kill -9 " + sh("pidof " + APP)); t = self.state("on FR", 60)
+        ok(t is not None, "ended by force, the first one is started again and takes the tunnel up", self.log.lines[-12:]); say("open again after %.1f s" % (t or 0)); time.sleep(.5); self.through(51820, "and everything goes through it again")
+        time.sleep(1); self.hold(False, "gap"); self.begin(); sh("kill -9 $(pidof %s) $(%s)" % (APP, second)); t = self.state("on FR", 30); c = self.probe.say("counts")["gap"]
+        note("both ended by force in one moment: %s, and %s" % ("open again after %.1f s" % t if t is not None else "not back within 30 s", "something could get out from %.1f s to %.1f s (%d of %d tries)" % (c["first"] / 1000, c["last"] / 1000, c["out"], c["tries"]) if c["out"] else "nothing got out in %d tries" % c["tries"]))
+        self.show(); ok(self.state("on FR", 20) is not None, "opened again, it has its tunnel"); time.sleep(.5); self.hold(True)
 
     def p_seal(self):
-        self.hold(False, "free"); self.begin(); sh("cmd statusbar expand-notifications"); time.sleep(1)
-        ok(press(re.escape(WORDS["tray.off"]), 8), "the seal has a key that turns it off", [x["text"] for x in T.screen() if x["text"]][:20]); t = self.state("off", 8); ok(t is not None, "and it does"); sh("cmd statusbar collapse")
+        self.hold(False, "free"); self.begin(); sh("cmd statusbar expand-notifications"); time.sleep(1); off = re.escape(WORDS["tray.off"])
+        if not seen(off, 1.5):
+            say("folded, as this Android shows all but the first notice; opened out:", T.unfold("Iter")); time.sleep(.6)
+        ok(press(off, 8), "the seal has a key that turns it off", [x["text"] for x in T.screen() if x["text"]][:20]); t = self.state("off", 8); ok(t is not None, "and it does"); sh("cmd statusbar collapse")
         ok(self.free() is not None, "the internet is there"); v, _ = until(lambda: APP not in sh("dumpsys notification --noredact | grep 'NotificationRecord('"), 8, .5); ok(v, "the seal is gone")
-        v, _ = until(lambda: "app.iter.tunnel/.Tunnel" not in sh("dumpsys activity services " + APP), 12, .5); ok(v, "and nothing of Iter goes on running", sh("dumpsys activity services " + APP)[:400])
+        v, _ = until(lambda: "app.iter.tunnel/.Tunnel" not in sh("dumpsys activity services " + APP), 12, .5); ok(v, "and nothing of Iter goes on running", sh("dumpsys activity services " + APP)[:400]); ok(not sh("pidof %s:hand" % APP), "nor its second process")
 
     def p_wifi(self):
         """On other people's Wi-Fi it connects by itself, once it may read a network's name; on one's own it does not."""
@@ -311,6 +349,7 @@ class Trial:
         say("what passed the real network cards beside the tunnel, since the tablet's last start:")
         for k, n in sorted(self.cards.strays().items(), key=lambda x: -x[1])[:60]:
             say("  %5d  %s" % (n, k))
+        say("the recorder's own words:", sh("cat /data/local/tmp/stray.txt").replace("\n", " | ")[-300:])
 
     def run(self):
         self.dir = tempfile.mkdtemp(); subprocess.run([args["--world"], "keys", self.dir, AT], check=True)
@@ -321,12 +360,16 @@ class Trial:
         out = open(os.path.join(T.SHOTS, "server.txt"), "w"); server = subprocess.Popen([args["--world"], "run", self.dir], stdout=out, stderr=out)
         parts = args.get("--parts", "tablet,first,files,connect,move,dead,silent,networks,card,killed,seal,wifi,restart,update,locked,removed").split(",")
         for p in parts:
+            if p != "tablet" and not T.lives():
+                say("the made-up tablet itself has died before the part \"%s\"" % p); return 3
             say("---------- " + p)
             try:
                 getattr(self, "p_" + p)()
             except SystemExit:
                 break
             except Exception as e:
+                if not T.lives():
+                    say("the made-up tablet itself has died, in the part \"%s\": %s" % (p, e)); return 3
                 ok(False, "the part \"%s\" was stopped: %s" % (p, e)); traceback.print_exc(limit=4, file=sys.stdout); shot("stopped-" + p)
                 if p in ("tablet", "files", "connect"):
                     break

@@ -167,7 +167,7 @@ func name(server, host string, limit time.Duration) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if len(a) > len(q)+16 && a[7] > 0 && a[len(q)+3] == 1 {
+	if len(a) >= len(q)+16 && a[7] > 0 && a[len(q)+3] == 1 {
 		return netip.AddrFrom4([4]byte(a[len(q)+12:])).String(), nil
 	}
 	return fmt.Sprintf("answer %d, no address", a[3]&15), nil

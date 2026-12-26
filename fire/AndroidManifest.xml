@@ -60,6 +60,12 @@
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="true" />
         </service>
 
+        <!-- a second, very small process, which holds the tunnel's network too: nothing gets out if Android ends the first one -->
+        <service
+            android:name="app.iter.tunnel.Hand"
+            android:exported="false"
+            android:process=":hand" />
+
         <receiver android:name="app.iter.tunnel.Woken" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

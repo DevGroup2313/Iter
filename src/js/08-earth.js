@@ -7,23 +7,26 @@
 "use strict";
 I.earth = (function () {
   var D = 4.7, F = 70 / 36, RIM = F / Math.sqrt(D * D - 1), RAD = Math.PI / 180, WAKE = 30;
-  var cv = h("canvas.earth", { "aria-hidden": "true" }), pic = h("img.earth.flat", { alt: "", draggable: "false" }), box = null, G = null, sh = null, state = "", flat = false, W = 0, sharp = 1, q = 1;
+  var cv = h("canvas.earth", { "aria-hidden": "true" }), pic = h("img.earth.flat", { alt: "", draggable: "false" }), box = null, G = null, sh = null, state = "", flat = false, seen = false, W = 0, sharp = 1, q = 1;
   var lon = I.weight(-52, 70, 13.5, .004), lat = I.weight(24, 70, 13.5, .004), sel = I.weight(0, 70, 17, .002), hot = I.weight(0, 170, 26, .004), lx = I.weight(0, 60, 14, .0002), ly = I.weight(0, 60, 14, .0002);
   var ROLL = -9 * RAD, trip = null, spin = null, grab = null, open = 0, tw = null, edge = 0, edgeTo = 0, clock = 4, rate = 0, awake = 0, selId = -1, selAt = [0, 0, 1, 0], hotId = -1, glint = 0, dirty = true, ticked = 0, idle = 0, late = 0, quick = 0, since = 0, cap = 1, born = 1e12, opts = {}, resting = 0, shown = "", lit = 0;
   var E = { ready: null, canvas: cv, shift: 0 };
 
   /* ---------- making it ---------- */
-  E.ready = new Promise(function (ok) {
-    setTimeout(function () {
-      var P = I.pic, k = ["coast", "east", "north", "lines", "balls-day", "balls-night", "world-day", "world-night", "aura", "depth", "life"];
-      Promise.all(k.map(function (n) { return I.load(P[n]); })).then(function (im) {
-        sh = I.shapes(); var o = {}; k.forEach(function (n, i) { o[n] = im[i]; });
-        G = Globe.make(cv, { coast: o.coast, east: o.east, north: o.north, lines: o.lines, balls: { day: o["balls-day"], night: o["balls-night"] }, world: { day: o["world-day"], night: o["world-night"], aura: o.aura, depth: o.depth, fx: o.life }, ids: sh.ids, idw: sh.w, idh: sh.h, served: lut() });
-        if (!G) throw new Error("no WebGL 2");
-      }).catch(function (e) { console.warn("Iter: the globe is shown as a picture (" + (e && e.message) + ")"); flat = true; try { sh = sh || I.shapes(); } catch (x) { } }).then(function () { born = performance.now(); if (box) E.mount(box, opts); pick(); go(); ok(!flat); });
-    }, 0);
-  });
-  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); G = null; flat = true; if (box) E.mount(box, opts); });
+  function make() {
+    var P = I.pic, k = ["coast", "east", "north", "lines", "balls-day", "balls-night", "world-day", "world-night", "aura", "depth", "life"];
+    return Promise.all(k.map(function (n) { return I.load(P[n]); })).then(function (im) {
+      sh = sh || I.shapes(); var o = {}; k.forEach(function (n, i) { o[n] = im[i]; });
+      G = Globe.make(cv, { coast: o.coast, east: o.east, north: o.north, lines: o.lines, balls: { day: o["balls-day"], night: o["balls-night"] }, world: { day: o["world-day"], night: o["world-night"], aura: o.aura, depth: o.depth, fx: o.life }, ids: sh.ids, idw: sh.w, idh: sh.h, served: lut() });
+      if (!G) throw new Error("no WebGL 2"); flat = seen = false;
+    }).catch(function (e) { fall(e && e.message); try { sh = sh || I.shapes(); } catch (x) { } }).then(function () { born = performance.now(); if (box) E.mount(box, opts); });
+  }
+  E.ready = new Promise(function (ok) { setTimeout(function () { make().then(function () { pick(); go(); ok(!flat); }); }, 0); });
+  /* the picture takes its place: this device cannot draw it, or draws nothing, or has taken its drawing away; if it gives it back (a
+     tablet does, when the app comes to the front again), the live one returns */
+  function fall(why) { console.warn("Iter: the globe is shown as a picture (" + why + ")"); G = null; flat = true; if (box) E.mount(box, opts); }
+  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); fall("the drawing was taken away"); });
+  cv.addEventListener("webglcontextrestored", function () { make().then(go); });
   function lut() { var a = new Uint8Array(256), s = I.served(); sh.codes.forEach(function (c, i) { a[i] = s.indexOf(c) >= 0 ? 255 : 0; }); return a; }
   I.on("served", again); I.on("files", again); I.on("set:company", again);
   function again() { if (G) { G.serve(lut()); go(); } }
@@ -129,6 +132,7 @@ I.earth = (function () {
     var small = state === "opening" && open < .1 && !tw ? .055 + .02 * Math.sin(lit * 3.1) : 0, o = Math.max(open, small), k = Math.max(0, open * 2 - 1);
     G.draw({ night: night, w: px * (opts.fill || .478) / .42342, rot: leant(turned(), lx.v * 1.0, ly.v * 1.0), sel: selId, selK: sel.v * (1 - .75 * Math.min(1, open * 1.6)) * (state === "opening" ? .80 + .20 * Math.sin(lit * 3.1) : 1), selAt: selAt, hot: hotId, hotK: hot.v, served: I.company() ? 1 : 0,
       open: o, edge: Math.max(edge, small ? Math.min(1, lit * 2) : 0, glint * .0), life: open > .3 ? 1 : 0, leanX: lx.v * k, leanY: ly.v * k, motes: k * (night ? 1 : .9) * (state === "lost" ? 0 : 1) + glint * .6, time: clock });
+    if (!seen && px > 40) { seen = true; if (!G.there()) fall("nothing was drawn"); }   /* there are devices that take every order and draw nothing */
   }
   /* soft ticks as the meridians go by under a hand */
   function tick() { var n = Math.floor(lon.v / 11); if (n !== ticked) { ticked = n; var v = grab ? grab.v : spin ? Math.hypot(spin.x, spin.y) : 0; I.sound.play("tick", { k: Math.min(1, v / 260), pan: 0 }); } }

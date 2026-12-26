@@ -458,6 +458,13 @@ func TestTakesOverAnOpenTunnel(t *testing.T) {
 	if r.tunnel || r.hold {
 		t.Fatal("a tunnel to nowhere known should be closed")
 	}
+	r = set(t) // what is still held is let go, too, if it can no longer lead anywhere: the file was kept only while the program ran
+	_ = r.k.SetLast(keep.Last{Country: "US", Company: "own"})
+	r.hold = true
+	r.b.Adopt()
+	if r.hold {
+		t.Fatal("the internet stays held, and nothing is on")
+	}
 }
 
 func TestChoosingItDoesNotStartIt(t *testing.T) {

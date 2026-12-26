@@ -96,10 +96,10 @@ func shape(own []netip.Prefix, names []netip.Addr, mtu int) map[string]any {
 }
 
 func (m *machine) Hold(on bool) error {
-	if on == m.held {
+	if on && m.held {
 		return nil
 	}
-	if !on {
+	if !on { // said even if nothing is held here: Android may still hold what was laid before this process began (Hand.java)
 		m.held = false
 		m.t.road.put(map[string]any{"t": "let"})
 		return nil

@@ -1,6 +1,6 @@
 /* ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
    The globe: its data unpacked whole, every country under the finger that touches it, the opening and the closing, rest, Calm, and the
-   picture that stands in where a device cannot draw it. */
+   picture that stands in where a device cannot draw it, or takes its drawing away for a while. */
 "use strict";
 const L = require("./lib.js"), zlib = require("zlib"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const told = p => p.evaluate(() => Iter.earth.told()), draws = p => p.evaluate(() => { const n = window.__draws; window.__draws = 0; return n; });
@@ -25,6 +25,12 @@ const parts = {
   },
   calm: async b => {
     const p = await L.open(b, { calm: true }); await draws(p); await p.waitForTimeout(700); L.same(await draws(p), 0, "under Calm nothing is drawn at rest"); await p.click(".land:has-text('Germany')"); await p.waitForTimeout(150); L.ok(await draws(p) <= 3, "a country changes at once, with no journey"); await p.click(".key.main"); await p.waitForFunction(() => Iter.tunnel.state === "on"); await p.waitForTimeout(200); L.same((await told(p)).open, 1, "it opens at once"); await draws(p); await p.waitForTimeout(700); L.same(await draws(p), 0, "and stands still"); L.same(await p.evaluate(() => document.getAnimations().length), 0, "no part of the page moves"); L.same(await p.evaluate(() => Iter.sound.on()), false, "and it is silent"); await L.shut(p);
+  },
+  lost: async b => {
+    const shows = p => p.evaluate(() => { const n = document.querySelector(".globeseat .orb").children; return [n.length, n[0].tagName]; });
+    let p = await L.open(b, { mute: true }); L.ok((await told(p)).flat, "on a device that draws nothing it is a picture"); L.same(await shows(p), [1, "IMG"], "that stands in its place"); await L.shut(p);
+    p = await L.open(b, { look: "night" }); L.ok(!(await told(p)).flat, "it is live"); await p.evaluate(() => { window.__lose = Iter.earth.canvas.getContext("webgl2").getExtension("WEBGL_lose_context"); __lose.loseContext(); }); await p.waitForFunction(() => Iter.earth.told().flat, null, { timeout: 5000 }); L.same(await shows(p), [1, "IMG"], "its drawing taken away, the picture stands there");
+    await p.evaluate(() => __lose.restoreContext()); await p.waitForFunction(() => !Iter.earth.told().flat, null, { timeout: 15000 }); await p.waitForTimeout(400); L.same(await shows(p), [1, "CANVAS"], "given back, it is live again"); const n = await p.evaluate(() => new Promise(ok => { Iter.earth.put(12, 30); requestAnimationFrame(() => { const g = Iter.earth.canvas.getContext("webgl2"), a = new Uint8Array(4); g.readPixels(g.drawingBufferWidth >> 1, g.drawingBufferHeight >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, a); ok([a[3], g.getError()]); }); })); L.same(n, [255, 0], "and drawn whole"); await L.shut(p);
   }
 };
 const name = process.argv[2] || "data";

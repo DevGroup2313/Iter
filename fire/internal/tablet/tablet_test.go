@@ -448,6 +448,19 @@ func TestTheSealAndItsWords(t *testing.T) {
 	}
 }
 
+// Android ended the app while its tunnel was open, and its file was kept only in memory: there is nothing to take up again, and what the
+// second process still holds (Hand.java) is let go.
+func TestNothingToTakeUp(t *testing.T) {
+	r := begin(t, t.TempDir())
+	time.Sleep(100 * time.Millisecond)
+	r.was()
+	r.say(map[string]any{"t": "again"})
+	time.Sleep(200 * time.Millisecond)
+	if got := r.was(); !slices.Contains(got, "let") || slices.Contains(got, "hold") {
+		t.Fatalf("Android was asked %v", got)
+	}
+}
+
 func TestAndroidThatIsSlow(t *testing.T) {
 	r := begin(t, t.TempDir())
 	got := make(chan string, 2)

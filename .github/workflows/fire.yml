@@ -95,7 +95,7 @@ jobs:
   trial:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +105,7 @@ jobs:
       - name: Get the project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
 
-      - name: Fetch the app and start an Android tablet
+      - name: Fetch the app and put an Android tablet together
         env:
           GH_TOKEN: ${{ github.token }}
           API: ${{ matrix.api }}
@@ -127,16 +127,19 @@ jobs:
           wait $APT || tail -n 20 "$RUNNER_TEMP/apt.txt"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64"; ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" && exit 1; unset LD_LIBRARY_PATH
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
-          nohup "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$RUNNER_TEMP/emulator.txt" 2>&1 & TABLET=$!
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"; export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           wait $FETCH; chmod +x "$RUNNER_TEMP/app/world" "$RUNNER_TEMP/app/probe"
-          for i in $(seq 1 180); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; kill -0 $TABLET || { cat "$RUNNER_TEMP/emulator.txt"; exit 1; }; sleep 2; done
-          echo "up after about $((i * 2)) s"; tail -n 5 "$RUNNER_TEMP/emulator.txt"
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
 
       - name: Try it as a person would, with another app that tries to get out
-        timeout-minutes: 22
-        run: python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots"
+        timeout-minutes: 28
+        run: |
+          for by in swiftshader lavapipe swangle; do       # if the made-up tablet itself dies, another one is drawn in another way
+            bash fire/trial/start.sh $by
+            R=0; python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots" || R=$?
+            [ $R = 3 ] || break
+            echo "::warning::the made-up tablet itself died (drawn by $by)"; tail -n 30 "$RUNNER_TEMP/shots/emulator-$by.txt"; sudo dmesg | tail -n 6
+          done
+          exit $R
 
       - name: Keep the photographs and what was written down
         if: always()

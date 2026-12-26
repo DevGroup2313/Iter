@@ -1,12 +1,15 @@
 // ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
 package app.iter.tunnel;
 
+import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
@@ -19,11 +22,16 @@ import android.net.VpnService;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.Manifest;
+import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.Looper;
-import android.os.SystemClock;
+import android.os.Parcel;
 import android.os.ParcelFileDescriptor;
+import android.os.Process;
+import android.os.RemoteException;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
@@ -42,6 +50,7 @@ import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -55,7 +64,8 @@ import javax.crypto.spec.GCMParameterSpec;
 /**
  * Android's half of Iter: it does what the other half (Core) asks of the tablet, and tells it what the tablet has to say.
  * The tunnel's network stands from the first "hold" to "let": while nobody reads from it, what goes into it goes nowhere, and that is
- * the block. Every new one is laid before the old one is taken away, so there is never a moment between two of them.
+ * the block. Every new one is laid before the old one is taken away, so there is never a moment between two of them; and a second process
+ * holds it too (Hand), so that it goes on standing if Android ends this one.
  */
 final class Hub {
     static final String TAG = "Iter";
@@ -99,6 +109,7 @@ final class Hub {
         t.start();
         watch();
         if (open) awake("again");                                                // Android ended Iter while its tunnel was open, or a new version took its place
+        else road.execute(new Runnable() { @Override public void run() { release(); } });   // nothing was protected: nothing goes on being held
     }
 
     /** How often this tablet has been switched on: a tunnel that was open before the last time is not opened again by itself. */
@@ -210,6 +221,7 @@ final class Hub {
             }
             ParcelFileDescriptor was = laid;
             laid = p;
+            share();
             if (was != null) try { was.close(); } catch (IOException ignored) { }
             if (open) put(a, "fd", p.dup().detachFd());
             main.post(new Runnable() { @Override public void run() { seal(); } });
@@ -223,8 +235,51 @@ final class Hub {
     private void lift() {
         ParcelFileDescriptor p = laid;
         laid = null;
+        release();
         if (p != null) try { p.close(); } catch (IOException ignored) { }
         later(2500);
+    }
+
+    // ---------- the second hand (all of it on the road) ----------
+
+    private IBinder hand;                                                        // the second process, once it is there
+    private boolean sent;                                                      // it was asked for
+    private final IBinder me = new Binder();                                     // by which it hears that this process is gone
+    private final ServiceConnection link = new ServiceConnection() {
+        @Override public void onServiceConnected(ComponentName n, final IBinder b) { road.execute(new Runnable() { @Override public void run() { if (sent) { hand = b; share(); } } }); }
+        @Override public void onServiceDisconnected(ComponentName n) { road.execute(new Runnable() { @Override public void run() { hand = null; } }); }   // Android starts it again
+    };
+
+    /** The second hand takes hold of the network that stands now, and lets go of the one before. */
+    private void share() {
+        ParcelFileDescriptor p = laid;
+        if (p == null) return;
+        if (hand == null) {
+            if (!sent) sent = c.bindService(new Intent(c, Hand.class), link, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
+            return;
+        }
+        Parcel in = Parcel.obtain(), out = Parcel.obtain();
+        try {
+            in.writeStrongBinder(me);
+            in.writeFileDescriptor(p.getFileDescriptor());
+            hand.transact(Hand.HOLD, in, out, 0);
+            out.readException();
+        } catch (RemoteException | RuntimeException e) {
+            note("the second hand", e);
+            hand = null;
+        } finally {
+            in.recycle();
+            out.recycle();
+        }
+    }
+
+    /** The second hand lets go: its process ends, also one that was left from before this one began. */
+    private void release() {
+        if (sent) try { c.unbindService(link); } catch (RuntimeException e) { note("the second hand", e); }
+        sent = false;
+        hand = null;
+        List<ActivityManager.RunningAppProcessInfo> l = ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo i : l) if (i.processName.endsWith(":hand")) Process.killProcess(i.pid);
     }
 
     private void outside(JSONObject m) {
@@ -262,7 +317,7 @@ final class Hub {
     private void stands(JSONObject m) {
         state = m;
         String s = m.optString("state");
-        boolean on = "on".equals(s) || "lost".equals(s);
+        boolean on = "on".equals(s) || "lost".equals(s) || ("opening".equals(s) && kept.getBoolean("on", false));   // moving from one country to another, too
         kept.edit().putBoolean("on", on).putInt("start", starts()).putString("when", m.optString("when")).apply();
         arrivals("wifi".equals(m.optString("when")));
         if (!m.optBoolean("waits")) waited = 0; else if (waited == 0) waited = SystemClock.elapsedRealtime();
@@ -343,9 +398,10 @@ final class Hub {
 
     /** The tablet was switched on, or has joined a network: Iter connects, if the person chose that it should. */
     void awake(String word) {
-        try { if (VpnService.prepare(c) != null) return; } catch (RuntimeException e) { return; }
+        boolean again = "again".equals(word);                                    // something may still be held (Hand): the other half takes it up, or lets it go
+        try { if (VpnService.prepare(c) != null && !again) return; } catch (RuntimeException e) { if (!again) return; }
         linger = SystemClock.elapsedRealtime() + 9000;                           // long enough to hear what network this is
-        try { begin(); } catch (RuntimeException e) { note("Android does not let Iter start now", e); return; }
+        try { begin(); } catch (RuntimeException e) { note("Android does not let Iter start now", e); if (!again) return; }
         give(word(word));
     }
 

@@ -4,24 +4,19 @@
 package serve
 
 import (
-	"bufio"
-	"encoding/json"
-	"errors"
 	"io"
 	"log"
-	"net"
 	"os"
 	"path/filepath"
-	"sync"
 	"time"
 
 	"golang.org/x/sys/windows/svc"
 
 	"iter/internal/brain"
 	"iter/internal/desk"
+	"iter/internal/hall"
 	"iter/internal/keep"
 	"iter/internal/relays"
-	"iter/internal/wgfile"
 	"iter/windows/internal/machine"
 	"iter/windows/internal/pipe"
 )
@@ -31,54 +26,32 @@ const signedIn = 5 // WTS_SESSION_LOGON
 // Service is Iter's service.
 type Service struct {
 	Dir string // the folder of the program
-
-	do      chan func()
-	windows map[*window]bool
-	mu      sync.Mutex
-}
-
-type window struct {
-	c    net.Conn
-	out  chan []byte
-	once sync.Once
-}
-
-func (w *window) end() { w.once.Do(func() { _ = w.c.Close() }) }
-
-func (w *window) say(x any) {
-	b, err := json.Marshal(x)
-	if err != nil {
-		return
-	}
-	select {
-	case w.out <- append(b, '\n'):
-	default:
-		w.end() // it no longer listens
-	}
 }
 
 // Execute runs until Windows says stop.
 func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<- svc.Status) (bool, uint32) {
 	changes <- svc.Status{State: svc.StartPending}
-	s.do, s.windows = make(chan func(), 32), map[*window]bool{}
+	do := make(chan func(), 32)
 	dir := filepath.Join(s.Dir, "Data")
 	if err := machine.Folder(dir); err != nil {
 		log.Println("folder:", err)
 		return true, 1
 	}
+	h := &hall.Hall{Caller: pipe.Caller}
 	m := &machine.Machine{}
 	k := keep.Open(dir, machine.Seal{})
 	b := brain.New(m, k, func(st brain.Status) {
 		log.Println("state:", st.State, st.Country, st.Err)
-		s.all(desk.StateOf(st))
+		h.All(desk.StateOf(st))
 	})
-	d := &desk.Desk{Brain: b, Keep: k, Platform: "win", Can: map[string]bool{"tray": true, "dot": true}, All: s.all, Later: func(f func()) { s.do <- f }, Read: relays.Read, Changed: func() {}}
+	d := &desk.Desk{Brain: b, Keep: k, Platform: "win", Can: map[string]bool{"tray": true, "dot": true}, All: h.All, Later: func(f func()) { do <- f }, Read: relays.Read, Changed: func() {}}
+	h.Hear = func(line []byte, answer func(any)) { do <- func() { d.Hear(line, answer) } }
 	l, err := pipe.Listen()
 	if err != nil {
 		log.Println("pipe:", err)
 		return true, 2
 	}
-	go s.accept(l, d)
+	go h.Serve(l)
 
 	changed := make(chan struct{}, 1)
 	if err := machine.Watch(func() {
@@ -93,7 +66,7 @@ func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<-
 		if n := machine.Networks(); n != b.Net() {
 			log.Printf("network: wifi %v, internet %v", n.Wifi, n.Internet)
 			b.Network(n)
-			s.all(d.Wifi())
+			h.All(d.Wifi())
 		}
 	}
 	look()
@@ -107,7 +80,7 @@ func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<-
 	again, wait := time.NewTimer(3*time.Second), 3*time.Second // Windows takes a while to know whether a new network reaches the internet
 	for {
 		select {
-		case f := <-s.do:
+		case f := <-do:
 			f()
 		case <-tick.C:
 		case <-changed:
@@ -132,11 +105,7 @@ func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<-
 				_ = l.Close()
 				b.Leave()
 				time.Sleep(50 * time.Millisecond)
-				s.mu.Lock()
-				for w := range s.windows {
-					w.end()
-				}
-				s.mu.Unlock()
+				h.Close()
 				return false, 0
 			}
 		}
@@ -146,69 +115,6 @@ func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<-
 			tick.Stop()
 		}
 	}
-}
-
-func (s *Service) all(x any) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for w := range s.windows {
-		w.say(x)
-	}
-}
-
-func (s *Service) accept(l net.Listener, d *desk.Desk) {
-	for {
-		c, err := l.Accept()
-		if err != nil {
-			if errors.Is(err, net.ErrClosed) {
-				return
-			}
-			log.Println("accept:", err)
-			time.Sleep(200 * time.Millisecond)
-			continue
-		}
-		go s.serve(c, d)
-	}
-}
-
-func (s *Service) serve(c net.Conn, d *desk.Desk) {
-	w := &window{c: c, out: make(chan []byte, 64)}
-	defer w.end()
-	if err := pipe.Caller(c); err != nil {
-		log.Println("refused:", err)
-		return
-	}
-	s.mu.Lock()
-	if len(s.windows) >= 16 {
-		s.mu.Unlock()
-		return
-	}
-	s.windows[w] = true
-	s.mu.Unlock()
-	gone := make(chan struct{})
-	go func() {
-		for {
-			select {
-			case b := <-w.out:
-				if _, err := c.Write(b); err != nil {
-					w.end()
-					return
-				}
-			case <-gone:
-				return
-			}
-		}
-	}()
-	in := bufio.NewScanner(c)
-	in.Buffer(make([]byte, 4096), 2*wgfile.Limit)
-	for in.Scan() {
-		line := append([]byte{}, in.Bytes()...)
-		s.do <- func() { d.Hear(line, w.say) }
-	}
-	close(gone)
-	s.mu.Lock()
-	delete(s.windows, w)
-	s.mu.Unlock()
 }
 
 // Loud says whether the programs should write down what they do: only where a test has put a file named "diagnose" in the folder. No

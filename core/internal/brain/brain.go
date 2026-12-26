@@ -359,14 +359,17 @@ func (b *Brain) waiting(now time.Time) time.Duration {
 	return 250 * time.Millisecond
 }
 
-// Adopt takes over a tunnel that this program finds open when it starts again: it is held, and heard, or opened anew.
+// Adopt takes over a tunnel that this program finds open when it starts again: it is held, and heard, or opened anew. If that cannot be,
+// it is ended, and whatever was still held is let go.
 func (b *Brain) Adopt() {
-	l, ok := b.k.Last()
-	if !ok || b.st.State != Off {
-		b.m.Close()
+	if b.st.State != Off {
 		return
 	}
-	f, ok := b.k.File(l.Company, l.Country)
+	l, ok := b.k.Last()
+	var f wgfile.File
+	if ok {
+		f, ok = b.k.File(l.Company, l.Country)
+	}
 	if !ok || b.m.Hold(true) != nil {
 		b.m.Close()
 		_ = b.m.Hold(false)
