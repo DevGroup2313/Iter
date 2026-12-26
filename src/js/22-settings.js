@@ -42,8 +42,15 @@
   function always() { return card(I.t("set.safe"), "", [h("ul.facts", null, [["shield", "drop"], ["home", "home"], ["search", "dns"], ["globe", "apps"]].map(function (x) { return h("li", null, [sign(x[0]), h("span", null, [h("b", null, I.t("safe." + x[1])), h("small", null, I.t("safe." + x[1] + ".p"))])]); }))]); }
   function when() {
     var kids = [choices(I.t("set.when"), I.get("when", "press"), ["press", "signin", "wifi"].map(function (v, i) { return { v: v, t: I.t("when." + v), p: I.t("when." + v + ".p"), sign: ["power", "sun", "wifi"][i] }; }), function (v) { I.set("when", v); I.ask("when", { when: v }); I.sheet.again(); }, ".list")];
-    if (I.get("when", "press") === "wifi") kids.push(h("div.wifi", null, [h("h4", null, I.t("wifi.h")), h("p.say", null, I.t("wifi.p")), T.own.length ? h("ul.files", null, T.own.map(function (n) { return h("li", null, [sign("wifi"), h("span", null, n), I.page.key(".small", "close", "", function () { I.ask("wifi-drop", { name: n }); })]); })) : h("p.mute", null, I.t("wifi.none")), T.wifi ? (T.own.indexOf(T.wifi) < 0 ? I.page.key(".small", "home", I.t("wifi.add"), function () { I.ask("wifi-add"); }) : null) : h("p.mute", null, I.t("wifi.not"))]));
+    if (I.get("when", "press") === "wifi") kids.push(h("div.wifi", null, [h("h4", null, I.t("wifi.h")), h("p.say", null, I.t("wifi.p")), T.own.length ? h("ul.files", null, T.own.map(function (n) { return h("li", null, [sign("wifi"), h("span", null, n), I.page.key(".small", "close", "", function () { I.ask("wifi-drop", { name: n }); })]); })) : h("p.mute", null, I.t("wifi.none")),
+      T.wifi ? (T.own.indexOf(T.wifi) < 0 ? I.page.key(".small", "home", I.t("wifi.add"), function () { I.ask("wifi-add"); }) : null) : T.ask ? null : h("p.mute", null, I.t("wifi.not")),
+      T.ask ? h("p.say", null, I.t("wifi.perm") + (T.always ? " " + I.t("wifi.always", { always: T.always }) : "")) : null, T.ask ? I.page.key(".small", "wifi", I.t("wifi.ask"), function () { I.ask("wifi-ask"); }) : null]));
     return card(I.t("set.when"), "", kids);
+  }
+  /* where Iter shows besides its page: what this device has of it */
+  function show() {
+    function one(k, words, sub, sig, first) { return T.can[k] === false ? null : lever(words, sub, sig, I.get(k, first) === "1", function (v) { I.set(k, v ? "1" : "0"); I.ask("show", { what: k, on: v }); }); }
+    return card(I.t("set.show"), T.can.tray === false ? "" : I.t(T.platform === "fire" ? "show.fire.p" : "show.p"), [one("tray", I.t(T.platform === "mac" ? "show.mac" : T.platform === "fire" ? "show.fire" : "show.win"), "", "eye", "1"), one("dot", I.t("show.dot"), I.t("show.dot.p"), "star", "0"), h("p.fact", null, [h("b", null, I.t("show.clavis")), " " + I.t("show.clavis.p")])]);
   }
   I.sheet.pages.settings = {
     title: function () { return I.t("set.h"); },
@@ -52,8 +59,7 @@
         card(I.t("set.control"), I.t("set.control.p"), [choices(I.t("set.control"), I.page.control(), I.page.CONTROLS.map(function (c) { return { v: c, t: I.t("ctl." + c), p: I.t("ctl." + c + ".p"), art: art(c) }; }), function (v) { I.set("control", v); }, ".three.arts")], ".wide"),
         company(b), when(),
         card(I.t("set.key"), "", [choices(I.t("set.key"), I.get("seal", "1"), [{ v: "1", t: I.t("key.sealed"), p: I.t("key.sealed.p"), sign: "lock" }, { v: "0", t: I.t("key.each"), p: I.t("key.each.p"), sign: "file" }], function (v) { I.set("seal", v); I.ask("seal", { on: v === "1" }); }, ".list")]),
-        always(),
-        card(I.t("set.show"), I.t("show.p"), [lever(I.t(T.platform === "mac" ? "show.mac" : "show.win"), "", "eye", I.get("tray", "1") === "1", function (v) { I.set("tray", v ? "1" : "0"); I.ask("show", { what: "tray", on: v }); }), lever(I.t("show.dot"), I.t("show.dot.p"), "star", I.get("dot", "0") === "1", function (v) { I.set("dot", v ? "1" : "0"); I.ask("show", { what: "dot", on: v }); }), h("p.fact", null, [h("b", null, I.t("show.clavis")), " " + I.t("show.clavis.p")])]),
+        always(), show(),
         card(I.t("set.look"), "", [
           h("div.row", null, [h("span.lab", null, I.t("theme")), choices(I.t("theme"), I.get("look", "auto"), [["day", "sun"], ["night", "moon"], ["auto", "auto"]].map(function (x) { return { v: x[0], t: I.t("theme." + x[0]), sign: x[1] }; }), function (v, k) { I.setLook(v, k); }, ".pills")]),
           h("div.row", null, [h("span.lab", null, I.t("disp.vol")), choices(I.t("disp.vol"), I.get("vol", "0.6"), [["0.3", "soft"], ["0.6", "mid"], ["1", "full"]].map(function (x) { return { v: x[0], t: I.t("disp.vol." + x[1]) }; }), function (v) { I.set("vol", v); I.sound.play("lamp"); }, ".pills")]),

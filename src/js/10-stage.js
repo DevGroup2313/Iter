@@ -51,7 +51,7 @@
         pick: function (c) { if (I.served().indexOf(c) >= 0) { if (c === I.choice()) { I.earth.turnTo(c); I.sound.play("seat"); } else { I.choose(c, "tap"); I.sound.play("seat"); } } else P.nosrv(c); },
         over: function (c, e) {
           if (!c) { tag.classList.remove("on"); tag.__c = ""; return; }
-          if (tag.__c !== c) { var ok = I.served().indexOf(c) >= 0; tag.__c = c; clear(tag); add(tag, [I.flag(c), h("span", null, [h("b", null, I.country(c)), ok ? null : h("i", null, I.t("home.nosrv"))])]); tag.classList.toggle("none", !ok); tag.hidden = false; }
+          if (tag.__c !== c) { var ok = I.served().indexOf(c) >= 0; tag.__c = c; clear(tag); add(tag, [I.flag(c), h("span", null, [h("b", null, I.country(c)), ok ? null : h("i", null, I.t(I.byFile() ? "home.nofile" : "home.nosrv"))])]); tag.classList.toggle("none", !ok); tag.hidden = false; }
           var r = seat.getBoundingClientRect(); tag.style.transform = "translate(" + Math.round(e.clientX - r.left) + "px," + Math.round(e.clientY - r.top) + "px)"; tag.classList.add("on");
         }
       });
@@ -65,7 +65,7 @@
     else if (e.key === "Enter" || e.key === " ") { I.sound.play("tap"); I.press(); } else return;
     e.preventDefault();
   };
-  P.nosrv = function (c) { I.sound.play("no"); say(I.t("home.nosrv"), I.t("home.nosrv.p", { company: I.companyName() || "Mullvad" }), c); };
+  P.nosrv = function (c) { I.sound.play("no"); if (I.byFile()) say(I.t("home.nofile"), I.t("home.nofile.p"), c); else say(I.t("home.nosrv"), I.t("home.nosrv.p", { company: I.companyName() || "Mullvad" }), c); };
   var sayT = 0;
   function say(a, b, c) {
     if (!dom.say) return; clearTimeout(sayT); clear(dom.say); var over = I.sheet.now() ? document.querySelector(".sheet") : null, at = over || dom.stage; dom.say.classList.toggle("over", !!over); if (dom.say.parentNode !== at) at.appendChild(dom.say);   /* over an open sheet, not behind it */
@@ -101,7 +101,7 @@
     dom.second.hidden = !second; dom.second.textContent = second ? I.t(second) : "";
     dom.prev.disabled = dom.next.disabled = I.served().length < 2;
     var last = I.get("last", ""), at = parseInt(I.get("lastAt", ""), 10);
-    dom.last.textContent = s === "off" && last && at ? I.t("home.last", { country: I.country(last), when: I.when(new Date(at)) }) : s === "off" ? I.t("home.hint") : I.t("home.through", { company: I.companyName() });
+    dom.last.textContent = s === "off" && last && at ? I.t("home.last", { country: I.country(last), when: I.when(new Date(at)) }) : s === "off" ? I.t("home.hint") : I.company() === "own" ? I.t("home.through.own") : I.t("home.through", { company: I.companyName() });
     if (dom.pre) dom.pre.lastChild.hidden = s !== "on";
     marks(); if (part && part.stand) part.stand();
   }
@@ -120,10 +120,10 @@
     var o = I.order(), f = plain(find).trim(); clear(dom.first); clear(dom.rest); dom.none.hidden = true;
     if (f) {
       var hit = o.all.filter(function (c) { return [I.country(c), I.country(c, "en"), c].some(function (n) { n = plain(n); return n.indexOf(f) === 0 || n.indexOf(" " + f) > 0 || (f.length > 2 && n.indexOf(f) >= 0); }); }).sort(function (a, b) { var x = plain(I.country(a)).indexOf(f) === 0 ? 0 : 1, y = plain(I.country(b)).indexOf(f) === 0 ? 0 : 1; return x - y || I.byName(a, b); });
-      dom.firstBox.hidden = true; dom.restH.textContent = I.t("home.countries"); hit.forEach(function (c) { dom.rest.appendChild(land(c)); }); dom.none.hidden = hit.length > 0; dom.restBox.classList.add("finding");
+      dom.firstBox.hidden = true; dom.restH.textContent = I.t("home.countries"); hit.forEach(function (c) { dom.rest.appendChild(land(c)); }); dom.none.hidden = hit.length > 0; dom.restBox.classList.add("finding"); dom.restBox.hidden = false;
     } else {
       dom.firstBox.hidden = !o.first.length; dom.restH.textContent = I.t(o.first.length ? "home.others" : "home.countries"); dom.restBox.classList.remove("finding");
-      o.first.forEach(function (c) { dom.first.appendChild(land(c, true)); }); o.rest.forEach(function (c) { dom.rest.appendChild(land(c)); }); dom.restBox.hidden = !o.rest.length && !o.first.length;
+      o.first.forEach(function (c) { dom.first.appendChild(land(c, true)); }); o.rest.forEach(function (c) { dom.rest.appendChild(land(c)); }); dom.restBox.hidden = !o.rest.length;
     }
     dom.count.textContent = String((f ? dom.rest.children.length : o.rest.length)); dom.rest.scrollTop = 0; marks(); if (arrive) I.arrive(dom.side, ".land"); edges();
   }

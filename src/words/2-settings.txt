@@ -160,6 +160,27 @@ it Per leggere il nome della rete, questo dispositivo chiede il permesso di posi
 nl Om de naam van het netwerk te lezen vraagt dit apparaat toestemming voor de locatie. Iter gebruikt die alleen voor de naam.
 de Um den Namen des Netzes zu lesen, fragt dieses Gerät nach der Standortfreigabe. Iter nutzt sie nur für den Namen.
 
+# {always} is the device's own word for that choice, in the device's language
+[wifi.always]
+en Choose “{always}”, so that Iter can also read it while its page is closed.
+fr Choisissez « {always} », pour qu'Iter puisse aussi le lire quand sa page est fermée.
+ht Chwazi « {always} », pou Iter ka li l tou lè paj li fèmen.
+es Elige «{always}», para que Iter también pueda leerlo con su página cerrada.
+pt Escolha “{always}”, para que o Iter também possa lê-lo com a página fechada.
+it Scegli «{always}», così Iter può leggerlo anche quando la sua pagina è chiusa.
+nl Kies “{always}”, zodat Iter hem ook kan lezen als de pagina dicht is.
+de Wähle „{always}“, damit Iter ihn auch lesen kann, wenn seine Seite geschlossen ist.
+
+[wifi.ask]
+en Read this network's name
+fr Lire le nom de ce réseau
+ht Li non rezo sa a
+es Leer el nombre de esta red
+pt Ler o nome desta rede
+it Leggi il nome di questa rete
+nl De naam van dit netwerk lezen
+de Namen dieses Netzes lesen
+
 [set.company]
 en VPN company
 fr Fournisseur VPN
@@ -609,6 +630,26 @@ pt Um pequeno globo cujo menu conecta e desativa.
 it Un piccolo globo il cui menu connette e disattiva.
 nl Een kleine globe met een menu om te verbinden en uit te zetten.
 de Ein kleiner Globus, dessen Menü verbindet und ausschaltet.
+
+[show.fire]
+en At the top of the screen
+fr En haut de l'écran
+ht Anwo ekran an
+es En la parte superior de la pantalla
+pt No topo da tela
+it In alto sullo schermo
+nl Bovenaan het scherm
+de Oben am Bildschirm
+
+[show.fire.p]
+en A small globe while Iter is on. Pull down from the top of the screen to turn Iter off.
+fr Un petit globe quand Iter est activé. Tirez le haut de l'écran vers le bas pour désactiver Iter.
+ht Yon ti glòb pandan Iter limen. Rale anwo ekran an desann pou etenn Iter.
+es Un pequeño globo mientras Iter está activado. Desliza hacia abajo desde la parte superior de la pantalla para desactivar Iter.
+pt Um pequeno globo enquanto o Iter está ativado. Deslize para baixo a partir do topo da tela para desativar o Iter.
+it Un piccolo globo mentre Iter è attivo. Scorri verso il basso dall'alto dello schermo per disattivare Iter.
+nl Een kleine globe zolang Iter aan is. Veeg omlaag vanaf de bovenkant van het scherm om Iter uit te zetten.
+de Ein kleiner Globus, solange Iter an ist. Zieh vom oberen Bildschirmrand nach unten, um Iter auszuschalten.
 
 [show.dot]
 en A dot in the other apps

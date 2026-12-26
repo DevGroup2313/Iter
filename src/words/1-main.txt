@@ -333,6 +333,27 @@ it {company} non ha server in questo paese. I paesi d'oro acceso ne hanno uno.
 nl {company} heeft geen server in dit land. De landen in helder goud hebben er een.
 de {company} hat keinen Server in diesem Land. Die Länder in hellem Gold haben einen.
 
+# for the companies whose files are one for each country
+[home.nofile]
+en No file loaded here
+fr Aucun fichier chargé ici
+ht Pa gen fichye la a
+es Aquí no hay archivo cargado
+pt Nenhum arquivo carregado aqui
+it Nessun file caricato qui
+nl Hier is geen bestand geladen
+de Hier ist keine Datei geladen
+
+[home.nofile.p]
+en Add a file for this country in Settings. The bright gold countries have one.
+fr Ajoutez un fichier pour ce pays dans les Réglages. Les pays d'or vif en ont un.
+ht Ajoute yon fichye pou peyi sa a nan Reglaj. Peyi ki gen lò klere yo gen youn.
+es Añade un archivo para este país en Ajustes. Los países de oro brillante ya lo tienen.
+pt Adicione um arquivo para este país em Configurações. Os países em ouro brilhante já têm um.
+it Aggiungi un file per questo paese nelle Impostazioni. I paesi d'oro acceso ne hanno uno.
+nl Voeg bij Instellingen een bestand voor dit land toe. De landen in helder goud hebben er een.
+de Füge in den Einstellungen eine Datei für dieses Land hinzu. Die Länder in hellem Gold haben eine.
+
 [home.through]
 en Through {company}
 fr Par {company}
@@ -342,6 +363,16 @@ pt Por meio de {company}
 it Tramite {company}
 nl Via {company}
 de Über {company}
+
+[home.through.own]
+en Through your own server
+fr Par votre propre serveur
+ht Atravè pwòp sèvè ou
+es A través de tu propio servidor
+pt Por meio do seu próprio servidor
+it Tramite il tuo server
+nl Via je eigen server
+de Über deinen eigenen Server
 
 [home.last]
 en Last used: {country}, {when}

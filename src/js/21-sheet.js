@@ -7,7 +7,7 @@
   S.pages = {};                                                                                    /* name: {title: fn, draw: fn(body)} */
   function build() {
     if (el) return; head = h("h2.sheet-h#sheetH"); body = h("div.sheet-b", { tabindex: "-1" });
-    bk = I.page.key(".round.small", "back", "", function () { trail.pop(); var t = trail.pop(); if (t) S.open(t); });
+    bk = I.page.key(".round.small", "back", "", function () { S.back(); });
     var x = I.page.key(".round.small", "close", "", function () { S.close(); }); S.__say = function () { I.tip(x, I.t("close")); I.tip(bk, I.t("back")); };
     el = h("section.sheet", { role: "dialog", "aria-modal": "true", "aria-labelledby": "sheetH" }, [h("header", null, [bk, head, x]), body]); back = h("div.veil", { hidden: true, onpointerdown: function (e) { if (e.target === back) S.close(); } }, [el]); document.body.appendChild(back);
     back.addEventListener("keydown", function (e) {
@@ -26,6 +26,7 @@
     if (!now) return; now = ""; trail = []; document.documentElement.classList.remove("behind"); back.classList.remove("open"); back.classList.add("shut"); clearTimeout(shutT); shutT = setTimeout(function () { back.hidden = true; back.classList.remove("shut"); clear(body); }, I.calm() ? 0 : 240);
     if (opener && opener.isConnected) opener.focus({ preventScroll: true }); I.tell("closed");
   };
+  S.back = function () { if (!now || trail.length < 2) return false; trail.pop(); S.open(trail.pop()); return true; };
   S.again = function () { if (now) fill(true); }; S.now = function () { return now; };
   I.on("open", function (n) { S.open(n); });
   ["lang", "files", "served", "wifi", "device", "set:company"].forEach(function (w) { I.on(w, function () { S.again(); }); });
@@ -38,6 +39,11 @@
     function keys(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? go : no).focus(); } }
     var d = h("div.pose", { role: "alertdialog", "aria-modal": "true", "aria-labelledby": "poseH", "aria-describedby": "poseP", onpointerdown: function (e) { if (e.target === d) done(false); } }, [h("div.posecard", null, [h("span.seal", { "aria-hidden": "true" }), h("h2#poseH", null, title), h("p#poseP", null, words), h("div.row.end", null, [no, go])])]);
     document.body.appendChild(d); window.addEventListener("keydown", keys, true); I.sound.play("page"); no.focus({ preventScroll: true });
+  };
+  /* the device's own way back (a tablet has a key for it): what lies on top goes first. It says whether there was anything */
+  I.back = function () {
+    if (document.querySelector(".pose:not(.gone)") || I.langList.isOpen()) { (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); return true; }
+    if (S.back()) return true; if (now) { S.close(); return true; } return false;
   };
   I.on("quit", function () { if (I.tunnel.state === "off") I.ask("quit"); else I.pose(I.t("tray.quit"), I.t("tray.quit.ask"), I.t("tray.quit"), function () { I.ask("quit"); }); });
 })();

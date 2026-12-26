@@ -5,7 +5,7 @@
    In a preview there is no program: the tunnel is only acted, and the page says so. */
 "use strict";
 (function () {
-  var T = I.tunnel = { state: "off", country: "", since: null, err: "", files: [], wifi: "", own: [], sealed: true, platform: "", can: {} };
+  var T = I.tunnel = { state: "off", country: "", since: null, err: "", files: [], wifi: "", own: [], ask: false, always: "", sealed: true, platform: "", can: {} };
   I.PREVIEW = "@@PREVIEW@@" === "1";
   I.COMPANIES = { mullvad: "Mullvad", proton: "Proton VPN", own: "" };
 
@@ -20,8 +20,9 @@
   }
   I.ask = function (t, x) { var m = x || {}; m.t = t; if (I.PREVIEW) act(m); else send(m); };
 
-  /* what the program says: {t: "state", state, country, since, err}, {t: "files", list}, {t: "wifi", name, own}, {t: "servers", ...},
-     {t: "device", platform, sealed, seal, when, tray, dot, can}, {t: "pick", country}, {t: "ask", what: "quit"} */
+  /* what the program says: {t: "state", state, country, since, err}, {t: "files", list}, {t: "wifi", name, own, ask, always},
+     {t: "servers", ...}, {t: "device", platform, sealed, seal, when, tray, dot, can}, {t: "look", night}, {t: "pick", country},
+     {t: "ask", what: "quit"} */
   I.hear = function (m) {
     if (typeof m === "string") { try { m = JSON.parse(m); } catch (e) { return; } }
     if (!m || !m.t) return;
@@ -32,12 +33,13 @@
       I.tell("tunnel", was);
     }
     else if (m.t === "files") { T.files = m.list || []; I.tell("files"); }
-    else if (m.t === "wifi") { T.wifi = m.name || ""; T.own = m.own || []; I.tell("wifi"); }
+    else if (m.t === "wifi") { T.wifi = m.name || ""; T.own = m.own || []; T.ask = m.ask === true; T.always = String(m.always || ""); I.tell("wifi"); }
     else if (m.t === "servers" && I.COMPANIES.hasOwnProperty(m.company) && Array.isArray(m.codes)) { I.servers[m.company] = { date: m.date, codes: m.codes.filter(I.isCountry) }; I.tell("served"); }
     else if (m.t === "device") {                                                                  /* the program is the one that knows how it was set */
       T.platform = m.platform || ""; T.sealed = m.sealed !== false; T.can = m.can || {}; if (["press", "signin", "wifi"].indexOf(m.when) >= 0) I.set("when", m.when);
       ["seal", "tray", "dot"].forEach(function (k) { if (typeof m[k] === "boolean") I.set(k, m[k] ? "1" : "0"); }); I.tell("device");
     }
+    else if (m.t === "look") I.outside(m.night === true);
     else if (m.t === "pick") { if (I.isCountry(m.country)) I.tell("pick", m.country); }
     else if (m.t === "ask" && m.what === "quit") I.tell("quit");
     else if (m.t === "said") I.tell("said", m);
@@ -46,6 +48,7 @@
   /* the company chosen, and the countries it reaches: Mullvad's one file reaches all of its countries; the others, one file a country */
   I.company = function () { var c = I.get("company", ""); return I.COMPANIES.hasOwnProperty(c) ? c : ""; };
   I.companyName = function () { var c = I.company(); return c === "own" ? I.t("co.own") : I.COMPANIES[c] || ""; };
+  I.byFile = function () { var c = I.company(); return c === "proton" || c === "own"; };              /* one file for each country, not one for all */
   I.setUp = function () { var c = I.company(); return !!c && T.files.some(function (f) { return f.company === c; }); };
   I.served = function () {
     var c = I.company();

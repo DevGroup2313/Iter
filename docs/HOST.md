@@ -12,6 +12,8 @@ address may end in a language (`#ht`), the one chosen while installing: the page
 - Page to program: one JSON string, through the first channel that exists: `webkit.messageHandlers.iter.postMessage` (Apple),
   `IterHost.post` (Android), `chrome.webview.postMessage` (Windows). With none of them, it waits in the array `__iterMail`.
 - Program to page: `Iter.hear(message)`, with the message as JSON text or as an object.
+- `Iter.back()` is for a device with a key of its own for going back (Android): what lies on top of the page closes first, and it says
+  whether there was anything. If not, the program leaves the page.
 - In the preview there is no program: the tunnel is acted inside the page, and the page says so.
 
 ## What the page says
@@ -30,6 +32,7 @@ address may end in a language (`#ht`), the one chosen while installing: the page
 | `when` | `when` | When to connect: `press`, `signin` or `wifi` |
 | `wifi-add` | | Mark the network the device is on as the person's own |
 | `wifi-drop` | `name` | Forget that network |
+| `wifi-ask` | | Ask the person for whatever this device wants before it tells the network's name (Android: the location permission) |
 | `seal` | `on` | Keep the tunnel's key sealed in the device's own keychain, or only until the program closes |
 | `show` | `what`, `on` | Show or hide `tray` (the seal by the clock) or `dot` (the dot in the other apps) |
 | `forget` | | Clear the last country and its time |
@@ -41,9 +44,10 @@ address may end in a language (`#ht`), the one chosen while installing: the page
 | --- | --- | --- |
 | `state` | `state`, `country`, `since`, `err` | How the tunnel stands: `off`, `opening`, `on`, `closing` or `lost`. `since` in milliseconds; `err` names one of the page's own lines, never words to show |
 | `files` | `list` of `id`, `company`, `country` | The files kept. Never their contents |
-| `wifi` | `name`, `own` | The network the device is on, and the person's own networks |
+| `wifi` | `name`, `own`, `ask`, `always` | The network the device is on, and the person's own networks. `ask`: the device keeps the name to itself, or would while the page is closed, until a person allows it; `always`: the device's own word for the choice that allows both |
 | `servers` | `company`, `date`, `codes` | The countries the company serves, and the day the list was read |
-| `device` | `platform`, `sealed`, `seal`, `when`, `tray`, `dot`, `can` | `win`, `mac`, `ios` or `fire`; whether keys can be sealed; and how the program is set, which the page takes over |
+| `device` | `platform`, `sealed`, `seal`, `when`, `tray`, `dot`, `can` | `win`, `mac`, `ios` or `fire`; whether keys can be sealed; how the program is set, which the page takes over; and in `can` what this device has not (`tray` or `dot`: `false`), which the page then does not offer |
+| `look` | `night` | Whether the device itself is set to its dark look, for a web view that does not know it |
 | `said` | `what` | `loaded`, `removed`, `bad` (not a WireGuard file), `nodns` (it names no DNS server), `other` (not that company's) or `nolist` |
 | `ask` | `what`: `quit` | Ask the person whether to quit, if the tunnel is open; the answer yes is `quit` |
 | `pick` | `country` | Another app asks for a country: it is chosen, never connected |

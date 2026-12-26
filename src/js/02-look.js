@@ -3,8 +3,9 @@
    that was pressed. */
 "use strict";
 (function () {
-  var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: false };
-  I.look = function () { var l = I.get("look", "auto"); return l === "day" || l === "night" ? l : (dark.matches ? "night" : "day"); };
+  var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: false }, told = null;
+  I.look = function () { var l = I.get("look", "auto"); return l === "day" || l === "night" ? l : ((told === null ? dark.matches : told) ? "night" : "day"); };
+  I.outside = function (night) { if (night !== told) { told = night; dress(); } };                  /* the program's own word, where its web view does not know how the device is set */
   function dress() {
     var d = document.documentElement, l = I.look();
     d.setAttribute("data-look", l); d.style.colorScheme = l === "night" ? "dark" : "light";

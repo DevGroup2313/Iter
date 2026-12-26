@@ -9,12 +9,16 @@
 2. The builds/ folder of main: the same file, so that it can be downloaded from the repository's front page. That commit carries
    [skip ci], and it is made only while main still holds the sources the file was built from.
 
+Each device's file has its own sources (WHOLE and its own folder), so a change for one device never holds back another's file.
+
 Run by the GitHub workflows, with the workflow's own token (the gh command and git)."""
 import hashlib, os, re, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG, TITLE = "latest", "Iter (latest build)"
-SOURCES = ["src", "assets", "core", "windows", "fire", "apple", "build.py"]      # what a file is built from
+WHOLE = ["src", "assets", "core", "build.py", "LICENCE.txt", "THIRD_PARTY_NOTICES.txt"]      # what every file is built from
+OWN = {"Iter-Windows-Setup.exe": "windows", "Iter-Android-Fire.apk": "fire", "Iter-Mac-Apple-Silicon.zip": "apple", "Iter-Mac-Intel.zip": "apple",
+       "Iter-iPhone-iPad.ipa": "apple"}                                                       # and the folder of its own
 
 FILES = [
     ("Iter-Windows-Setup.exe", "**Windows** 10 and 11 (64 bit): the installer.",
@@ -49,8 +53,8 @@ def git_out(*args, env=None):
     return r.stdout.strip()
 
 
-def sources(commit):
-    return git_out("ls-tree", commit, *SOURCES)
+def sources(commit, name):
+    return git_out("ls-tree", commit, *WHOLE, OWN[name])
 
 
 def notes(lines, assets):
@@ -77,7 +81,7 @@ def to_builds(path, build, made_from):
                 print("git fetch failed; trying again.")
                 continue
             tip = git_out("rev-parse", "FETCH_HEAD")
-            if sources(tip) != made_from:
+            if sources(tip, name) != made_from:
                 print("The branch already holds newer sources; builds/ waits for their build.")
                 return
             blob = git_out("hash-object", "-w", "--no-filters", path)
@@ -142,7 +146,7 @@ def main():
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
             f.write("### On the Releases page\n\n%s\n" % line)
-    to_builds(path, build, sources(sha))
+    to_builds(path, build, sources(sha, name))
 
 
 if __name__ == "__main__":
