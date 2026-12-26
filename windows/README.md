@@ -14,18 +14,15 @@ Iter's own window, from the folder it is in itself, and administrators. The mess
 
 ## The parts
 
+What every device shares (reading the files, the decisions, the page's messages, what is kept) is in `../core`. What is Windows' own:
+
 | Folder | What it does |
 | --- | --- |
-| `internal/wgfile` | reads a WireGuard file strictly: one server, everything through it, names looked up inside it |
-| `internal/relays` | Mullvad's public list of servers: carried, and read again when asked |
-| `internal/keep` | what is kept, in `Data` beside the programs, closed to everyone but the computer and its administrators |
-| `internal/brain` | the decisions: open, move, lose, try again, connect by itself |
-| `internal/desk` | the page's messages |
 | `internal/firewall` | the block |
 | `internal/tunnel` | the tunnel's service |
 | `internal/machine` | what Windows is asked for: services, routes, networks, its key store |
 | `internal/serve`, `pipe`, `setup` | the service's loop, its pipe, putting it in place and taking it off |
-| `internal/win`, `native` | the window's calls to Windows, and the few words the program says itself |
+| `internal/win` | the window's calls to Windows |
 | `cmd/trial`, `trial/` | what GitHub's Windows machine tries before a release; never shipped |
 
 ## The block
@@ -48,7 +45,8 @@ so at its top. The changes:
   home are let through (`home.go`, new).
 - `firewall/helpers.go`: one function made into two, so that a rule can name any service (`hold.go`, new, is the service's own block).
 - `tunnel/service.go`: the file comes in the words the service is started with and never lies on the disk; no command written in it is ever
-  run; nothing is written down unless Iter is being tested; the adapter has one name and one identity.
+  run; nothing is written down unless Iter is being tested; the adapter has one name and one identity; the service says that it runs once
+  both halves of the network, IPv4 and IPv6, are ready, not after the first of them.
 - `tunnel/addressconfig.go`, `interfacewatcher.go`: they use Iter's copy of the firewall, and one written warning is left out.
 
 As they were: `firewall/rules.go`, `types_*.go`, `syscall_windows.go`, `zsyscall_windows.go` and `tunnel/mtumonitor.go`.

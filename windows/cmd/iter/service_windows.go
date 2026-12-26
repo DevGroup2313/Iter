@@ -14,9 +14,9 @@ import (
 	"golang.org/x/sys/windows"
 
 	"iter/internal/desk"
-	"iter/internal/machine"
-	"iter/internal/pipe"
-	"iter/internal/win"
+	"iter/windows/internal/machine"
+	"iter/windows/internal/pipe"
+	"iter/windows/internal/win"
 )
 
 // line is the way to the service. What is said on it is written in order, away from the window's thread.

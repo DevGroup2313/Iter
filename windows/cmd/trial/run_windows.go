@@ -24,7 +24,7 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 
-	"iter/internal/machine"
+	"iter/windows/internal/machine"
 )
 
 const (

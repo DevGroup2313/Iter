@@ -5,13 +5,11 @@ package serve
 
 import (
 	"bufio"
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"os"
 	"path/filepath"
 	"sync"
@@ -22,10 +20,10 @@ import (
 	"iter/internal/brain"
 	"iter/internal/desk"
 	"iter/internal/keep"
-	"iter/internal/machine"
-	"iter/internal/pipe"
 	"iter/internal/relays"
 	"iter/internal/wgfile"
+	"iter/windows/internal/machine"
+	"iter/windows/internal/pipe"
 )
 
 const signedIn = 5 // WTS_SESSION_LOGON
@@ -74,7 +72,7 @@ func (s *Service) Execute(_ []string, r <-chan svc.ChangeRequest, changes chan<-
 		log.Println("state:", st.State, st.Country, st.Err)
 		s.all(desk.StateOf(st))
 	})
-	d := &desk.Desk{Brain: b, Keep: k, Platform: "win", All: s.all, Later: func(f func()) { s.do <- f }, Read: read, Changed: func() {}}
+	d := &desk.Desk{Brain: b, Keep: k, Platform: "win", Can: map[string]bool{"tray": true, "dot": true}, All: s.all, Later: func(f func()) { s.do <- f }, Read: relays.Read, Changed: func() {}}
 	l, err := pipe.Listen()
 	if err != nil {
 		log.Println("pipe:", err)
@@ -211,30 +209,6 @@ func (s *Service) serve(c net.Conn, d *desk.Desk) {
 	s.mu.Lock()
 	delete(s.windows, w)
 	s.mu.Unlock()
-}
-
-// read asks Mullvad for its public list of servers. Nothing about the person or this computer goes with the question.
-func read() (relays.List, error) {
-	ctx, done := context.WithTimeout(context.Background(), 25*time.Second)
-	defer done()
-	q, err := http.NewRequestWithContext(ctx, http.MethodGet, relays.Address, nil)
-	if err != nil {
-		return relays.List{}, err
-	}
-	q.Header.Set("User-Agent", "Iter")
-	a, err := (&http.Client{Transport: &http.Transport{DisableKeepAlives: true}}).Do(q)
-	if err != nil {
-		return relays.List{}, err
-	}
-	defer a.Body.Close()
-	if a.StatusCode != http.StatusOK {
-		return relays.List{}, errors.New(a.Status)
-	}
-	raw, err := io.ReadAll(io.LimitReader(a.Body, 8<<20))
-	if err != nil {
-		return relays.List{}, err
-	}
-	return relays.Published(raw, time.Now().Format("2006-01-02"))
 }
 
 // Loud says whether the programs should write down what they do: only where a test has put a file named "diagnose" in the folder. No

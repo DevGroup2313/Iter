@@ -13,6 +13,7 @@ on:
       - 'assets/**'
       - 'tools/words.py'
       - 'build.py'
+      - 'core/**'
       - 'windows/**'
       - 'release/publish.py'
       - 'LICENCE.txt'
@@ -65,11 +66,14 @@ jobs:
 
       - name: Check the programs' parts one by one
         run: |
-          Set-Location windows
-          go vet ./...
-          if ($LASTEXITCODE) { exit 1 }
-          go test ./...
-          exit $LASTEXITCODE
+          foreach ($part in 'core', 'windows') {
+            Push-Location $part
+            go vet ./...
+            if ($LASTEXITCODE) { exit 1 }
+            go test ./...
+            if ($LASTEXITCODE) { exit 1 }
+            Pop-Location
+          }
 
       - name: Make the installer
         run: |

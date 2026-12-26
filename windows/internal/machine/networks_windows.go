@@ -11,7 +11,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 
 	"iter/internal/brain"
-	"iter/internal/tunnel"
+	"iter/windows/internal/tunnel"
 )
 
 // Windows' Network List Manager, which knows each network by name and whether the internet is reached through it. The numbers are the

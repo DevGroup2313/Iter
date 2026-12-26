@@ -4,7 +4,8 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.For
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public static class W {
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
+  public static IntPtr Of(string kind) { return FindWindow(kind, null); } // PowerShell itself would pass an empty title, not none
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();

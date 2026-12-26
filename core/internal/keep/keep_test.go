@@ -152,3 +152,42 @@ func TestABrokenStoreIsAnEmptyOne(t *testing.T) {
 		t.Fatal("a broken store should be read as an empty one")
 	}
 }
+
+// slow is a key store that does not answer until it is awake.
+type slow struct {
+	turn
+	awake *bool
+}
+
+func (s slow) Open(b []byte, name string) ([]byte, error) {
+	if !*s.awake {
+		return nil, ErrNotNow
+	}
+	return s.turn.Open(b, name)
+}
+
+func TestAKeyStoreThatIsSlowLosesNothing(t *testing.T) {
+	dir := t.TempDir()
+	f, _ := wgfile.Read([]byte(text))
+	if err := Open(dir, turn{}).Add("own", "FR", f); err != nil {
+		t.Fatal(err)
+	}
+	awake := false
+	k := Open(dir, slow{awake: &awake})
+	if len(k.Files()) != 1 {
+		t.Fatal("the file is no longer named")
+	}
+	if _, ok := k.File("own", "FR"); ok {
+		t.Fatal("it cannot have been read")
+	}
+	if k.SetSealed(false) == nil || !strings.Contains(disk(t, dir), ".sealed") {
+		t.Fatal("it was taken off the device before it was in memory")
+	}
+	awake = true
+	if g, ok := k.File("own", "FR"); !ok || g.Text() != f.Text() {
+		t.Fatal("it is not read once the key store answers")
+	}
+	if k.SetSealed(false) != nil || strings.Contains(disk(t, dir), ".sealed") {
+		t.Fatal("it is not taken off the device")
+	}
+}

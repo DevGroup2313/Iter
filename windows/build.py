@@ -70,8 +70,8 @@ if not os.path.exists(page):
 NUMBER = re.search(r'^BUILD = "(\d+)"', open(os.path.join(ROOT, "build.py"), encoding="utf-8").read(), 8)[1]
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 shutil.copyfile(page, os.path.join(HERE, "cmd", "iter", "Iter.html"))
-shutil.copyfile(os.path.join(ROOT, "app", "native.json"), os.path.join(HERE, "internal", "native", "native.json"))
-shutil.copyfile(os.path.join(ROOT, "src", "data", "relays.json"), os.path.join(HERE, "internal", "relays", "relays.json"))
+shutil.copyfile(os.path.join(ROOT, "app", "native.json"), os.path.join(ROOT, "core", "internal", "native", "native.json"))
+shutil.copyfile(os.path.join(ROOT, "src", "data", "relays.json"), os.path.join(ROOT, "core", "internal", "relays", "relays.json"))
 seals = {"%s_%s" % (l.upper(), s.upper()): "tray-%s-%s.ico" % (l, s) for l in ("day", "night") for s in ("off", "on")}
 resources("iter", "Iter", dict({"APP": "iter.ico"}, **seals), manifest(True, "Iter"))
 resources("itertunnel", "Iter", {"APP": "iter.ico"}, manifest(False, "IterTunnel"))

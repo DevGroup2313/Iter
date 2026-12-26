@@ -5,7 +5,7 @@ package main
 import (
 	"golang.org/x/sys/windows"
 
-	"iter/internal/win"
+	"iter/windows/internal/win"
 )
 
 // ---------- the seal beside the clock: the globe whole while Iter is off, open while it is on ----------

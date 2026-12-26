@@ -4,8 +4,8 @@
  */
 
 // Changed for Iter in December 2026 (see windows/README.md): the file comes in the words the service is started with and never lies on
-// the disk, no command in it is ever run, nothing is logged unless Iter is being tested, and the adapter always has one name and one
-// identity.
+// the disk, no command in it is ever run, nothing is logged unless Iter is being tested, the adapter always has one name and one identity,
+// and the service says that it runs only when both halves of the network, IPv4 and IPv6, are ready.
 
 // Package tunnel opens one WireGuard tunnel as a Windows service.
 package tunnel
@@ -23,6 +23,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/driver"
 	"golang.zx2c4.com/wireguard/windows/elevate"
 	"golang.zx2c4.com/wireguard/windows/services"
+	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 )
 
 // Name is the tunnel's network connection, as Windows shows it.
@@ -133,6 +134,23 @@ func (s *Service) Execute(args []string, r <-chan svc.ChangeRequest, changes cha
 
 	state := svc.StartPending
 	changes <- svc.Status{State: state, Accepts: svc.AcceptStop | svc.AcceptShutdown}
+	half := map[winipcfg.AddressFamily]bool{}
+	for _, a := range config.Interface.Addresses {
+		if a.Addr().Is4() {
+			half[windows.AF_INET] = true
+		} else {
+			half[windows.AF_INET6] = true
+		}
+	}
+	enough := time.After(3 * time.Second) // a computer whose IPv6 was turned off never makes that half
+	begun := false
+	ready := func() {
+		if state != svc.Running {
+			state = svc.Running
+			changes <- svc.Status{State: state, Accepts: svc.AcceptStop | svc.AcceptShutdown}
+			log.Println("Startup complete")
+		}
+	}
 	for {
 		select {
 		case c := <-r:
@@ -142,11 +160,15 @@ func (s *Service) Execute(args []string, r <-chan svc.ChangeRequest, changes cha
 			case svc.Interrogate:
 				changes <- c.CurrentStatus
 			}
-		case <-watcher.started:
-			if state != svc.Running {
-				state = svc.Running
-				changes <- svc.Status{State: state, Accepts: svc.AcceptStop | svc.AcceptShutdown}
-				log.Println("Startup complete")
+		case family := <-watcher.started:
+			begun = true
+			delete(half, family)
+			if len(half) == 0 {
+				ready()
+			}
+		case <-enough:
+			if begun {
+				ready()
 			}
 		case e := <-watcher.errors:
 			serviceError, err = e.serviceError, e.err

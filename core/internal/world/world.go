@@ -1,6 +1,7 @@
 // ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
 
-package main
+// Package world is the made-up server of the trials: it is never part of a program that is released.
+package world
 
 import (
 	"encoding/binary"
@@ -206,8 +207,8 @@ func (w *world) name(q []byte) []byte {
 	return out
 }
 
-// peer runs one such world for each port: peer PORT PRIVATE PUBLIC [PORT PRIVATE PUBLIC ...], the keys in hexadecimal.
-func peer(args []string) {
+// Run opens one such world for each port: PORT PRIVATE PUBLIC [PORT PRIVATE PUBLIC ...], the keys in hexadecimal.
+func Run(args []string) {
 	for ; len(args) >= 3; args = args[3:] {
 		w := &world{port: args[0], back: make(chan []byte, 512), events: make(chan tun.Event, 4), Names: map[string]int{}, Calls: map[string]int{}}
 		w.dev = device.NewDevice(w, conn.NewStdNetBind(), device.NewLogger(device.LogLevelError, "port "+args[0]+": "))

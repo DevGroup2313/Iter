@@ -19,6 +19,10 @@ import (
 	"iter/internal/wgfile"
 )
 
+// ErrNotNow is a Sealer's word for a key store that does not answer at the moment: the file is left where it is, for another time. Any
+// other error means that the file can never be opened again (it was sealed by another device, or the key store was emptied).
+var ErrNotNow = errors.New("the key store does not answer")
+
 // Sealer closes and opens a file's text with the device's own key store.
 type Sealer interface {
 	Seal(text []byte, name string) ([]byte, error)
@@ -67,10 +71,14 @@ func Open(dir string, sealer Sealer) *Keep {
 	}
 	var there []Entry
 	for _, e := range k.s.Files { // a file that can no longer be opened is not there
-		if f, err := k.unseal(e.ID); err == nil {
+		f, err := k.unseal(e.ID)
+		switch {
+		case err == nil:
 			k.files[e.ID] = f
 			there = append(there, e)
-		} else {
+		case errors.Is(err, ErrNotNow):
+			there = append(there, e)
+		default:
 			_ = os.Remove(k.path(e.ID + ".sealed"))
 		}
 	}
@@ -138,6 +146,11 @@ func (k *Keep) File(company, country string) (wgfile.File, bool) {
 	for _, e := range k.s.Files {
 		if e.Company == company && (company == "mullvad" || e.Country == country) {
 			f, ok := k.files[e.ID]
+			if !ok { // the key store did not answer when Iter started
+				if again, err := k.unseal(e.ID); err == nil {
+					f, ok, k.files[e.ID] = again, true, again
+				}
+			}
 			return f, ok
 		}
 	}
@@ -197,6 +210,11 @@ func (k *Keep) Sealed() bool { return !k.s.Loose }
 func (k *Keep) SetSealed(on bool) error {
 	if on == !k.s.Loose {
 		return nil
+	}
+	for _, e := range k.s.Files { // every one of them must be in memory before any is taken off the device
+		if _, ok := k.File(e.Company, e.Country); !ok {
+			return ErrNotNow
+		}
 	}
 	for _, e := range k.s.Files {
 		if on {

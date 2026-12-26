@@ -20,6 +20,7 @@ type Desk struct {
 	Brain    *brain.Brain
 	Keep     *keep.Keep
 	Platform string
+	Can      map[string]bool             // what this device can show of Iter besides its page: "tray" (its seal), "dot" (in the other apps)
 	All      func(any)                   // says something to every open window
 	Later    func(func())                // runs something on the brain's goroutine
 	Read     func() (relays.List, error) // reads Mullvad's list again, from Mullvad
@@ -87,7 +88,7 @@ func (d *Desk) servers() any {
 }
 
 func (d *Desk) device() any {
-	return map[string]any{"t": "device", "platform": d.Platform, "sealed": true, "seal": d.Keep.Sealed(), "when": d.Keep.When(), "can": map[string]bool{"tray": true, "dot": true}}
+	return map[string]any{"t": "device", "platform": d.Platform, "sealed": true, "seal": d.Keep.Sealed(), "when": d.Keep.When(), "can": d.Can}
 }
 
 // Hear takes one message from a window; answer speaks to that window alone.

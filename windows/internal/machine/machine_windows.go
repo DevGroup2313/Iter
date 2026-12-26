@@ -21,8 +21,8 @@ import (
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 
 	"iter/internal/brain"
-	"iter/internal/firewall"
-	"iter/internal/tunnel"
+	"iter/windows/internal/firewall"
+	"iter/windows/internal/tunnel"
 )
 
 // The two services. The first is there from the moment the computer starts; the second runs only while a tunnel is open.
@@ -241,19 +241,26 @@ func Stop(name string, patience time.Duration) error {
 }
 
 // Running says whether the tunnel's service is at work.
-func (m *Machine) Running() bool {
+func (m *Machine) Running() bool { at, _ := m.stands(); return at }
+
+// stands says the same, and whether the service has done all it does at its start: addresses, routes, name servers.
+func (m *Machine) stands() (at, ready bool) {
 	s, done, err := open(Tunnel, windows.SERVICE_QUERY_STATUS)
 	if err != nil {
-		return false
+		return false, false
 	}
 	defer done()
 	st, err := s.Query()
-	return err == nil && st.State != svc.Stopped && st.State != svc.StopPending
+	if err != nil {
+		return false, false
+	}
+	return st.State != svc.Stopped && st.State != svc.StopPending, st.State == svc.Running
 }
 
 // Pulse asks the tunnel how it is. The first time, it also lets traffic pass through it.
 func (m *Machine) Pulse() (brain.Pulse, error) {
-	if !m.Running() {
+	at, ready := m.stands()
+	if !at {
 		m.leave()
 		return brain.Pulse{}, errors.New("the tunnel's service is not running")
 	}
@@ -279,7 +286,7 @@ func (m *Machine) Pulse() (brain.Pulse, error) {
 	}
 	p := c.FirstPeer()
 	out := brain.Pulse{In: p.RxBytes, Out: p.TxBytes}
-	if p.LastHandshake != 0 {
+	if ready && p.LastHandshake != 0 { // the server may answer before Windows has the routes in place: that is not open yet
 		t := windows.Filetime{LowDateTime: uint32(p.LastHandshake), HighDateTime: uint32(p.LastHandshake >> 32)}
 		out.Answered = time.Unix(0, t.Nanoseconds())
 	}

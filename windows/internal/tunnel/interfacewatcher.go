@@ -19,7 +19,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/driver"
 	"golang.zx2c4.com/wireguard/windows/services"
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
-	"iter/internal/firewall"
+	"iter/windows/internal/firewall"
 )
 
 type interfaceWatcherError struct {

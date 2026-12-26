@@ -16,7 +16,7 @@ import (
 	"iter/internal/desk"
 	"iter/internal/native"
 	"iter/internal/wgfile"
-	"iter/internal/win"
+	"iter/windows/internal/win"
 )
 
 const (

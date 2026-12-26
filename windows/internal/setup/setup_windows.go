@@ -15,7 +15,7 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 	"golang.zx2c4.com/wireguard/windows/driver"
 
-	"iter/internal/machine"
+	"iter/windows/internal/machine"
 )
 
 // People signed in may see the service and start it, no more. Only administrators and the computer itself may stop or change it.

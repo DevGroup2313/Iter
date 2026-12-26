@@ -10,11 +10,11 @@ import (
 
 	"golang.org/x/sys/windows/svc"
 
-	"iter/internal/machine"
 	"iter/internal/native"
-	"iter/internal/serve"
-	"iter/internal/setup"
-	"iter/internal/tunnel"
+	"iter/windows/internal/machine"
+	"iter/windows/internal/serve"
+	"iter/windows/internal/setup"
+	"iter/windows/internal/tunnel"
 )
 
 func main() {

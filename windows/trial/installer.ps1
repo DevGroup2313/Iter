@@ -6,7 +6,7 @@ param([string]$Setup, [string]$Shots, [switch]$Through)
 Write-Host ([W]::Screen(1920, 1080)); Start-Sleep 1
 $auto = [Windows.Automation.AutomationElement]; $below = [Windows.Automation.TreeScope]::Descendants
 function Find($name) {
-  $w = [W]::FindWindow('TWizardForm', $null); if ($w -eq [IntPtr]::Zero) { return $null }
+  $w = [W]::Of('TWizardForm'); if ($w -eq [IntPtr]::Zero) { return $null }
   try { return $auto::FromHandle($w).FindFirst($below, (New-Object Windows.Automation.PropertyCondition($auto::NameProperty, $name))) } catch { return $null }
 }
 function Press($name, $wait) {
@@ -24,7 +24,7 @@ if ($Through) {
   Look $false; Start-Sleep 2; Photo '7-setup-done-night'
   $box = Until 5 { Find 'Open Iter now' }; Write-Host "it offers to open Iter: $([bool]$box)"
   Press 'Finish' 10
-  $there = Until 20 { $x = [W]::FindWindow('IterWindow', $null); if ($x -ne [IntPtr]::Zero -and [W]::IsWindowVisible($x)) { $x } }
+  $there = Until 20 { $x = [W]::Of('IterWindow'); if ($x -ne [IntPtr]::Zero -and [W]::IsWindowVisible($x)) { $x } }
   Write-Host "Iter opened by itself afterwards: $([bool]$there)"; Start-Sleep 3
   Start-Process (Join-Path $env:ProgramFiles 'Iter\Iter.exe') -ArgumentList '/leave' -Wait
   if (-not $there -or -not $box) { exit 1 }

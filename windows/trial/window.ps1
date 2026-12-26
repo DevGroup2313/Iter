@@ -8,7 +8,7 @@ function Ok($v, $what, $more = '') {
   if ($v) { $script:right++; $x = 'right:' } else { $script:wrong++; $x = 'WRONG:' }
   Write-Host ('{0,6:N1}  {1} {2} {3}' -f $clock.Elapsed.TotalSeconds, $x, $what, $(if ($v) { '' } else { $more }))
 }
-function Window { $w = [W]::FindWindow('IterWindow', $null); if ($w -ne [IntPtr]::Zero) { $w } }
+function Window { $w = [W]::Of('IterWindow'); if ($w -ne [IntPtr]::Zero) { $w } }
 $auto = [Windows.Automation.AutomationElement]; $below = [Windows.Automation.TreeScope]::Descendants
 
 # the page inside the window: the bar of the window has a "Close" of its own, which is not meant

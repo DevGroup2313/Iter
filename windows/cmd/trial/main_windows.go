@@ -31,8 +31,9 @@ import (
 	"golang.org/x/sys/windows"
 
 	"iter/internal/desk"
-	"iter/internal/machine"
-	"iter/internal/pipe"
+	"iter/internal/world"
+	"iter/windows/internal/machine"
+	"iter/windows/internal/pipe"
 )
 
 func main() {
@@ -44,12 +45,12 @@ func main() {
 		for range 600 { // a file that is still to be written
 			if name, ok := strings.CutPrefix(a[1], "@"); ok {
 				if b, err := os.ReadFile(name); err == nil && len(b) > 0 {
-					peer(strings.Fields(string(b)))
+					world.Run(strings.Fields(string(b)))
 				}
 				time.Sleep(200 * time.Millisecond)
 				continue
 			}
-			peer(a[1:])
+			world.Run(a[1:])
 		}
 	case len(a) == 2 && a[0] == "guard":
 		n, _ := strconv.Atoi(a[1])

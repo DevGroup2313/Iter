@@ -374,7 +374,11 @@ func (b *Brain) Adopt() {
 	}
 	b.awake, b.company, b.file, b.held, b.in = true, l.Company, f, true, 0
 	b.st.Country = l.Country
-	b.lose(b.m.Now(), 5*time.Second)
+	wait := 5 * time.Second
+	if _, err := b.m.Pulse(); err != nil {
+		wait = 0 // there is no tunnel any more: nothing to wait for
+	}
+	b.lose(b.m.Now(), wait)
 }
 
 // When sets when Iter connects by itself. On the network the device is on now, it does not begin at once.

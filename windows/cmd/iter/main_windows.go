@@ -15,7 +15,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"iter/internal/native"
-	"iter/internal/win"
+	"iter/windows/internal/win"
 )
 
 const class = "IterWindow"

@@ -14,7 +14,7 @@ import hashlib, os, re, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG, TITLE = "latest", "Iter (latest build)"
-SOURCES = ["src", "assets", "windows", "fire", "apple", "build.py"]      # what a file is built from
+SOURCES = ["src", "assets", "core", "windows", "fire", "apple", "build.py"]      # what a file is built from
 
 FILES = [
     ("Iter-Windows-Setup.exe", "**Windows** 10 and 11 (64 bit): the installer.",

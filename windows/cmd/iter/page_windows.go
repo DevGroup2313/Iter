@@ -14,7 +14,7 @@ import (
 	"github.com/wailsapp/go-webview2/pkg/edge"
 	"github.com/wailsapp/go-webview2/webviewloader"
 
-	"iter/internal/win"
+	"iter/windows/internal/win"
 )
 
 // The page is inside the program, and answered to its own view at an address of its own that leads nowhere else.
