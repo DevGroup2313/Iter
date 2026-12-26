@@ -7,6 +7,7 @@
   var W = "@@WORDS@@", C = "@@COUNTRIES@@";
   var LANGS = I.LANGS = ["en", "fr", "ht", "es", "pt", "it", "nl", "de"], PAGE = { pt: "pt-BR" };
   function guess() {
+    var said = location.hash.slice(1); if (LANGS.indexOf(said) >= 0) return said;     /* the language chosen while installing, if the program says so */
     var l = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
     for (var i = 0; i < l.length; i++) { var c = String(l[i]).toLowerCase().slice(0, 2); if (LANGS.indexOf(c) >= 0) return c; }
     return "en";

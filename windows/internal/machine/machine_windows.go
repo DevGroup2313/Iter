@@ -339,3 +339,16 @@ func Folder(dir string) error {
 	}
 	return windows.SetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, owner, nil, dacl, nil)
 }
+
+// Wake starts a service that is not running, if whoever asks may.
+func Wake(name string) error {
+	s, done, err := open(name, windows.SERVICE_START|windows.SERVICE_QUERY_STATUS)
+	if err != nil {
+		return err
+	}
+	defer done()
+	if st, err := s.Query(); err != nil || st.State != svc.Stopped {
+		return err
+	}
+	return s.Start()
+}

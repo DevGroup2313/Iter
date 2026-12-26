@@ -7,9 +7,11 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 	"golang.org/x/sys/windows/svc/mgr"
 	"golang.zx2c4.com/wireguard/windows/driver"
 
@@ -42,7 +44,7 @@ func Install(exe, about string) error {
 		return err
 	}
 	defer m.Disconnect()
-	if err := errors.Join(machine.Stop(machine.Service, 25*time.Second), machine.Stop(machine.Tunnel, 12*time.Second)); err != nil {
+	if err := Stop(); err != nil {
 		return err
 	}
 	t, err := put(m, machine.Tunnel, exe, "/tunnel", mgr.Config{StartType: mgr.StartManual, DisplayName: "Iter: tunnel", Description: about, Dependencies: []string{"Nsi", "TcpIp"}})
@@ -73,9 +75,14 @@ func Install(exe, about string) error {
 	return s.Start()
 }
 
+// Stop ends both services, and with them the tunnel.
+func Stop() error {
+	return errors.Join(machine.Stop(machine.Service, 25*time.Second), machine.Stop(machine.Tunnel, 12*time.Second))
+}
+
 // Uninstall takes away the services, the driver if no other program uses it, and everything Iter kept.
 func Uninstall(dir string) error {
-	err := errors.Join(machine.Stop(machine.Service, 25*time.Second), machine.Stop(machine.Tunnel, 12*time.Second))
+	err := Stop()
 	m, e := mgr.Connect()
 	if e != nil {
 		return errors.Join(err, e)
@@ -90,5 +97,48 @@ func Uninstall(dir string) error {
 		_ = s.Close()
 	}
 	_ = driver.Uninstall() // Windows says no while another program uses it, and that is as it should be
+	people()
 	return errors.Join(err, os.RemoveAll(filepath.Join(dir, "Data")))
+}
+
+// people takes away what the window kept for each person of this computer: its place, its look, its language, the last country chosen.
+// A person's folder is theirs to arrange, so nothing is followed out of it.
+func people() {
+	list, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList`, registry.ENUMERATE_SUB_KEYS)
+	if err != nil {
+		return
+	}
+	defer list.Close()
+	who, _ := list.ReadSubKeyNames(-1)
+	for _, sid := range who {
+		if !strings.HasPrefix(sid, "S-1-5-21-") && !strings.HasPrefix(sid, "S-1-12-1-") {
+			continue
+		}
+		if k, err := registry.OpenKey(registry.USERS, sid+`\Software\Microsoft\Windows\CurrentVersion\Run`, registry.SET_VALUE); err == nil {
+			_ = k.DeleteValue("Iter")
+			_ = k.Close()
+		}
+		_ = registry.DeleteKey(registry.USERS, sid+`\Software\Iter`)
+		k, err := registry.OpenKey(list, sid, registry.QUERY_VALUE)
+		if err != nil {
+			continue
+		}
+		home, _, err := k.GetStringValue("ProfileImagePath")
+		_ = k.Close()
+		if err != nil {
+			continue
+		}
+		if home, err = registry.ExpandString(home); err != nil {
+			continue
+		}
+		if root, err := os.OpenRoot(home); err == nil {
+			for range 24 { // Microsoft's view takes a moment to let go of its files
+				if err := root.RemoveAll(`AppData\Local\Iter`); err == nil {
+					break
+				}
+				time.Sleep(250 * time.Millisecond)
+			}
+			_ = root.Close()
+		}
+	}
 }

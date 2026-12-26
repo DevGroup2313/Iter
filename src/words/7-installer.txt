@@ -1,0 +1,82 @@
+# What the installer on Windows says by itself; the rest of its words are its maker's, or, in Kreyòl, windows/installer/Kreyol.isl.
+# These do not go into the page (their names begin with "ins.").
+
+[ins.desktop]
+en Put Iter on the Desktop
+fr Mettre Iter sur le Bureau
+ht Mete Iter sou Biwo a
+es Poner Iter en el Escritorio
+pt Colocar o Iter na área de trabalho
+it Metti Iter sul desktop
+nl Zet Iter op het bureaublad
+de Iter auf den Desktop legen
+
+[ins.open]
+en Open Iter now
+fr Ouvrir Iter maintenant
+ht Louvri Iter kounye a
+es Abrir Iter ahora
+pt Abrir o Iter agora
+it Apri Iter ora
+nl Iter nu openen
+de Iter jetzt öffnen
+
+[ins.tunnel]
+en Preparing the tunnel...
+fr Préparation du tunnel...
+ht Ap prepare tinèl la...
+es Preparando el túnel...
+pt Preparando o túnel...
+it Preparazione del tunnel...
+nl De tunnel wordt voorbereid...
+de Der Tunnel wird vorbereitet...
+
+[ins.fail]
+en Windows did not accept the part of Iter that owns the tunnel. Iter is installed, and it will ask Windows again the first time you connect.
+fr Windows n'a pas accepté la partie d'Iter qui gère le tunnel. Iter est installé, et il le redemandera à Windows à votre première connexion.
+ht Windows pa asepte pati Iter ki okipe tinèl la. Iter enstale, epi l ap mande Windows ankò premye fwa ou konekte.
+es Windows no aceptó la parte de Iter que se ocupa del túnel. Iter está instalado y volverá a pedirlo a Windows la primera vez que te conectes.
+pt O Windows não aceitou a parte do Iter que cuida do túnel. O Iter está instalado e vai pedir de novo ao Windows na primeira vez que você se conectar.
+it Windows non ha accettato la parte di Iter che gestisce il tunnel. Iter è installato e lo chiederà di nuovo a Windows la prima volta che ti connetti.
+nl Windows accepteerde het deel van Iter dat de tunnel beheert niet. Iter is geïnstalleerd en vraagt het Windows opnieuw zodra je voor het eerst verbinding maakt.
+de Windows hat den Teil von Iter, der den Tunnel verwaltet, nicht angenommen. Iter ist installiert und fragt Windows erneut, wenn du dich zum ersten Mal verbindest.
+
+[ins.on]
+en Iter is on. Its tunnel has to close now, and sites will see your real country until you connect again. Go on?
+fr Iter est activé. Son tunnel doit maintenant se fermer, et les sites verront votre vrai pays jusqu'à votre prochaine connexion. Continuer ?
+ht Iter limen. Tinèl li a oblije fèmen kounye a, epi sit yo ap wè vrè peyi w jiskaske ou konekte ankò. Kontinye?
+es Iter está activado. Su túnel tiene que cerrarse ahora, y los sitios verán tu país real hasta que vuelvas a conectarte. ¿Continuar?
+pt O Iter está ativado. O túnel dele precisa fechar agora, e os sites verão seu país real até você se conectar de novo. Continuar?
+it Iter è attivo. Il suo tunnel deve chiudersi ora, e i siti vedranno il tuo vero Paese finché non ti connetti di nuovo. Continuare?
+nl Iter staat aan. De tunnel moet nu sluiten, en sites zien je echte land tot je opnieuw verbinding maakt. Doorgaan?
+de Iter ist an. Sein Tunnel muss jetzt schließen, und Websites sehen dein echtes Land, bis du dich wieder verbindest. Weiter?
+
+[ins.web.h]
+en One free part of Windows is missing
+fr Il manque un composant gratuit de Windows
+ht Gen yon pati gratis nan Windows ki manke
+es Falta una parte gratuita de Windows
+pt Falta uma parte gratuita do Windows
+it Manca una parte gratuita di Windows
+nl Er ontbreekt een gratis onderdeel van Windows
+de Ein kostenloser Teil von Windows fehlt
+
+[ins.web.p]
+en Iter shows its page with Microsoft Edge WebView2, a free part of Windows that this computer does not have yet. Iter can be installed now. Before you open it, install WebView2 from Microsoft's page.
+fr Iter affiche sa page avec Microsoft Edge WebView2, un composant gratuit de Windows que cet ordinateur n'a pas encore. Iter peut être installé maintenant. Avant de l'ouvrir, installez WebView2 depuis la page de Microsoft.
+ht Iter montre paj li ak Microsoft Edge WebView2, yon pati gratis nan Windows ke òdinatè sa a poko genyen. Ou ka enstale Iter kounye a. Anvan ou louvri l, enstale WebView2 sou paj Microsoft la.
+es Iter muestra su página con Microsoft Edge WebView2, una parte gratuita de Windows que este equipo aún no tiene. Iter puede instalarse ahora. Antes de abrirlo, instala WebView2 desde la página de Microsoft.
+pt O Iter mostra sua página com o Microsoft Edge WebView2, uma parte gratuita do Windows que este computador ainda não tem. O Iter pode ser instalado agora. Antes de abri-lo, instale o WebView2 pela página da Microsoft.
+it Iter mostra la sua pagina con Microsoft Edge WebView2, una parte gratuita di Windows che questo computer non ha ancora. Iter può essere installato ora. Prima di aprirlo, installa WebView2 dalla pagina di Microsoft.
+nl Iter toont zijn pagina met Microsoft Edge WebView2, een gratis onderdeel van Windows dat deze computer nog niet heeft. Iter kan nu worden geïnstalleerd. Installeer WebView2 via de pagina van Microsoft voordat je Iter opent.
+de Iter zeigt seine Seite mit Microsoft Edge WebView2, einem kostenlosen Teil von Windows, den dieser Computer noch nicht hat. Iter kann jetzt installiert werden. Installiere WebView2 von der Seite von Microsoft, bevor du Iter öffnest.
+
+[ins.web.key]
+en Open Microsoft's page
+fr Ouvrir la page de Microsoft
+ht Louvri paj Microsoft la
+es Abrir la página de Microsoft
+pt Abrir a página da Microsoft
+it Apri la pagina di Microsoft
+nl De pagina van Microsoft openen
+de Seite von Microsoft öffnen

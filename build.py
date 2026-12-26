@@ -32,7 +32,7 @@ def folder(d, end):
 # ---------- the words ----------
 rows = W.read()
 faults += W.check(rows) or []
-WORDS = {k: [v.get(l, "") for l in W.LANGS] for k, v in rows.items()}
+WORDS = {k: [v.get(l, "") for l in W.LANGS] for k, v in rows.items() if not k.startswith("ins.")}   # "ins.": the Windows installer's
 code, css = folder("js", ".js"), folder("css", ".css")
 used = set(re.findall(r'I\.t\("([a-z0-9.\-]+)"', code)) | set(re.findall(r'"((?:st|key|home|set|when|wifi|co|safe|show|keep|calm|g|guide|terms|theme|disp|about|news|foot|ctl)\.[a-z0-9.]+)"', code))
 NEWS = json.loads(text("src", "news.json"))

@@ -6,3 +6,8 @@ dist/
 # built from src/ and assets/ by build.py
 /app/
 /preview/
+# what windows/build.py lays into the programs, and makes
+/windows/out/
+/windows/cmd/iter/Iter.html
+/windows/internal/native/native.json
+*.syso

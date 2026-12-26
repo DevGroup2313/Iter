@@ -38,6 +38,12 @@ func main() {
 			lang = os.Args[2]
 		}
 		err = setup.Install(exe, native.Words(lang).Say("win.service"))
+	case "/running": // the installer asks before it closes an open tunnel
+		if !(&machine.Machine{}).Running() {
+			os.Exit(3)
+		}
+	case "/stop": // so that the files can be changed
+		err = setup.Stop()
 	case "/uninstall":
 		err = setup.Uninstall(dir)
 	default:

@@ -13,7 +13,8 @@ const server = http.createServer((q, a) => { const f = { "/app": exports.APP, "/
 exports.ok = (v, what) => { if (v) right++; else { wrong++; console.log("  WRONG: " + what); } return !!v; };
 exports.same = (a, b, what) => exports.ok(JSON.stringify(a) === JSON.stringify(b), what + ": " + JSON.stringify(a) + " instead of " + JSON.stringify(b));
 exports.start = async more => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"].concat(more || []) });
-/* a page of Iter: {file, look, lang, w, h, calm, set: {...}, first: false for a person who has not agreed yet, host: "win" to stand in for the program} */
+/* a page of Iter: {file, look, lang, w, h, calm, set: {...}, first: true for a person who has not agreed yet, host: "win" to stand in for the program, said: the language
+   the program names, as chosen while installing} */
 exports.open = async (b, o) => {
   o = o || {}; const c = await b.newContext({ viewport: { width: o.w || 1280, height: o.h || 820 }, deviceScaleFactor: 1, hasTouch: !!o.touch, isMobile: !!o.touch, locale: o.locale || "en-GB", timezoneId: "Europe/London" }), p = await c.newPage();
   p.faults = []; p.went = []; p.on("pageerror", e => p.faults.push(String(e.stack || e).slice(0, 400))); p.on("console", m => { if (m.type() === "error" || (m.type() === "warning" && !/GL Driver|GPU stall|shown as a picture/.test(m.text()))) p.faults.push(m.text().slice(0, 300)); });
@@ -25,7 +26,7 @@ exports.open = async (b, o) => {
     if (x.host === "fire") { window.__got = []; window.IterHost = { post: m => window.__got.push(JSON.parse(m)) }; }
     if (x.host === "mac") { window.__got = []; window.webkit = { messageHandlers: { iter: { postMessage: m => window.__got.push(JSON.parse(m)) } } }; }
   }, { set: Object.assign({ look: o.look || "day", calm: o.calm === false ? "0" : "1" }, o.lang ? { lang: o.lang } : {}, o.first ? {} : { agreed: "1 1766700000000" }, o.set || {}), host: o.host || "" });
-  p.site = site + (o.file === exports.APP ? "/app" : "/preview"); await p.goto(p.site); await p.waitForFunction(() => document.documentElement.classList.contains("ready"), null, { timeout: 60000 }); await p.waitForTimeout(80); return p;
+  p.site = site + (o.file === exports.APP ? "/app" : "/preview"); await p.goto(p.site + (o.said ? "#" + o.said : "")); await p.waitForFunction(() => document.documentElement.classList.contains("ready"), null, { timeout: 60000 }); await p.waitForTimeout(80); return p;
 };
 exports.shut = async p => { exports.same(p.faults, [], "no fault in the page"); exports.same(p.went, [], "nothing asked of the network"); await p.context().close(); };
 exports.run = async (name, fn, more) => {

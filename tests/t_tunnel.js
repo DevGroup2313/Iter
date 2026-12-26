@@ -44,6 +44,10 @@ L.run("the page and the program" + (PARTS.length ? " (" + PARTS.join(" ") + ")" 
   if (!part("none")) return;
   /* no program at all: letters wait in the box */
   let p = await L.open(b, { file: L.APP }); L.same(await p.evaluate(() => window.__iterMail), ['{"build":"1","t":"hello"}', '{"lang":"en","look":"day","country":"US","company":"","t":"page"}'], "with no program the letters wait"); await L.shut(p);
+  /* the program may name a first language, the one chosen while installing; the page's own choice goes before it, and nothing else is taken from an address */
+  p = await L.open(b, { file: L.APP, host: "win", said: "ht", first: true }); L.same(await p.evaluate(() => [Iter.lang, document.documentElement.lang]), ["ht", "ht"], "it opens in the language the program names"); await L.shut(p);
+  p = await L.open(b, { file: L.APP, host: "win", said: "ht", lang: "de" }); L.same(await p.evaluate(() => Iter.lang), "de", "but the language chosen in it goes first"); await L.shut(p);
+  p = await L.open(b, { file: L.APP, host: "win", said: "<b>x" }); L.same(await p.evaluate(() => Iter.lang), "en", "and anything else is not heard"); await L.shut(p);
   /* the preview acts its own, says so, and sends nothing anywhere */
   p = await L.open(b, { host: "win", lang: "en" }); L.ok(/only acted/.test(await p.evaluate(() => document.querySelector(".acted").textContent)), "the preview says that its tunnel is acted"); await p.click(".key.main"); await p.waitForFunction(() => Iter.tunnel.state === "on"); await p.click(".acted .key"); L.same(await state(p), "lost", "it can show a dropped connection"); await p.click(".key.main"); await p.waitForFunction(() => Iter.tunnel.state === "on"); await p.click(".key.main"); await p.waitForFunction(() => Iter.tunnel.state === "off"); L.same(await got(p), [], "and nothing goes to a program"); await L.shut(p);
   p = await L.open(b, { file: L.APP, host: "win" }); L.same(await p.evaluate(() => document.querySelectorAll(".acted").length), 0, "the app itself acts nothing"); await L.shut(p);

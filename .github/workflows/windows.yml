@@ -1,0 +1,194 @@
+name: Iter for Windows
+
+# Builds Iter's page and its two Windows programs, tries them on GitHub's Windows machine with a real tunnel to a made-up server in a
+# container (nothing of it reaches the internet), makes the installer, installs it, opens it as a person would, takes it off again,
+# scans it with Microsoft Defender, and puts it on the Releases page and in builds/.
+# A commit whose message holds [trial] does all of that but the last step.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'tools/words.py'
+      - 'build.py'
+      - 'windows/**'
+      - 'release/publish.py'
+      - 'LICENCE.txt'
+      - 'THIRD_PARTY_NOTICES.txt'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      APP: C:\Program Files\Iter
+    steps:
+      - name: Keep every file exactly as committed
+        run: git config --global core.autocrlf false
+
+      - name: Get the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0, runs on Node.js 24
+        with:
+          python-version: '3.12'
+
+      - name: Fetch the small system the made-up server runs in (meanwhile, the build goes on)
+        run: |
+          Start-Process docker -ArgumentList 'pull', '--quiet', 'mcr.microsoft.com/windows/nanoserver:ltsc2025' -RedirectStandardOutput "$env:RUNNER_TEMP\pull.txt" -RedirectStandardError "$env:RUNNER_TEMP\pull-err.txt" -WindowStyle Hidden
+          if (Test-Path "$env:GOROOT_1_27_X64\bin\go.exe") { "$env:GOROOT_1_27_X64\bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8 }
+
+      - name: Build the page and the programs
+        run: |
+          python -I build.py
+          if ($LASTEXITCODE) { exit 1 }
+          go version
+          python -I windows\build.py --trial
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Item windows\out\*.exe | ForEach-Object { "{0}: {1} {2}, {3}" -f $_.Name, $_.VersionInfo.FileDescription, $_.VersionInfo.ProductVersion, $_.VersionInfo.CompanyName }
+          exit 0
+
+      - name: Check the programs' parts one by one
+        run: |
+          Set-Location windows
+          go vet ./...
+          if ($LASTEXITCODE) { exit 1 }
+          go test ./...
+          exit $LASTEXITCODE
+
+      - name: Make the installer
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { Write-Error "Inno Setup is not on this machine."; exit 1 }
+          & $iscc.FullName /Qp "/DOutputDir=$env:RUNNER_TEMP\setup" windows\installer\iter.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Item "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" | Format-List Name, Length
+
+      - name: Photograph the installer by Day and by Night
+        continue-on-error: true
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\trial\installer.ps1 -Setup "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -Shots "$env:RUNNER_TEMP\shots"
+
+      - name: Install it
+        run: |
+          $p = Start-Process "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/LANG=en', "/LOG=$env:RUNNER_TEMP\install.log" -PassThru -Wait
+          "The installer ended with $($p.ExitCode)."
+          Get-ChildItem $env:APP -Recurse | Format-Table Length, FullName -AutoSize | Out-String -Width 160
+          Get-Service Iter, IterTunnel | Format-Table Name, Status, StartType -AutoSize | Out-String
+          sc.exe qc Iter; sc.exe sdshow Iter; sc.exe qsidtype IterTunnel
+          $a = (Get-Service Iter).Status -eq 'Running'; $b = (Get-Service IterTunnel).Status -eq 'Stopped'
+          $c = (Get-ItemProperty 'HKLM:\Software\Classes\iter\shell\open\command').'(default)'
+          "A link opens: $c"
+          if ($p.ExitCode -or -not $a -or -not $b -or -not $c) { Write-Error "Iter is not in place."; exit 1 }
+
+      - name: Try the tunnel, the block and the way back with a made-up server
+        timeout-minutes: 9
+        run: |
+          $t = "$env:RUNNER_TEMP\trial"; New-Item -ItemType Directory -Force $t | Out-Null
+          Copy-Item windows\out\trial.exe $t
+          # what the programs write down for a test, and only for a test
+          Stop-Service Iter; New-Item -ItemType File -Force "$env:APP\Data\diagnose" | Out-Null; Start-Service Iter
+          docker pull --quiet mcr.microsoft.com/windows/nanoserver:ltsc2025
+          docker run -d --name server --user ContainerAdministrator -v "${t}:C:\t" mcr.microsoft.com/windows/nanoserver:ltsc2025 C:\t\trial.exe peer '@C:\t\peer.txt'
+          if ($LASTEXITCODE) { exit 1 }
+          $ip = docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' server
+          "The made-up server is at $ip"
+          & "$t\trial.exe" keys $t $ip
+          Start-Sleep 3
+          # whatever happens, the machine has its internet back after this long
+          Start-Process "$t\trial.exe" -ArgumentList 'guard', '330' -WindowStyle Hidden
+          & "$t\trial.exe" run $t
+          $code = $LASTEXITCODE
+          Get-Process trial -ErrorAction SilentlyContinue | Stop-Process -Force
+          "--- the made-up server"; docker logs server
+          "--- the service"; Get-Content "$env:APP\Data\service.log" -Tail 120
+          "--- the tunnel"; Get-Content "$env:APP\Data\tunnel.log" -Tail 60
+          Start-Service Iter
+          exit $code
+
+      - name: Open the window as a person would
+        timeout-minutes: 6
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\trial\window.ps1 -Shots "$env:RUNNER_TEMP\shots" -Words "$env:GITHUB_WORKSPACE\windows\out\words.json"
+          $code = $LASTEXITCODE
+          "--- the service"; Get-Content "$env:APP\Data\service.log" -Tail 30
+          exit $code
+
+      - name: Install it over itself, then take it off
+        run: |
+          $p = Start-Process "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/LANG=ht', "/LOG=$env:RUNNER_TEMP\update.log" -PassThru -Wait
+          "The update ended with $($p.ExitCode); the service is $((Get-Service Iter).Status)."
+          $kept = Test-Path "$env:APP\Data\iter.json"
+          "What Iter kept is still there: $kept"
+          if ($p.ExitCode -or -not $kept -or (Get-Service Iter).Status -ne 'Running') { Write-Error "The update went wrong."; exit 1 }
+          $u = Get-ChildItem $env:APP -Filter 'unins*.exe' | Select-Object -First 1
+          Start-Process $u.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          for ($i = 0; $i -lt 60 -and (Test-Path $env:APP); $i++) { Start-Sleep 1 }
+          $left = @()
+          foreach ($x in $env:APP, "$env:LOCALAPPDATA\Iter", 'HKCU:\Software\Iter', 'HKLM:\Software\Iter', 'HKLM:\Software\Classes\iter') { if (Test-Path $x) { $left += $x } }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name Iter -ErrorAction SilentlyContinue) { $left += 'the start at sign-in' }
+          foreach ($s in 'Iter', 'IterTunnel') { if (Get-Service $s -ErrorAction SilentlyContinue) { $left += "the service $s" } }
+          if ($left) { Get-ChildItem $env:APP -Recurse -ErrorAction SilentlyContinue | Format-Table FullName; Write-Error "Left behind: $($left -join ', ')"; exit 1 }
+          "Nothing of Iter is left on this machine."
+          if (-not (Test-NetConnection 1.1.1.1 -Port 443 -InformationLevel Quiet)) { Write-Error "The internet is not there."; exit 1 }
+
+      - name: Keep the photographs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: photographs
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: If something went wrong, show what the installer wrote
+        if: failure()
+        run: foreach ($l in 'install.log', 'update.log') { if (Test-Path "$env:RUNNER_TEMP\$l") { "--- $l"; Get-Content "$env:RUNNER_TEMP\$l" -Tail 60 } }
+
+      - name: Scan with Microsoft Defender (a detection stops the run)
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          $newer = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if ($newer) { $mp = $newer.FullName }
+          if (-not (Test-Path $mp)) { "DEFENDER_NOTE=Defender scan not measured (MpCmdRun.exe missing)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8; "::warning::Defender is not on this computer"; exit 0 }
+          & $mp -SignatureUpdate | Out-Host
+          if ($LASTEXITCODE -ne 0) { & $mp -SignatureUpdate -MMPC | Out-Host }
+          $defs = ''
+          try { $defs = "$((Get-MpComputerStatus).AntivirusSignatureVersion)" } catch { }
+          Remove-Item windows\out\trial.exe
+          $found = @(); $unfinished = $false
+          foreach ($t in @("$env:RUNNER_TEMP\setup", "$env:GITHUB_WORKSPACE\windows\out")) {
+            $out = & $mp -Scan -ScanType 3 -File $t -DisableRemediation 2>&1 | Out-String
+            if ($LASTEXITCODE -eq 0) { "Scanned $t : no threats" }
+            elseif ($LASTEXITCODE -eq 2) { $found += $t; "Scanned $t : THREATS FOUND"; $out }
+            else { $unfinished = $true; "Scanned $t : the scan did not finish (exit code $LASTEXITCODE)"; $out }
+          }
+          if ($found.Count -gt 0) { Add-Content $env:GITHUB_STEP_SUMMARY "### Microsoft Defender: DETECTION, nothing published"; Write-Error "Microsoft Defender named a threat. Nothing is published."; exit 1 }
+          $note = if ($unfinished) { 'Defender scan not finished' } else { "Microsoft Defender: no detection (definitions $defs)" }
+          "DEFENDER_NOTE=$note" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Add-Content $env:GITHUB_STEP_SUMMARY "### $note"
+          exit 0
+
+      - name: Put the installer on the Releases page and in builds/
+        if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[trial]') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python release\publish.py "$env:RUNNER_TEMP\setup\Iter-Windows-Setup.exe" "Windows installer" "$env:DEFENDER_NOTE; a real tunnel opened, held and closed on GitHub's Windows machine"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          exit 0

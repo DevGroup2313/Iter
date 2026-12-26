@@ -4,22 +4,23 @@ Iter opens a private tunnel, a VPN, from a device to a server in the country a p
 that country, and the network they are on sees only the tunnel. Iter is the companion of Clavis: Clavis Travel will gain a key
 that opens it, and after a change of country, Clavis's Check will show the new one.
 
-Iter is being built. Its page is finished and tested; the programs for each device come next. There is no release yet (26 December 2026).
+Iter is being built. Its page is finished and tested, and its program for Windows is being tried on GitHub's Windows machine; the other
+devices come next. There is no release yet (26 December 2026).
 
 ## Devices
 
-- Windows: a program with its own tunnel service.
+- Windows 10 and 11: a program with its own tunnel service (`windows/README.md`).
 - The Mac: Apple silicon and Intel.
 - iPhone and iPad.
 - The Fire tablet.
 
-## How the tunnel will work
+## How the tunnel works
 
 Iter speaks WireGuard, the open tunnel protocol, and takes the standard WireGuard files that VPN companies give. On each device
-it will use WireGuard's own tunnel software:
+it uses WireGuard's own tunnel software:
 
-- Windows: WireGuard's embeddable tunnel service (`tunnel.dll`, built here from WireGuard for Windows, MIT licence), with
-  WireGuard's signed network driver (`wireguard.dll`, from WireGuard's download server).
+- Windows: Iter's own service, built from the packages of WireGuard for Windows (MIT licence), with WireGuard's signed network driver
+  (`wireguard.dll`, from WireGuard's download server, checked by its SHA-256).
 - The Fire tablet: the system's VPN service, with WireGuard's tunnel library for Android (Apache licence 2.0).
 - The Mac, iPhone and iPad: a packet tunnel (Apple's Network Extension), with WireGuardKit (MIT licence). Apple lets such a
   tunnel run only when the app is signed through the Apple Developer Program, so these builds run once they are signed.

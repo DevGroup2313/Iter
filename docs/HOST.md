@@ -4,7 +4,8 @@ Iter's page (`app/Iter.html`, built by `build.py`) is the same on every device. 
 sees a key. The program around it does those things, in each device's own way, and the two speak in short JSON messages.
 
 The program serves the page from a fixed address of its own (Windows: `https://iter.localhost/`, answered inside the program; Apple: a scheme of its own;
-the Fire tablet: the asset loader), never straight from a file: a browser may forget what a page opened from a file has kept.
+the Fire tablet: the asset loader), never straight from a file: a browser may forget what a page opened from a file has kept. The
+address may end in a language (`#ht`), the one chosen while installing: the page opens in it until another is chosen in the page.
 
 ## How a message travels
 

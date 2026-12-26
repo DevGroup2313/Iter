@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+# ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+"""Puts a finished program or app where people find it, as the owner's other apps do.
+
+    python release/publish.py <file> <label> [note]
+
+1. The Releases page: one release, "Iter (latest build)" (tag "latest"), for every device. The file replaces the older copy of the same
+   name; the notes say what each file is, how to install it, its build and its SHA-256.
+2. The builds/ folder of main: the same file, so that it can be downloaded from the repository's front page. That commit carries
+   [skip ci], and it is made only while main still holds the sources the file was built from.
+
+Run by the GitHub workflows, with the workflow's own token (the gh command and git)."""
+import hashlib, os, re, subprocess, sys, tempfile, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TAG, TITLE = "latest", "Iter (latest build)"
+SOURCES = ["src", "assets", "windows", "fire", "apple", "build.py"]      # what a file is built from
+
+FILES = [
+    ("Iter-Windows-Setup.exe", "**Windows** 10 and 11 (64 bit): the installer.",
+     "Double-click it. Windows asks once for an administrator's yes, because the part that owns the tunnel is a service of the computer. If Edge "
+     "says the file is not commonly downloaded: the three dots, Keep, Show more, Keep anyway. If Windows shows \"Windows protected your PC\": More "
+     "info, Run anyway. To update, run a newer one; the files and settings stay."),
+    ("Iter-Android-Fire.apk", "**The Fire tablet** and other Android tablets.",
+     "Copy it into the tablet's Download folder, or download it on the tablet. Open Files, tap it, then Install. The first time, allow apps from "
+     "unknown sources; the first time it connects, the tablet asks whether Iter may set up a VPN."),
+    ("Iter-Mac-Apple-Silicon.zip", "**Mac** with Apple silicon (M1 and later).",
+     "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
+    ("Iter-Mac-Intel.zip", "**Mac** with an Intel processor.", "As for Apple silicon."),
+    ("Iter-iPhone-iPad.ipa", "**iPhone and iPad**: one file for both.",
+     "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
+]
+KNOWN = [f[0] for f in FILES]
+BOT = ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
+
+
+def gh(*args, capture=False):
+    return subprocess.run(["gh", *args], capture_output=capture, text=True, encoding="utf-8")
+
+
+def git(*args, env=None):
+    return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", cwd=ROOT, env=env)
+
+
+def git_out(*args, env=None):
+    r = git(*args, env=env)
+    if r.returncode != 0:
+        raise RuntimeError("git %s: %s" % (" ".join(args[:2]), (r.stderr or "").strip()[:300]))
+    return r.stdout.strip()
+
+
+def sources(commit):
+    return git_out("ls-tree", commit, *SOURCES)
+
+
+def notes(lines, assets):
+    out = ["Iter opens a private tunnel, a VPN, to a server in the country you choose. It speaks eight languages, and it works with Mullvad, Proton VPN "
+           "or a server of your own: load the WireGuard file they give you.", "", "| File | For | How to install |", "| --- | --- | --- |"]
+    out += ["| **%s** | %s | %s |" % f for f in FILES if f[0] in assets]
+    out += ["", "The same files are in this repository's **builds** folder.", "", "**Each file** (the build number also shows in Iter, under About):"]
+    out += [lines[f] for f in KNOWN + sorted(set(lines) - set(KNOWN)) if f in lines and f in assets]
+    return "\n".join(out) + "\n"
+
+
+def to_builds(path, build, made_from):
+    branch = os.environ.get("GITHUB_REF_NAME", "")
+    if not branch or os.environ.get("GITHUB_REF_TYPE", "branch") != "branch":
+        print("Not built from a branch: builds/ is left as it is.")
+        return
+    name = os.path.basename(path)
+    env = dict(os.environ, GIT_AUTHOR_NAME=BOT[0], GIT_AUTHOR_EMAIL=BOT[1], GIT_COMMITTER_NAME=BOT[0], GIT_COMMITTER_EMAIL=BOT[1])
+    index = os.path.join(tempfile.mkdtemp(), "index")
+    for attempt in range(6):
+        time.sleep(6 * attempt)
+        try:
+            if git("fetch", "-q", "--depth=1", "origin", branch).returncode != 0:
+                print("git fetch failed; trying again.")
+                continue
+            tip = git_out("rev-parse", "FETCH_HEAD")
+            if sources(tip) != made_from:
+                print("The branch already holds newer sources; builds/ waits for their build.")
+                return
+            blob = git_out("hash-object", "-w", "--no-filters", path)
+            ienv = dict(env, GIT_INDEX_FILE=index)
+            git_out("read-tree", tip, env=ienv)
+            git_out("update-index", "--add", "--cacheinfo", "100644,%s,builds/%s" % (blob, name), env=ienv)
+            tree = git_out("write-tree", env=ienv)
+            if tree == git_out("rev-parse", tip + "^{tree}"):
+                print("builds/%s already holds this file." % name)
+                return
+            commit = git_out("commit-tree", tree, "-p", tip, "-m", "builds/%s: Iter build %s, ready to download [skip ci]" % (name, build), env=env)
+            r = git("push", "-q", "origin", "%s:refs/heads/%s" % (commit, branch))
+            if r.returncode == 0:
+                print("builds/%s is on %s (commit %s)." % (name, branch, commit[:7]))
+                return
+            print("git push was refused (%s); trying again." % (r.stderr or "").strip()[:200])
+        except Exception as e:
+            print("builds/: %s; trying again." % e)
+    print("::warning::builds/%s could not be committed. The file is on the Releases page." % name)
+
+
+def main():
+    path, label = sys.argv[1], sys.argv[2]
+    note = sys.argv[3] if len(sys.argv) > 3 else ""
+    text = open(os.path.join(ROOT, "build.py"), encoding="utf-8").read()
+    build, date = re.search(r'^BUILD = "(\d+)"', text, re.M)[1], re.search(r'^DATE = .*"(\d{4}-\d\d-\d\d)"$', text, re.M)[1]
+    sha = os.environ.get("GITHUB_SHA", "") or git_out("rev-parse", "HEAD")
+    name = os.path.basename(path)
+    with open(path, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    tmp = tempfile.mkdtemp()
+
+    if git("tag", "-f", TAG, sha).returncode == 0 and git("push", "-f", "origin", "refs/tags/" + TAG).returncode != 0:
+        print("(the tag could not be moved; the release stays where it is, and its files are still replaced)")
+    if gh("release", "view", TAG, capture=True).returncode != 0:
+        gh("release", "create", TAG, "--target", sha, "--title", TITLE, "--notes", "Building...", "--latest")
+    for wait in (0, 15, 30, 60):
+        time.sleep(wait)
+        if gh("release", "upload", TAG, path, "--clobber").returncode == 0:
+            break
+        print("GitHub did not accept the file; trying again.")
+    else:
+        sys.exit("GitHub did not accept %s after four tries. If an error above says 403, the cure is Settings, Actions, General, Workflow "
+                 "permissions: Read and write." % name)
+
+    # one line for each file, kept from the page as it was, this file's replaced; written twice at most, since another device's build may write too
+    line = "* `%s`: %s, Iter 1.0 build %s (%s), commit %s, SHA-256 `%s`%s" % (name, label, build, date, sha[:7], digest, ". " + note if note else "")
+    for again in range(2):
+        r = gh("release", "view", TAG, "--json", "assets,body", "-q", '(.assets | map(.name) | join("|")), .body', capture=True)
+        first, _, body = r.stdout.partition("\n")
+        lines = {m[1]: m[0] for m in re.finditer(r"^\* `([^`]+)`: .*$", body, re.M)}
+        if again and lines.get(name) == line:
+            break
+        lines[name] = line
+        page = os.path.join(tmp, "notes.md")
+        with open(page, "w", encoding="utf-8", newline="\n") as f:
+            f.write(notes(lines, set(first.split("|")) | {name}))
+        gh("release", "edit", TAG, "--title", TITLE, "--notes-file", page, "--latest")
+        time.sleep(5)
+    print(line)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### On the Releases page\n\n%s\n" % line)
+    to_builds(path, build, sources(sha))
+
+
+if __name__ == "__main__":
+    main()

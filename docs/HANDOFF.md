@@ -5,8 +5,9 @@ are public: they name no person, plan or key beyond what Iter itself needs.
 
 ## In progress
 
-Iter 2: the page is finished and tested (26 December 2026). Next: each device's program and its build on GitHub (Iter 2), then the
-tunnels (Iter 3).
+Iter 3, Windows (26 December 2026): the program, its two services, the block, the tray, the installer in eight languages and the trial are
+written (`windows/README.md`). `.github/workflows/windows.yml` tries them on GitHub's Windows machine: a commit whose message holds
+`[trial]` does everything but publish. Next: the Fire tablet, then the Mac, iPhone and iPad.
 
 ## What the owner decided (25 December 2026)
 
@@ -44,9 +45,10 @@ tunnels (Iter 3).
 ## Stages
 
 - Iter 1: previews of the emblem and the controls. Done: chosen and approved on 26 December 2026.
-- Iter 2: this repository: licence, notes, the page (done), the program for each device, a build for each device on GitHub.
-- Iter 3: the tunnels: Windows (WireGuard's embeddable service), the Fire tablet (Android's VpnService with WireGuard's
-  library), the Mac, iPhone and iPad (packet tunnel with WireGuardKit; they run once signed).
+- Iter 2: this repository: licence, notes, the page. Done.
+- Iter 3: each device's program with its tunnel, and its build on GitHub: Windows (Iter's own service, from the packages of WireGuard for
+  Windows; written), the Fire tablet (Android's VpnService with WireGuard's library), the Mac, iPhone and iPad (packet tunnel with
+  WireGuardKit; they run once signed).
 - Iter 4: providers, settings, the Clavis Travel key, the dot in the other apps, terms and privacy, tests, release.
 
 ## The page
@@ -94,7 +96,9 @@ Read from the module `golang.zx2c4.com/wireguard/windows` version v1.1.1, throug
   include a /0 route (and the routing table is not turned off).
 - `tunnel/firewall/blocker.go`: when it restricts, it permits WireGuard's service, the loopback, the tunnel itself, DHCP and
   neighbour discovery, then blocks everything else. The home network is blocked too. Decisions 8 and 9 together therefore need
-  one more permit rule, for the private address ranges, in Iter's own build of `tunnel.dll` (Iter 3).
+  one more permit rule, for the private address ranges: Iter has its own copy of these files (`windows/internal/firewall`).
+- Iter does not use `tunnel.dll`: it is a C library that needs cgo and keeps the file on the disk. Iter's service calls the same
+  packages itself.
 
 ### Mullvad's countries (read 25 December 2026)
 
