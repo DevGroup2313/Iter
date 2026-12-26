@@ -5,9 +5,13 @@ are public: they name no person, plan or key beyond what Iter itself needs.
 
 ## In progress
 
-Iter 3, Windows (26 December 2026): the program, its two services, the block, the tray, the installer in eight languages and the trial are
-written (`windows/README.md`). `.github/workflows/windows.yml` tries them on GitHub's Windows machine: a commit whose message holds
-`[trial]` does everything but publish. Next: the Fire tablet, then the Mac, iPhone and iPad.
+Iter 3 (26 December 2026). Windows is out: build 1, on the Releases page, tried first on GitHub's Windows machine with a real tunnel to a
+made-up server, the block watched at the network card itself, the window, the installer and its removal (`windows/README.md`). The Fire
+tablet's app is written (`fire/README.md`) and is being tried on three made-up Android tablets on GitHub: Android 9 and 11, on which Fire
+OS 7 and 8 stand, and 14. Next: the Mac, iPhone and iPad.
+
+A commit whose message holds `[trial]` does everything but publish. `windows.yml` and `fire.yml` both start when the page, the core, the
+licences or `release/publish.py` change; each also when its own folder does.
 
 ## What the owner decided (25 December 2026)
 
@@ -47,8 +51,8 @@ written (`windows/README.md`). `.github/workflows/windows.yml` tries them on Git
 - Iter 1: previews of the emblem and the controls. Done: chosen and approved on 26 December 2026.
 - Iter 2: this repository: licence, notes, the page. Done.
 - Iter 3: each device's program with its tunnel, and its build on GitHub: Windows (Iter's own service, from the packages of WireGuard for
-  Windows; written), the Fire tablet (Android's VpnService with WireGuard's library), the Mac, iPhone and iPad (packet tunnel with
-  WireGuardKit; they run once signed).
+  Windows; released), the Fire tablet (Android's VpnService with Iter's own library around wireguard-go; written), the Mac, iPhone and
+  iPad (packet tunnel; they run once signed).
 - Iter 4: providers, settings, the Clavis Travel key, the dot in the other apps, terms and privacy, tests, release.
 
 ## The page
@@ -75,8 +79,12 @@ more is drawn. Under Calm it only changes. Where there is no WebGL 2, a picture 
 ## Tests
 
 `tests/run.sh` (Playwright, three at a time): the built file, every page in every language on a computer and a phone (nothing left in
-English, nothing cut), the messages, the door, the keyboard, the three controls, what is kept, the globe under a hand, its opening, its
-rest, Calm, and the picture that stands in for it. All passed on 26 December 2026.
+English, nothing cut), the messages of each device, the door, the keyboard, the three controls, what is kept, the page opened as a file, the
+sizes of windows and tablets it must fit, the globe under a hand, its opening, its rest, Calm, and the picture that stands in for it. All
+passed on 26 December 2026. The page was also tried by hand in the Chromium of 2018 and of 2020, as older tablets have it.
+
+Beside it: `go test -race ./...` in `core`, `windows` (on Windows) and `fire`; `windows/trial` and `windows/cmd/trial` on GitHub's Windows
+machine; `fire/trial` on GitHub's made-up tablets.
 
 ## Checked facts
 

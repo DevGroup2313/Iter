@@ -4,28 +4,34 @@ Iter opens a private tunnel, a VPN, from a device to a server in the country a p
 that country, and the network they are on sees only the tunnel. Iter is the companion of Clavis: Clavis Travel will gain a key
 that opens it, and after a change of country, Clavis's Check will show the new one.
 
-Iter is being built. Its page is finished and tested, and its program for Windows is being tried on GitHub's Windows machine; the other
-devices come next. There is no release yet (26 December 2026).
+## Download
+
+- **Windows 10 and 11:** [Iter-Windows-Setup.exe](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Windows-Setup.exe).
+  Its notes, with the SHA-256 and what Microsoft Defender said of it, are on the
+  [Releases page](https://github.com/DevGroup2313/Iter/releases/latest).
+
+The app for the Fire tablet is written and is being tried on Android emulators; the Mac, iPhone and iPad come next.
 
 ## Devices
 
 - Windows 10 and 11: a program with its own tunnel service (`windows/README.md`).
+- The Fire tablet: an app with its own tunnel library (`fire/README.md`).
 - The Mac: Apple silicon and Intel.
 - iPhone and iPad.
-- The Fire tablet.
 
 ## How the tunnel works
 
-Iter speaks WireGuard, the open tunnel protocol, and takes the standard WireGuard files that VPN companies give. On each device
-it uses WireGuard's own tunnel software:
+Iter speaks WireGuard, the open tunnel protocol, and takes the standard WireGuard files that VPN companies give. What decides, keeps the
+files and speaks with the page is one and the same on every device (`core`). The tunnel itself is WireGuard's own software:
 
 - Windows: Iter's own service, built from the packages of WireGuard for Windows (MIT licence), with WireGuard's signed network driver
   (`wireguard.dll`, from WireGuard's download server, checked by its SHA-256).
-- The Fire tablet: the system's VPN service, with WireGuard's tunnel library for Android (Apache licence 2.0).
+- The Fire tablet: the system's VPN service, with Iter's own library around wireguard-go, WireGuard's tunnel in the Go language (MIT
+  licence).
 - The Mac, iPhone and iPad: a packet tunnel (Apple's Network Extension), with WireGuardKit (MIT licence). Apple lets such a
   tunnel run only when the app is signed through the Apple Developer Program, so these builds run once they are signed.
 
-## What it will offer
+## What it offers
 
 - Three ways to the servers: Mullvad, Proton VPN, or servers of one's own.
 - The countries a person uses most, one press away; then every other country the provider has.
