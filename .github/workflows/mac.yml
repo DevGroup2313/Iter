@@ -21,4 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Look
+        if: ${{ contains(github.event.head_commit.message, '[look]') }}
         run: bash mac/trial/look.sh
+      - name: Whether the block holds what Apple's own network library has open
+        if: ${{ contains(github.event.head_commit.message, '[reach]') }}
+        run: bash mac/trial/reach.sh
