@@ -412,7 +412,7 @@ final class Hub {
         }
     };
 
-    private void seal() {
+    void seal() {
         Tunnel t;
         synchronized (this) { t = service; }
         if (t == null) return;

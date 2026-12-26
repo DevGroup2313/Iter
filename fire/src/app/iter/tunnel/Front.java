@@ -218,6 +218,7 @@ public final class Front extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int what, String[] names, int[] how) {
+        if (what == NOTICE) { hub.seal(); return; }                              // it was shown before Android allowed it: once more
         if (what != NAME && what != ALWAYS) return;
         if (may(what == NAME ? Manifest.permission.ACCESS_FINE_LOCATION : Manifest.permission.ACCESS_BACKGROUND_LOCATION)) { name(); return; }
         if (SystemClock.elapsedRealtime() - since < 400)                         // Android asked nothing: after two refusals only its own settings can change that

@@ -86,6 +86,11 @@ class Trial:
             until(lambda: self.page.js("Iter.sheet.now()") == "settings", 5)
             time.sleep(.5)
 
+    def when(self, w):
+        """In Settings: when Iter is to connect."""
+        self.key(".sheet .choice", WORDS["when." + w]); v, _ = until(lambda: self.page.js("Iter.get('when')") == w, 5)
+        ok(v, "it is to connect: " + WORDS["when." + w], self.page.js("Iter.get('when')")); time.sleep(.6)
+
     def connect(self, c):
         if self.ready:
             if self.page.js("Iter.sheet.now()"):
@@ -312,7 +317,7 @@ class Trial:
         """On other people's Wi-Fi it connects by itself, once it may read a network's name; on one's own it does not."""
         if not self.ready:
             return note("without the page this part is left out")
-        self.settings(); self.key(".sheet .choice", WORDS["when.wifi"]); time.sleep(.6)
+        self.settings(); self.when("wifi")
         ok(self.key(".wifi .key", WORDS["wifi.ask"]), "the page says why the tablet will ask, and has a key for it"); allow = r"com\.android\.(permissioncontroller|packageinstaller):id/permission_allow(_foreground_only)?_button"
         n = seen(allow, 12); shot("10-android-asks-where"); ok(n and press(allow), "Android asks for the location permission")
         if self.sdk >= 30:
@@ -322,17 +327,22 @@ class Trial:
         self.home(); self.begin(); sh("svc wifi disable"); time.sleep(4); sh("svc wifi enable"); ok(self.state("(opening|on) FR", 25) is None, "on one's own network it does nothing by itself")
         self.show(); self.settings(); self.key(".wifi .files .key"); ok(until(lambda: self.page.js("Iter.tunnel.own.length") == 0, 5)[0], "it is one's own no longer")
         self.home(); self.begin(); sh("svc wifi disable"); time.sleep(4); sh("svc wifi enable"); t = self.state("on FR", 60); ok(t is not None, "on another's network it connects by itself, with its page closed", self.log.lines[-8:]); say("%.1f s after Wi-Fi came back" % (t or 0))
-        self.show(); self.settings(); self.begin(); self.key(".sheet .choice", WORDS["when.signin"]); time.sleep(.5); self.post(t="off"); ok(self.state("off", 8) is not None, "off again")
+        self.show(); self.settings(); self.begin(); self.when("signin"); self.post(t="off"); ok(self.state("off", 8) is not None, "off again")
 
     def again(self):
         """The tablet is switched off and on; the trial's own hands are put back."""
-        self.strays()
+        self.strays(); say("it keeps for the next start:", re.sub(r"\s+", " ", sh("cat /data/data/%s/shared_prefs/tablet.xml" % APP))[:500])
         for x in (self.probe, self.log, self.cards):
             x.end()
         self.held = False; adb("reboot"); time.sleep(4); adb("wait-for-device", limit=120)
         until(lambda: sh("getprop sys.boot_completed") == "1", 200, .5); self.up = float(sh("cat /proc/uptime").split()[0]); adb("root"); time.sleep(1); adb("wait-for-device")
         self.began = float(sh("date +%s")) - float(sh("cat /proc/uptime").split()[0]); self.log = T.Log(); self.from_ = 0
         self.probe = T.Probe(); self.cards = T.Cards(self.uid, AT); sh("wm dismiss-keyguard")
+
+    def why(self):
+        """What the tablet itself wrote down of Iter since it was switched on."""
+        for l in sh("logcat -d -b all | grep -a -i 'app.iter\\|iter:\\|I/Iter\\|AndroidRuntime' | grep -v 'Slow operation' | tail -n 40; dumpsys activity broadcasts | grep -a -A6 'app.iter' | head -n 40").splitlines():
+            say("  |", l[:260])
 
     def since(self, want):
         """How long after the tablet began to start something was written down, by the tablet's own clock."""
@@ -341,12 +351,12 @@ class Trial:
     def p_restart(self):
         if not self.ready:
             return note("without the page this part is left out")
-        self.again(); t = self.state("on FR", 60); ok(t is not None, "switched on again, the tablet has its tunnel before Iter is opened", self.log.lines[-8:]); say("open %.0f s after the tablet began to start; its home screen was there after about %.0f s" % (self.since("state: on FR"), self.up))
+        self.again(); t = self.state("on FR", 60); ok(t is not None, "switched on again, the tablet has its tunnel before Iter is opened"); t is not None or self.why(); say("open %.0f s after the tablet began to start; its home screen was there after about %.0f s" % (self.since("state: on FR"), self.up))
         self.hold(True); self.through(51820, "and everything goes through it")
 
     def p_update(self):
         self.hold(False, "gap") if self.held else None; self.begin(); said = adb("install", "-r", args["--apk"], limit=120); ok("Success" in said, "a new version installs over an open one", said[-200:])
-        t = self.state("on FR", 40); ok(t is not None, "and takes the tunnel up again by itself", self.log.lines[-8:]); c = self.probe.say("counts").get("gap", {}); note("a new version: something could get out from %.1f s to %.1f s" % (c["first"] / 1000, c["last"] / 1000) if c.get("out") else "a new version: nothing got out"); self.hold(True)
+        t = self.state("on FR", 40); ok(t is not None, "and takes the tunnel up again by itself"); t is not None or self.why(); c = self.probe.say("counts").get("gap", {}); note("a new version: something could get out from %.1f s to %.1f s" % (c["first"] / 1000, c["last"] / 1000) if c.get("out") else "a new version: nothing got out"); self.hold(True)
 
     def p_locked(self):
         """Android's own lock, "Block connections without VPN": with it nothing gets out even when Iter is ended by force."""
