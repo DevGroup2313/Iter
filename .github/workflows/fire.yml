@@ -114,6 +114,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           sudo ip addr add 198.51.100.7/32 dev lo
+          LIBS="libpulse0 libnss3 libnspr4 libxi6 libxkbfile1 libsm6 libice6 libdrm2 libdbus-1-3 libxext6 libx11-6 libxcb1 libpng16-16t64 libuuid1 libexpat1"
+          (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $LIBS) > "$RUNNER_TEMP/apt.txt" 2>&1 & APT=$!
           T="$ANDROID_HOME/cmdline-tools/latest/bin"; IMAGE="system-images;android-$API;default;x86_64"
           yes 2>/dev/null | "$T/sdkmanager" --licenses > /dev/null || true
           for i in 1 2 3; do "$T/sdkmanager" --install platform-tools emulator "$IMAGE" > "$RUNNER_TEMP/sdk.txt" 2>&1 && break; tail -n 5 "$RUNNER_TEMP/sdk.txt"; sleep $((i * 10)); done
@@ -121,12 +123,13 @@ jobs:
           AVD=$(find "$HOME" "${ANDROID_AVD_HOME:-$HOME/.android/avd}" -path '*iter.avd/config.ini' 2>/dev/null | head -n 1)
           printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1200 hw.lcd.density=240 hw.initialOrientation=landscape hw.ramSize=4096 hw.cpu.ncore=3 hw.gpu.enabled=yes hw.gpu.mode=swiftshader_indirect hw.keyboard=yes disk.dataPartition.size=2048M >> "$AVD"
           mkdir -p "$HOME/.android" && echo "GLESDynamicVersion = on" >> "$HOME/.android/advancedFeatures.ini"
+          wait $APT || tail -n 20 "$RUNNER_TEMP/apt.txt"
+          export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64"; ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" && exit 1; unset LD_LIBRARY_PATH
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
-          nohup "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$RUNNER_TEMP/emulator.txt" 2>&1 & TABLET=$!
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"; export PATH="$ANDROID_HOME/platform-tools:$PATH"
           wait $FETCH; chmod +x "$RUNNER_TEMP/app/world" "$RUNNER_TEMP/app/probe"
-          timeout 90 adb wait-for-device
-          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          for i in $(seq 1 180); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; kill -0 $TABLET || { cat "$RUNNER_TEMP/emulator.txt"; exit 1; }; sleep 2; done
           echo "up after about $((i * 2)) s"; tail -n 5 "$RUNNER_TEMP/emulator.txt"
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
 
