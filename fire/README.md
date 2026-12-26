@@ -4,8 +4,9 @@ One app for the Fire tablet and other Android tablets and phones, from Android 7
 Fire OS 6 or newer). Two halves in one file:
 
 - **Java** (`src`): what only Android can do. `Front` is the window, Android's web view with Iter's page; `Tunnel` is the VPN service as
-  Android knows it; `Hub` lays the tunnel's network, shows the seal at the top of the screen, watches the networks and keeps the key;
-  `Woken` is what Android calls when the tablet is switched on, a network arrives or the app is updated.
+  Android knows it; `Hub` lays Iter's network, shows the seal at the top of the screen, watches the networks and keeps the key;
+  `Woken` is what Android calls when the tablet is switched on, a network arrives or the app is updated; `Hand` is a second, very small
+  process, which only holds that network too.
 - **Go** (`internal/tablet`, `cmd/lib`), a library for each kind of processor: what decides, and the tunnel itself, wireguard-go. What every
   device shares (reading the files, the decisions, the page's messages, what is kept) is in `../core`.
 
@@ -14,21 +15,31 @@ app, at an address of its own (`https://iter.localhost/`); every other address i
 
 ## The block
 
-From the moment a tunnel begins to open until Iter is turned off, a network of Iter's own stands in Android's place for it. Whatever goes into it
-goes either through the tunnel or nowhere. Each new one is laid before the old one is taken away (`Hub.lay`), so there is no moment between.
+From the moment a tunnel begins to open until Iter is turned off, one and the same network of Iter's own stands on the tablet. Whatever goes into
+it goes either through the tunnel or nowhere.
+
+It is the same one whatever country the tunnel leads to, and while there is none. Android 11 was seen to let a few packets of other apps out
+beside a VPN, for about ten thousandths of a second, whenever an app lays a new network in the place of the old. So Android is told of one address
+and of name servers of Iter's own choosing, once, and Iter itself changes them into what each server knows, and back (`../core/internal/front`).
+After a move it also tells the apps that the connections they had made from the former country have ended, so that they make new ones at once and
+no site sees one connection from two countries.
+
+A network stands for as long as any process holds it. So `Hand` holds it too: if Android ends the app, or it fails, nothing gets out until it has
+been started again and has taken the network back.
 
 - Everything goes into it but the addresses of a home network (10/8, 172.16/12, 192.168/16, 169.254/16, multicast, and their IPv6 kin). An
   older Android cannot be told of a hole, so the rest is given to it in pieces (`internal/tablet/routes.go`).
-- Names are looked up by the tunnel's own name server, even if its address is one of a home network. While no tunnel is open, the name server
-  is one that is not there.
-- If the tunnel has no IPv6, Android lets no IPv6 out.
+- Names are looked up by the tunnel's own name server, even if its address is one of a home network. While no tunnel is open, nobody answers.
+- If the tunnel has no IPv6, the apps are told so at once, and use IPv4.
 - The tunnel's own sealed packets go out beside it (`VpnService.protect`), and so do Iter's own question for the address of a server known by
   name, and its reading of Mullvad's list, when asked for.
 
 What Android decides and no VPN app can change, unless a person switches on Android's own lock, **Block connections without VPN**
 (Settings, Network, VPN, the wheel beside Iter; Fire OS does not show it on every tablet):
 
-- If Android ends the app, or a person does, the block goes with it until Android has started Iter again, which takes up what was open.
+- If a new version of Iter is installed, or both of its processes are ended at once, the block goes with them until Android has started Iter
+  again, which takes up what was open.
+- A connection that an app had opened before Iter was turned on may go on beside it.
 - An app that names a network card itself is not held.
 - Android's own questions whether a network has internet go beside every VPN, lock or not.
 

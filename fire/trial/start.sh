@@ -6,7 +6,7 @@ set -e
 export ANDROID_USER_HOME="$HOME/.android" ANDROID_EMULATOR_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
 SAID="$RUNNER_TEMP/shots/emulator-$1.txt"; mkdir -p "$RUNNER_TEMP/shots"
 "$ANDROID_HOME/platform-tools/adb" start-server > /dev/null 2>&1 || true
-nohup "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu "$1" -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$SAID" 2>&1 &
+nohup bash -c '"$@"; echo "the emulator ended with status $? at $(date +%T)"' - "$ANDROID_HOME/emulator/emulator" -avd iter -no-window -gpu "$1" -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics > "$SAID" 2>&1 &
 TABLET=$!
 up() { [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
 for i in $(seq 1 180); do

@@ -24,6 +24,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"iter/internal/front"
 	"iter/internal/relays"
 	"iter/internal/world"
 )
@@ -33,12 +34,38 @@ type robot struct {
 	test *testing.T
 	tab  *Tablet
 	mu   sync.Mutex
-	did  []string // hold, let, open, outside, in order
+	did  []string // hold, let, outside, in order
 	seen []map[string]any
 	keys bool // the key store answers
-	hold bool // an answer to "hold" is given
-	real bool
-	last int
+	dead bool // Android has ended the app: nothing of what it still says is done
+}
+
+// laid is the network of Iter's that stands: it goes on standing when the app is ended (Hand.java).
+var laid = struct {
+	sync.Mutex
+	fd int
+}{fd: -1}
+
+func lift() {
+	laid.Lock()
+	defer laid.Unlock()
+	if laid.fd >= 0 {
+		_ = unix.Close(laid.fd)
+	}
+	laid.fd = -1
+}
+
+func lay(address string, mtu int) (int, error) {
+	laid.Lock()
+	defer laid.Unlock()
+	if laid.fd < 0 {
+		fd, err := interfaceOf(address, mtu)
+		if err != nil {
+			return -1, err
+		}
+		laid.fd = fd
+	}
+	return twin(laid.fd)
 }
 
 func (r *robot) say(x any) {
@@ -86,18 +113,16 @@ func (r *robot) work() {
 			a["list"] = []string{"::1", "127.0.0.1"}
 		case "hold":
 			r.did = append(r.did, "hold")
-			if !r.hold {
-				a = nil
-			}
-		case "open":
-			r.did = append(r.did, "open")
-			fd, err := interfaceOf(m.Addresses[0], m.Mtu)
+			fd, err := lay(m.Addresses[0], m.Mtu)
 			if err != nil {
 				a["err"] = err.Error()
 			}
-			a["fd"], r.last = fd, fd
+			a["fd"] = fd
 		case "let", "outside", "tidy":
 			r.did = append(r.did, m.T)
+			if m.T == "let" && !r.dead {
+				lift()
+			}
 		case "seal", "unseal":
 			if !r.keys {
 				a["err"] = "not now"
@@ -243,7 +268,7 @@ func made(t *testing.T) []server {
 }
 
 func begin(t *testing.T, dir string) *robot {
-	r := &robot{test: t, keys: true, hold: true}
+	r := &robot{test: t, keys: true}
 	r.tab = start(dir, func() (relays.List, error) { return relays.List{}, os.ErrNotExist })
 	go r.work()
 	r.say(map[string]any{"t": "net", "id": "w1", "name": "Home", "wifi": true, "internet": true, "online": true})
@@ -272,11 +297,13 @@ func through(t *testing.T, to string) string {
 
 func needsRoot(t *testing.T) {
 	t.Helper()
-	fd, err := interfaceOf("10.77.9.2/32", 1280)
+	fd, err := lay("198.18.0.1/32", 1280)
 	if err != nil {
 		t.Skip("this computer does not let the test open a tunnel: ", err)
 	}
 	_ = unix.Close(fd)
+	lift()
+	t.Cleanup(lift)
 }
 
 func TestALifeOnATablet(t *testing.T) {
@@ -325,11 +352,11 @@ func TestALifeOnATablet(t *testing.T) {
 	r.state("opening", "FR", "")
 	r.state("on", "FR", "")
 	t.Log("open in ", time.Since(at).Round(time.Millisecond))
-	want := []string{"state opening", "find vpn.example", "hold", "open", "outside", "state on"}
+	want := []string{"state opening", "find vpn.example", "hold", "outside", "state on"}
 	if got := r.was(); !slices.Equal(got, want) {
 		t.Fatalf("Android was asked %v, not %v", got, want)
 	}
-	if got := through(t, "10.77.0.9"); got != fmt.Sprintf("server %d heard 10.77.0.2", s[0].port) {
+	if got := through(t, "198.18.0.9"); got != fmt.Sprintf("server %d heard 10.77.0.2", s[0].port) {
 		t.Fatalf("through the tunnel: %q", got)
 	}
 
@@ -341,10 +368,11 @@ func TestALifeOnATablet(t *testing.T) {
 
 	r.page(map[string]any{"t": "connect", "company": "own", "country": "DE"})
 	r.state("on", "DE", "")
-	if got := r.was(); slices.Contains(got, "let") {
-		t.Fatalf("the internet was let through on the way to another country: %v", got)
+	want = []string{"find vpn.example", "state opening", "outside", "state on"}
+	if got := r.was(); !slices.Equal(got, want) { // the network the tablet's apps see stays as it is
+		t.Fatalf("on the way to another country, Android was asked %v, not %v", got, want)
 	}
-	if got := through(t, "10.77.1.9"); got != fmt.Sprintf("server %d heard 10.77.1.2", s[1].port) {
+	if got := through(t, "198.18.0.9"); got != fmt.Sprintf("server %d heard 10.77.1.2", s[1].port) {
 		t.Fatalf("in the other country: %q", got)
 	}
 
@@ -360,12 +388,16 @@ func TestALifeOnATablet(t *testing.T) {
 			t.Fatal("the sockets were not made anew on the other network")
 		}
 	}
-	if got := through(t, "10.77.1.9"); got == "" {
+	if got := through(t, "198.18.0.9"); got == "" {
 		t.Fatal("nothing goes through on the other network")
 	}
 
 	// Android ends the app: another copy of it takes the tunnel up again, and holds everything until it is there
-	r.was()
+	r.mu.Lock()
+	r.dead = true
+	r.mu.Unlock()
+	r.say(map[string]any{"t": "taken"})
+	r.state("off", "", "")
 	r2 := begin(t, dir)
 	at = time.Now()
 	r2.say(map[string]any{"t": "again"})
@@ -373,11 +405,9 @@ func TestALifeOnATablet(t *testing.T) {
 	if got := r2.was(); !slices.Contains(got, "hold") {
 		t.Fatalf("not held: %v", got)
 	}
-	r.say(map[string]any{"t": "taken"}) // the first one is gone
-	r.state("off", "", "")
 	r2.state("on", "DE", "")
 	t.Log("taken up again in ", time.Since(at).Round(time.Millisecond))
-	if got := through(t, "10.77.1.9"); got == "" {
+	if got := through(t, "198.18.0.9"); got == "" {
 		t.Fatal("nothing goes through after it was taken up again")
 	}
 
@@ -388,8 +418,8 @@ func TestALifeOnATablet(t *testing.T) {
 	if got := r2.was(); !slices.Contains(got, "let") || got[len(got)-1] != "state off" {
 		t.Fatalf("not let go: %v", got)
 	}
-	if got := through(t, "10.77.1.9"); got != "" {
-		t.Fatalf("the tunnel is still open: %q", got)
+	if _, err := net.InterfaceByName("itertest"); err == nil {
+		t.Fatal("the network still stands")
 	}
 
 	r2.say(map[string]any{"t": "always"})
@@ -479,49 +509,25 @@ func TestAndroidThatIsSlow(t *testing.T) {
 }
 
 func TestRoutes(t *testing.T) {
-	p := func(s ...string) []netip.Prefix {
-		var out []netip.Prefix
-		for _, x := range s {
-			out = append(out, netip.MustParsePrefix(x))
-		}
-		return out
-	}
-	names := []netip.Addr{netip.MustParseAddr("10.2.0.1"), netip.MustParseAddr("fd00::1")}
-	in := func(list []string, a string) bool {
+	list := routes(front.Names)
+	in := func(a string) bool {
 		for _, r := range list {
-			if netip.MustParsePrefix(r).Contains(netip.MustParseAddr(a)) {
+			if r.Contains(netip.MustParseAddr(a)) {
 				return true
 			}
 		}
 		return false
 	}
-	four := routes(p("10.2.0.2/32"), names)
-	both := routes(p("10.2.0.2/32", "fd00::2/128"), names)
-	t.Log(len(four), "ranges for IPv4,", len(both), "for both")
-	for _, a := range []string{"1.1.1.1", "8.8.8.8", "9.255.255.255", "11.0.0.0", "100.64.0.1", "172.15.255.255", "172.32.0.0", "192.167.255.255", "192.169.0.0", "169.253.255.255", "169.255.0.0", "223.255.255.255", "240.0.0.1", "0.0.0.1", "198.18.0.2", "10.2.0.1"} {
-		if !in(four, a) || !in(both, a) {
+	t.Log(len(list), "ranges")
+	for _, a := range []string{"1.1.1.1", "8.8.8.8", "9.255.255.255", "11.0.0.0", "100.64.0.1", "172.15.255.255", "172.32.0.0", "192.167.255.255", "192.169.0.0", "169.253.255.255", "169.255.0.0", "223.255.255.255", "240.0.0.1", "0.0.0.1",
+		"2606:4700::1111", "2a03::1", "::1:1", "fbff::1", "fec0::1", front.Names[0].String(), front.Names[1].String(), front.Names[2].String()} {
+		if !in(a) {
 			t.Error(a, "goes beside the tunnel")
 		}
 	}
-	for _, a := range []string{"10.0.0.1", "10.2.0.3", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.1.1", "224.0.0.251", "239.255.255.250", "255.255.255.255"} {
-		if in(four, a) || in(both, a) {
+	for _, a := range []string{"10.0.0.1", "10.2.0.3", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.1.1", "224.0.0.251", "239.255.255.250", "255.255.255.255", "fe80::1", "fc00::1", "fd12::1", "ff02::fb"} {
+		if in(a) {
 			t.Error(a, "is at home, and goes into the tunnel")
 		}
-	}
-	for _, a := range []string{"2606:4700::1111", "2a03::1", "::1:1", "fbff::1", "fec0::1", "fd00::1"} {
-		if !in(both, a) {
-			t.Error(a, "goes beside the tunnel")
-		}
-		if in(four, a) {
-			t.Error(a, "is named, though the tunnel has no IPv6")
-		}
-	}
-	for _, a := range []string{"fe80::1", "fc00::1", "fd12::1", "ff02::fb"} {
-		if in(both, a) {
-			t.Error(a, "is at home, and goes into the tunnel")
-		}
-	}
-	if held := routes(nowhere, nobody); !in(held, "198.18.0.2") || !in(held, "1.1.1.1") || in(held, "192.168.1.1") {
-		t.Error("the network that holds everything does not")
 	}
 }

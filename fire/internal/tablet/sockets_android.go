@@ -23,6 +23,9 @@ func sockets(b conn.Bind) []int {
 
 func shut(fd int) { _ = unix.Close(fd) }
 
+// twin is another hold on the same network.
+func twin(fd int) (int, error) { return unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0) }
+
 func fromAndroid(fd int) (tun.Device, error) {
 	t, _, err := tun.CreateUnmonitoredTUNFromFD(fd)
 	return t, err

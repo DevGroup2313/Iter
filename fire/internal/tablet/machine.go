@@ -16,6 +16,7 @@ import (
 	"golang.zx2c4.com/wireguard/tun"
 
 	"iter/internal/brain"
+	"iter/internal/front"
 	"iter/internal/keep"
 	"iter/internal/wgfile"
 )
@@ -32,15 +33,17 @@ type network struct {
 	Always   string `json:"always"` // Android's own word for "always"
 }
 
-// machine is the tablet, for the brain. Android keeps the tunnel's own network standing from the first Hold to the last: while nobody
-// reads from it, whatever goes into it goes nowhere.
+// machine is the tablet, for the brain. One and the same network of Iter's stands on it from the first Hold to the last, whatever
+// country the tunnel leads to (core/internal/front): while nobody reads from it, whatever goes into it goes nowhere.
 type machine struct {
-	t    *Tablet
-	net  network
-	held bool
-	dev  *device.Device
-	bind conn.Bind
-	made func(fd int) (tun.Device, error)
+	t     *Tablet
+	net   network
+	held  bool
+	fd    int // Iter's own hold on that network
+	front *front.Front
+	dev   *device.Device
+	bind  conn.Bind
+	made  func(fd int) (tun.Device, error)
 }
 
 // Now is the time on the wall: the other clock of Android stands still while the tablet sleeps.
@@ -74,25 +77,9 @@ func (m *machine) Find(host string) (string, error) {
 	return six, nil
 }
 
-// the network that stands while there is no tunnel: an address kept for measuring instruments, and a name server that is not there, so
-// that a question for a name goes nowhere either
-var nowhere = []netip.Prefix{netip.MustParsePrefix("198.18.0.1/32")}
-var nobody = []netip.Addr{netip.MustParseAddr("198.18.0.2")}
-
-const smallest = 1280 // the size of a packet that passes everywhere
-
-func shape(own []netip.Prefix, names []netip.Addr, mtu int) map[string]any {
-	if mtu == 0 {
-		mtu = smallest
-	}
-	var a, n []string
-	for _, p := range own {
-		a = append(a, p.String())
-	}
-	for _, x := range names {
-		n = append(n, x.String())
-	}
-	return map[string]any{"addresses": a, "names": n, "routes": routes(own, names), "mtu": mtu}
+// shape is what Android is told of that network.
+func shape() map[string]any {
+	return map[string]any{"addresses": front.Own, "names": front.Names, "routes": routes(front.Names), "mtu": front.MTU}
 }
 
 func (m *machine) Hold(on bool) error {
@@ -100,12 +87,22 @@ func (m *machine) Hold(on bool) error {
 		return nil
 	}
 	if !on { // said even if nothing is held here: Android may still hold what was laid before this process began (Hand.java)
-		m.held = false
+		if m.held {
+			shut(m.fd)
+		}
+		m.held, m.front = false, nil
 		m.t.road.put(map[string]any{"t": "let"})
 		return nil
 	}
-	_, err := m.t.ask(8*time.Second, func(answer) { m.t.later(func() { m.t.road.put(map[string]any{"t": "tidy", "held": m.held}) }) }, "hold", shape(nowhere, nobody, 0))
-	m.held = err == nil
+	a, err := m.t.ask(8*time.Second, func(a answer) {
+		if a.Err == "" {
+			shut(a.Fd)
+		}
+		m.t.later(func() { m.t.road.put(map[string]any{"t": "tidy", "held": m.held}) })
+	}, "hold", shape())
+	if err == nil {
+		m.held, m.fd, m.front = true, a.Fd, front.New()
+	}
 	return err
 }
 
@@ -115,16 +112,14 @@ func (m *machine) Open(file string) error {
 		return err
 	}
 	m.Close()
-	a, err := m.t.ask(8*time.Second, func(a answer) {
-		if a.Err == "" {
-			shut(a.Fd)
-		}
-	}, "open", shape(f.Addresses, f.DNS, f.MTU))
+	if err := m.Hold(true); err != nil {
+		return err
+	}
+	fd, err := twin(m.fd)
 	if err != nil {
 		return err
 	}
-	m.held = true
-	return m.start(a.Fd, f)
+	return m.start(fd, f)
 }
 
 func hexKey(s string) string {
@@ -152,7 +147,7 @@ func (m *machine) start(fd int, f wgfile.File) error {
 		return err
 	}
 	bind := conn.NewStdNetBind()
-	dev := device.NewDevice(t, bind, logger())
+	dev := device.NewDevice(m.front.Tunnel(t, f), bind, logger())
 	// its sockets are taken out of the tunnel before the other end is known: the first greeting must not go into the tunnel itself
 	err = dev.IpcSet("private_key=" + hexKey(f.PrivateKey) + "\n")
 	if err == nil {

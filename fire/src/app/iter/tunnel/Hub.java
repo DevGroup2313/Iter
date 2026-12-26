@@ -49,6 +49,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,9 +64,10 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * Android's half of Iter: it does what the other half (Core) asks of the tablet, and tells it what the tablet has to say.
- * The tunnel's network stands from the first "hold" to "let": while nobody reads from it, what goes into it goes nowhere, and that is
- * the block. Every new one is laid before the old one is taken away, so there is never a moment between two of them; and a second process
- * holds it too (Hand), so that it goes on standing if Android ends this one.
+ * One and the same network of Iter's stands on the tablet from the first "hold" to "let", whatever country the tunnel leads to: while
+ * nobody reads from it, what goes into it goes nowhere, and that is the block. It is never laid anew in between, because Android lets a
+ * few packets of other apps out beside it whenever it is; and a second process holds it too (Hand), so that it goes on standing if
+ * Android ends this one.
  */
 final class Hub {
     static final String TAG = "Iter";
@@ -144,7 +146,7 @@ final class Hub {
             switch (m.optString("t")) {
                 case "page": toPage(m.optJSONObject("m")); break;
                 case "state": main.post(new Runnable() { @Override public void run() { stands(m); } }); break;
-                case "hold": case "open": road.execute(new Runnable() { @Override public void run() { lay(m); } }); break;
+                case "hold": road.execute(new Runnable() { @Override public void run() { lay(m); } }); break;
                 case "outside": road.execute(new Runnable() { @Override public void run() { outside(m); } }); break;
                 case "let": road.execute(new Runnable() { @Override public void run() { lift(); } }); break;
                 case "tidy": if (!m.optBoolean("held")) road.execute(new Runnable() { @Override public void run() { lift(); } }); break;
@@ -198,38 +200,74 @@ final class Hub {
 
     private static int slash(String s) { return s.indexOf('/'); }
 
+    /** Iter's network, for the other half: the one that stands, or a new one if there is none. */
     private void lay(JSONObject m) {
         JSONObject a = word("answer");
-        boolean open = "open".equals(m.optString("t"));
         try {
             main.removeCallbacks(rest);
             Tunnel t = service();
             if (t == null) throw new IOException("the VPN service did not start");
-            VpnService.Builder b = t.new Builder();
-            b.setSession("Iter").setMtu(m.getInt("mtu")).setBlocking(true).setConfigureIntent(window());
-            if (Build.VERSION.SDK_INT >= 29) b.setMetered(false);
-            JSONArray l = m.getJSONArray("addresses");
-            for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addAddress(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
-            l = m.getJSONArray("names");
-            for (int i = 0; i < l.length(); i++) b.addDnsServer(InetAddress.getByName(l.getString(i)));
-            l = m.getJSONArray("routes");
-            for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addRoute(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
-            ParcelFileDescriptor p = b.establish();
-            if (p == null) {                                                     // the person took the permission back in Android's own settings
-                give(word("refused"));
-                throw new IOException("Android does not let Iter open a VPN");
-            }
-            ParcelFileDescriptor was = laid;
-            laid = p;
+            if (laid == null) laid = back(m.getJSONArray("addresses").getString(0));
+            if (laid == null) laid = fresh(t, m);
             share();
-            if (was != null) try { was.close(); } catch (IOException ignored) { }
-            if (open) put(a, "fd", p.dup().detachFd());
+            put(a, "fd", laid.dup().detachFd());
             main.post(new Runnable() { @Override public void run() { seal(); } });
         } catch (Exception e) {
             note("the network was not laid", e);
             put(a, "err", why(e));
         }
         answer(m, a);
+    }
+
+    private ParcelFileDescriptor fresh(Tunnel t, JSONObject m) throws Exception {
+        VpnService.Builder b = t.new Builder();
+        b.setSession("Iter").setMtu(m.getInt("mtu")).setBlocking(true).setConfigureIntent(window());
+        if (Build.VERSION.SDK_INT >= 29) b.setMetered(false);
+        JSONArray l = m.getJSONArray("addresses");
+        for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addAddress(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
+        l = m.getJSONArray("names");
+        for (int i = 0; i < l.length(); i++) b.addDnsServer(InetAddress.getByName(l.getString(i)));
+        l = m.getJSONArray("routes");
+        for (int i = 0; i < l.length(); i++) { String s = l.getString(i); b.addRoute(InetAddress.getByName(s.substring(0, slash(s))), Integer.parseInt(s.substring(slash(s) + 1))); }
+        ParcelFileDescriptor p = b.establish();
+        if (p == null) {                                                         // the person took the permission back in Android's own settings
+            give(word("refused"));
+            throw new IOException("Android does not let Iter open a VPN");
+        }
+        if (loud) Log.d(TAG, "a new network was laid");
+        return p;
+    }
+
+    /** The network that the second hand has gone on holding since Android ended the process before this one, if it still stands. */
+    private ParcelFileDescriptor back(String address) throws Exception {
+        if (hands().isEmpty() || !there(InetAddress.getByName(address.substring(0, slash(address))))) return null;
+        IBinder h = hand(3000);
+        if (h == null) return null;
+        Parcel in = Parcel.obtain(), out = Parcel.obtain();
+        try {
+            h.transact(Hand.GIVE, in, out, 0);
+            out.readException();
+            ParcelFileDescriptor p = out.readInt() == 0 ? null : out.readFileDescriptor();
+            if (loud) Log.d(TAG, "the second hand gave back " + p);
+            return p;
+        } catch (RemoteException | RuntimeException e) {
+            note("the second hand", e);
+            return null;
+        } finally {
+            in.recycle();
+            out.recycle();
+        }
+    }
+
+    /** Whether Android still sends what the apps say into a network with this address. */
+    private boolean there(InetAddress own) {
+        for (Network n : net.getAllNetworks()) {
+            NetworkCapabilities x = net.getNetworkCapabilities(n);
+            LinkProperties l = net.getLinkProperties(n);
+            if (x == null || l == null || !x.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
+            for (LinkAddress a : l.getLinkAddresses()) if (own.equals(a.getAddress())) return true;
+        }
+        return false;
     }
 
     private void lift() {
@@ -242,44 +280,64 @@ final class Hub {
 
     // ---------- the second hand (all of it on the road) ----------
 
-    private IBinder hand;                                                        // the second process, once it is there
-    private boolean sent;                                                      // it was asked for
+    private final Object joint = new Object();
+    private IBinder hand;                                                        // the second process, once it is there (guarded by joint)
+    private boolean sent;                                                        // it was asked for (the same)
     private final IBinder me = new Binder();                                     // by which it hears that this process is gone
     private final ServiceConnection link = new ServiceConnection() {
-        @Override public void onServiceConnected(ComponentName n, final IBinder b) { road.execute(new Runnable() { @Override public void run() { if (sent) { hand = b; share(); } } }); }
-        @Override public void onServiceDisconnected(ComponentName n) { road.execute(new Runnable() { @Override public void run() { hand = null; } }); }   // Android starts it again
+        @Override public void onServiceConnected(ComponentName n, IBinder b) {
+            synchronized (joint) { if (!sent) return; hand = b; joint.notifyAll(); }
+            road.execute(new Runnable() { @Override public void run() { share(); } });
+        }
+        @Override public void onServiceDisconnected(ComponentName n) { synchronized (joint) { hand = null; } }   // Android starts it again
     };
 
-    /** The second hand takes hold of the network that stands now, and lets go of the one before. */
+    /** The second process. If it is not there it is asked for, and waited for so long. */
+    private IBinder hand(long patience) {
+        synchronized (joint) {
+            if (!sent) sent = c.bindService(new Intent(c, Hand.class), link, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
+            try {
+                for (long end = SystemClock.elapsedRealtime() + patience, left; sent && hand == null && (left = end - SystemClock.elapsedRealtime()) > 0; ) joint.wait(left);
+            } catch (InterruptedException ignored) { }
+            return hand;
+        }
+    }
+
+    /** The second hand takes hold of the network that stands. If it is not there yet, it does so when it comes. */
     private void share() {
         ParcelFileDescriptor p = laid;
-        if (p == null) return;
-        if (hand == null) {
-            if (!sent) sent = c.bindService(new Intent(c, Hand.class), link, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
-            return;
-        }
+        IBinder h = p == null ? null : hand(0);
+        if (h == null) return;
         Parcel in = Parcel.obtain(), out = Parcel.obtain();
         try {
             in.writeStrongBinder(me);
             in.writeFileDescriptor(p.getFileDescriptor());
-            hand.transact(Hand.HOLD, in, out, 0);
+            h.transact(Hand.HOLD, in, out, 0);
             out.readException();
         } catch (RemoteException | RuntimeException e) {
             note("the second hand", e);
-            hand = null;
+            synchronized (joint) { if (hand == h) hand = null; }
         } finally {
             in.recycle();
             out.recycle();
         }
     }
 
+    private List<Integer> hands() {
+        List<Integer> out = new ArrayList<>();
+        List<ActivityManager.RunningAppProcessInfo> l = ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo i : l) if (i.processName.endsWith(":hand")) out.add(i.pid);
+        return out;
+    }
+
     /** The second hand lets go: its process ends, also one that was left from before this one began. */
     private void release() {
-        if (sent) try { c.unbindService(link); } catch (RuntimeException e) { note("the second hand", e); }
-        sent = false;
-        hand = null;
-        List<ActivityManager.RunningAppProcessInfo> l = ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses();
-        if (l != null) for (ActivityManager.RunningAppProcessInfo i : l) if (i.processName.endsWith(":hand")) Process.killProcess(i.pid);
+        synchronized (joint) {
+            if (sent) try { c.unbindService(link); } catch (RuntimeException e) { note("the second hand", e); }
+            sent = false;
+            hand = null;
+        }
+        for (int pid : hands()) Process.killProcess(pid);
     }
 
     private void outside(JSONObject m) {

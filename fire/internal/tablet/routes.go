@@ -33,29 +33,11 @@ func without(all netip.Prefix, holes []netip.Prefix) []netip.Prefix {
 	return append(without(low, holes), without(netip.PrefixFrom(high, low.Bits()), holes)...)
 }
 
-// routes is what goes into the tunnel: everything but the home network, and the name servers whatever their address is. A kind of
-// address the tunnel has none of (IPv6, most often) is not named here: Android then lets nothing of that kind out at all.
-func routes(own []netip.Prefix, names []netip.Addr) []string {
-	var four, six bool
-	for _, p := range own {
-		four, six = four || p.Addr().Is4(), six || p.Addr().Is6()
-	}
-	var out []string
-	put := func(l ...netip.Prefix) {
-		for _, p := range l {
-			out = append(out, p.String())
-		}
-	}
-	if four {
-		put(without(netip.MustParsePrefix("0.0.0.0/0"), home)...)
-	}
-	if six {
-		put(without(netip.MustParsePrefix("::/0"), home)...)
-	}
+// routes is what goes into the tunnel: everything but the home network, and the name servers whatever their address is.
+func routes(names []netip.Addr) []netip.Prefix {
+	out := append(without(netip.MustParsePrefix("0.0.0.0/0"), home), without(netip.MustParsePrefix("::/0"), home)...)
 	for _, a := range names {
-		if a.Is4() && four || a.Is6() && six {
-			put(netip.PrefixFrom(a, a.BitLen()))
-		}
+		out = append(out, netip.PrefixFrom(a, a.BitLen()))
 	}
 	return out
 }

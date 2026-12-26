@@ -14,12 +14,12 @@ import android.os.RemoteException;
 import java.io.IOException;
 
 /**
- * A second, very small process of Iter's. It holds the tunnel's network too, and does nothing else with it: a network stands for as long
- * as anyone holds it. So if Android ends the first process, or it fails, nothing gets out: this one goes on holding, and has the first one
- * started again, which lays a new network in the place of the old. When Iter is turned off, this process ends (Hub).
+ * A second, very small process of Iter's. It holds Iter's network too, and does nothing else with it: a network stands for as long as
+ * anyone holds it. So if Android ends the first process, or it fails, nothing gets out: this one goes on holding, and has the first one
+ * started again, to which it gives the network back. When Iter is turned off, this process ends (Hub).
  */
 public final class Hand extends Service {
-    static final int HOLD = 1;
+    static final int HOLD = 1, GIVE = 2;
 
     private static ParcelFileDescriptor held;                                    // as long as the process lives, whether or not Android still counts the service
     private static IBinder first;                                                // the first process: Android says when it is gone
@@ -37,6 +37,14 @@ public final class Hand extends Service {
 
     private final Binder door = new Binder() {
         @Override protected boolean onTransact(int code, Parcel in, Parcel out, int flags) throws RemoteException {
+            if (code == GIVE) {
+                synchronized (Hand.class) {
+                    out.writeNoException();
+                    out.writeInt(held == null ? 0 : 1);
+                    if (held != null) out.writeFileDescriptor(held.getFileDescriptor());
+                }
+                return true;
+            }
             if (code != HOLD) return super.onTransact(code, in, out, flags);
             IBinder who = in.readStrongBinder();
             ParcelFileDescriptor now = in.readFileDescriptor(), was;

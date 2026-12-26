@@ -188,7 +188,7 @@ func (t *Tablet) Give(raw []byte) {
 	case "taken": // another VPN took the place of this one, or the person ended it in Android's own settings
 		t.later(func() {
 			t.m.Close()
-			t.m.held = false
+			_ = t.m.Hold(false)
 			if t.b.Status().State != brain.Off {
 				t.b.Off()
 			}
