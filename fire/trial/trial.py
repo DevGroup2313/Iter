@@ -82,7 +82,7 @@ class Trial:
 
     def settings(self):
         if self.page.js("Iter.sheet.now()") != "settings":
-            self.key(".top .capsule > .key:last-child")
+            self.key(".top .capsule > .key:nth-child(5)")   # Settings, the fifth round key, as tests/t_keys.js finds it (from build 3 the Author Studio's key stands after it)
             until(lambda: self.page.js("Iter.sheet.now()") == "settings", 5)
             time.sleep(.5)
 
