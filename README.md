@@ -46,6 +46,28 @@ files and speaks with the page is one and the same on every device (`core`). The
 - Soft mechanical clicks, silent under Calm.
 - Eight languages: English, French, Haitian Creole, Spanish, Portuguese, Italian, Dutch and German.
 
+## Its own Author Studio (from build 3)
+
+The owner's words (27 December 2026): "I want each app to have their own independant Author Studio that just works and behaves in the same
+manner as the one from the Author Studio", and "I want my apps to not have any dependencies on any other apps, not even the ones that I
+make." Of its preview, by Day and by Night and in French: "Build Iter studio". Iter had no studio before; this one is its own.
+
+- **Its key** is the round key with the pen at the end of the top bar. The studio opens beside the screen, under the top bar.
+- **The page.** Point at a part of the top bar or of the screen and it lifts; press it, and a bar beside it rewrites it, copies, cuts or
+  pastes it, deletes it, moves it, adds your own words after it, or changes its look (its size, weight and alignment, and its colour in
+  Iter's ink, gold, lapis blue or soft ink). A key pressed is chosen, and does not do its own work.
+- **Every language.** The studio speaks Iter's eight languages (`src/words/9-author.txt`). It knows a part by its English words, read
+  through Iter's own words (`I.keys`), so a change holds in every language; a rewriting is shown in the language it was written in, and
+  Iter's own words stand in the others.
+- **Changes** lists every change with its time, each one taken back with one press; **Versions** keeps the studio as it stands, to come
+  back to it (the last twelve).
+- **What it never changes.** The countries, their flags, the globe, the counts, the search and the tunnel's state, and every field.
+- **Data, never code.** A short list kept on this device (`iter_author_v1`), checked field by field, laid on the top bar and the screen
+  as Iter draws them. No markup is ever read from a string, and the page's rules are as strict as before.
+- **Its look.** Iter's own colours, by day and by night. Its keys lie flat at rest, rise under the pointer and sink when pressed; it makes
+  no sound.
+- **Its files.** `src/js/24-author.js`, `src/css/50-author.css` and `src/words/9-author.txt`; its test is `tests/t_studio.js`.
+
 ## Licence
 
 Iter belongs to its owner alone: see `LICENCE.txt`. The work of others that Iter's programs and apps carry is listed, with each

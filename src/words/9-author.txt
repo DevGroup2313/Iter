@@ -1,0 +1,812 @@
+# Iter's own Author Studio (from build 3, 27 December 2026): its words, in the family's order.
+# Most are the words of Phaistos's own studio, in the same eight languages; the rest were written for Iter. Not read by native speakers yet.
+
+[au.1.change]
+en 1 change
+fr 1 changement
+ht 1 chanjman
+es 1 cambio
+pt 1 mudança
+it 1 modifica
+nl 1 wijziging
+de 1 Änderung
+
+[au.a.copy.after.part]
+en A copy after {part}
+fr Une copie après {part}
+ht Yon kopi apre {part}
+es Una copia después de {part}
+pt Uma cópia depois de {part}
+it Una copia dopo {part}
+nl Een kopie na {part}
+de Eine Kopie nach {part}
+
+[au.a.new.look.part]
+en A new look: {part}
+fr Nouvelle apparence : {part}
+ht Nouvo aparans: {part}
+es Nuevo aspecto: {part}
+pt Nova aparência: {part}
+it Nuovo aspetto: {part}
+nl Nieuw uiterlijk: {part}
+de Neues Erscheinungsbild: {part}
+
+[au.add.after]
+en Add after
+fr Ajouter après
+ht Ajoute apre
+es Añadir después
+pt Acrescentar depois
+it Aggiungi dopo
+nl Erachter toevoegen
+de Danach einfügen
+
+[au.around.it]
+en Around it
+fr Autour
+ht Sa ki antoure l
+es Alrededor
+pt Em volta
+it Intorno
+nl Eromheen
+de Darum herum
+
+[au.as.built]
+en As built
+fr D'origine
+ht Jan li te ye
+es Original
+pt Original
+it Originale
+nl Origineel
+de Original
+
+[au.author.studio]
+en Author Studio
+fr Atelier de l'auteur
+ht Atelye otè a
+es Estudio de autor
+pt Estúdio de autor
+it Studio d'autore
+nl Auteursstudio
+de Autorenstudio
+
+[au.author.studio.change.iter]
+en Author Studio: change Iter's own words and look
+fr Atelier de l'auteur : changer les mots et l'apparence d'Iter
+ht Atelye otè a: chanje mo ak aparans Iter
+es Estudio de autor: cambiar las palabras y el aspecto de Iter
+pt Estúdio de autor: mudar as palavras e a aparência do Iter
+it Studio d'autore: cambiare le parole e l'aspetto di Iter
+nl Auteursstudio: de woorden en het uiterlijk van Iter veranderen
+de Autorenstudio: Iters eigene Worte und sein Erscheinungsbild ändern
+
+[au.before.coming.back]
+en Before coming back
+fr Avant le retour
+ht Anvan retou a
+es Antes de volver
+pt Antes de voltar
+it Prima di tornare
+nl Voor het teruggaan
+de Vor der Rückkehr
+
+[au.bring.back]
+en Bring back
+fr Remettre
+ht Remete
+es Devolver
+pt Trazer de volta
+it Rimetti
+nl Terugzetten
+de Zurückholen
+
+[au.card]
+en Card
+fr Carte
+ht Kat
+es Tarjeta
+pt Cartão
+it Scheda
+nl Kaart
+de Karte
+
+[au.centre]
+en Centre
+fr Centre
+ht Mitan
+es Centro
+pt Centro
+it Centro
+nl Midden
+de Mitte
+
+[au.change.this.part]
+en Change this part
+fr Changer cette partie
+ht Chanje pati sa a
+es Cambiar esta parte
+pt Mudar esta parte
+it Cambia questa parte
+nl Dit deel veranderen
+de Diesen Teil ändern
+
+[au.changes]
+en Changes
+fr Modifications
+ht Chanjman
+es Cambios
+pt Mudanças
+it Modifiche
+nl Wijzigingen
+de Änderungen
+
+[au.choose.the.part.around]
+en Choose the part around this one
+fr Choisir la partie qui entoure celle-ci
+ht Chwazi pati ki antoure sa a
+es Elegir la parte que rodea a esta
+pt Escolher a parte que envolve esta
+it Scegli la parte che contiene questa
+nl Het deel kiezen dat dit omvat
+de Den Teil wählen, der diesen umgibt
+
+[au.choose.the.words.themselves]
+en Choose the words themselves to rewrite them.
+fr Choisissez les mots eux-mêmes pour les réécrire.
+ht Chwazi mo yo menm pou reekri yo.
+es Elige las propias palabras para reescribirlas.
+pt Escolha as próprias palavras para reescrevê-las.
+it Scegli le parole stesse per riscriverle.
+nl Kies de woorden zelf om ze te herschrijven.
+de Wähle die Wörter selbst, um sie neu zu schreiben.
+
+[au.come.back.to.it]
+en Come back to it
+fr Y revenir
+ht Retounen ladan l
+es Volver a ella
+pt Voltar a ela
+it Tornarci
+nl Ernaar teruggaan
+de Dorthin zurückkehren
+
+[au.copied.choose.a.part]
+en Copied. Choose a part, then press Paste to place the copy after it.
+fr Copié. Choisissez une partie, puis appuyez sur Coller pour placer la copie après elle.
+ht Kopye. Chwazi yon pati, epi peze Kole pou mete kopi a apre l.
+es Copiado. Elige una parte y pulsa Pegar para poner la copia después de ella.
+pt Copiado. Escolha uma parte e pressione Colar para colocar a cópia depois dela.
+it Copiato. Scegli una parte, poi premi Incolla per mettere la copia dopo di essa.
+nl Gekopieerd. Kies een deel en druk op Plakken om de kopie erachter te zetten.
+de Kopiert. Wähle einen Teil und drücke Einfügen, um die Kopie dahinter zu setzen.
+
+[au.copy]
+en Copy
+fr Copier
+ht Kopye
+es Copiar
+pt Copiar
+it Copia
+nl Kopiëren
+de Kopieren
+
+[au.copy.or.cut.a]
+en Copy or cut a part first.
+fr Copiez ou coupez d'abord une partie.
+ht Kopye oswa koupe yon pati anvan.
+es Primero copia o corta una parte.
+pt Primeiro copie ou recorte uma parte.
+it Prima copia o taglia una parte.
+nl Kopieer of knip eerst een deel.
+de Kopiere oder schneide zuerst einen Teil aus.
+
+[au.cut]
+en Cut
+fr Couper
+ht Koupe
+es Cortar
+pt Recortar
+it Taglia
+nl Knippen
+de Ausschneiden
+
+[au.cut.choose.a.part]
+en Cut. Choose a part, then press Paste to place it after.
+fr Coupé. Choisissez une partie, puis appuyez sur Coller pour la placer après.
+ht Koupe. Chwazi yon pati, epi peze Kole pou mete l apre.
+es Cortado. Elige una parte y pulsa Pegar para ponerla después.
+pt Recortado. Escolha uma parte e pressione Colar para colocá-la depois.
+it Tagliato. Scegli una parte, poi premi Incolla per metterla dopo.
+nl Geknipt. Kies een deel en druk op Plakken om het erachter te zetten.
+de Ausgeschnitten. Wähle einen Teil und drücke Einfügen, um ihn dahinter zu setzen.
+
+[au.delete]
+en Delete
+fr Supprimer
+ht Efase
+es Eliminar
+pt Excluir
+it Elimina
+nl Verwijderen
+de Löschen
+
+[au.deleted.part]
+en Deleted: {part}
+fr Suppression : {part}
+ht Efase: {part}
+es Eliminado: {part}
+pt Excluído: {part}
+it Eliminato: {part}
+nl Verwijderd: {part}
+de Gelöscht: {part}
+
+[au.done]
+en Done
+fr Terminé
+ht Fini
+es Hecho
+pt Concluído
+it Fatto
+nl Klaar
+de Fertig
+
+[au.every.change.made.on]
+en Every change made on the page, newest first. Each can be taken back.
+fr Chaque changement fait sur la page, le plus récent d'abord. Chacun peut être repris.
+ht Chak chanjman ki fèt sou paj la, sa ki pi nouvo an premye. Ou ka retire chak.
+es Cada cambio hecho en la página, el más reciente primero. Cada uno puede retirarse.
+pt Cada mudança feita na página, a mais recente primeiro. Cada uma pode ser retirada.
+it Ogni modifica fatta sulla pagina, la più recente prima. Ognuna si può riprendere.
+nl Elke wijziging op de pagina, de nieuwste eerst. Elke wijziging kan worden teruggenomen.
+de Jede Änderung auf der Seite, die neueste zuerst. Jede lässt sich zurücknehmen.
+
+[au.gold]
+en Gold
+fr Or
+ht Lò
+es Oro
+pt Ouro
+it Oro
+nl Goud
+de Gold
+
+[au.heading]
+en Heading
+fr Titre
+ht Tit
+es Título
+pt Título
+it Titolo
+nl Kop
+de Überschrift
+
+[au.ink]
+en Ink
+fr Encre
+ht Lank
+es Tinta
+pt Tinta
+it Inchiostro
+nl Inkt
+de Tinte
+
+[au.keep.the.studio.as]
+en Keep the studio as it stands, to come back to it later. Iter keeps the last twelve.
+fr Gardez l'atelier tel qu'il est, pour y revenir plus tard. Iter garde les douze derniers.
+ht Kenbe atelye a jan l ye a, pou retounen ladan l pita. Iter kenbe douz dènye yo.
+es Guarda el estudio tal como está, para volver a él más tarde. Iter guarda los doce últimos.
+pt Guarde o estúdio como está, para voltar a ele mais tarde. O Iter guarda os doze últimos.
+it Conserva lo studio così com'è, per tornarci più tardi. Iter conserva gli ultimi dodici.
+nl Bewaar de studio zoals hij nu is, om er later naar terug te gaan. Iter bewaart de laatste twaalf.
+de Bewahre das Studio so, wie es ist, um später dorthin zurückzukehren. Iter bewahrt die letzten zwölf.
+
+[au.keep.this.version]
+en Keep this version
+fr Garder cette version
+ht Kenbe vèsyon sa a
+es Guardar esta versión
+pt Guardar esta versão
+it Conserva questa versione
+nl Deze versie bewaren
+de Diese Version bewahren
+
+[au.kept.on.this.device]
+en Kept on this device.
+fr Gardé sur cet appareil.
+ht Kenbe sou aparèy sa a.
+es Guardado en este dispositivo.
+pt Guardado neste dispositivo.
+it Conservato su questo dispositivo.
+nl Bewaard op dit apparaat.
+de Auf diesem Gerät bewahrt.
+
+[au.key]
+en Key
+fr Touche
+ht Bouton
+es Tecla
+pt Tecla
+it Tasto
+nl Knop
+de Taste
+
+[au.lapis.blue]
+en Lapis blue
+fr Bleu lapis
+ht Ble lapis
+es Azul lapislázuli
+pt Azul-lápis
+it Blu lapislazzuli
+nl Lapisblauw
+de Lapisblau
+
+[au.left]
+en Left
+fr Gauche
+ht Goch
+es Izquierda
+pt Esquerda
+it Sinistra
+nl Links
+de Links
+
+[au.line]
+en Line
+fr Ligne
+ht Liy
+es Línea
+pt Linha
+it Riga
+nl Regel
+de Zeile
+
+[au.look]
+en Look
+fr Apparence
+ht Aparans
+es Aspecto
+pt Aparência
+it Aspetto
+nl Uiterlijk
+de Erscheinungsbild
+
+[au.move.down]
+en Move down
+fr Descendre
+ht Desann
+es Bajar
+pt Descer
+it Sposta giù
+nl Omlaag
+de Nach unten
+
+[au.move.up]
+en Move up
+fr Monter
+ht Monte
+es Subir
+pt Subir
+it Sposta su
+nl Omhoog
+de Nach oben
+
+[au.moved.down.part]
+en Moved down: {part}
+fr Déplacement vers le bas : {part}
+ht Desann: {part}
+es Hacia abajo: {part}
+pt Para baixo: {part}
+it Spostato giù: {part}
+nl Omlaag gezet: {part}
+de Nach unten verschoben: {part}
+
+[au.moved.up.part]
+en Moved up: {part}
+fr Déplacement vers le haut : {part}
+ht Monte: {part}
+es Hacia arriba: {part}
+pt Para cima: {part}
+it Spostato su: {part}
+nl Omhoog gezet: {part}
+de Nach oben verschoben: {part}
+
+[au.n.changes]
+en {n} changes
+fr {n} changements
+ht {n} chanjman
+es {n} cambios
+pt {n} mudanças
+it {n} modifiche
+nl {n} wijzigingen
+de {n} Änderungen
+
+[au.no.change.yet.iter]
+en No change yet: Iter is as it was built.
+fr Aucun changement pour l'instant : Iter est tel qu'il a été construit.
+ht Pa gen chanjman ankò: Iter jan li te bati a.
+es Aún no hay cambios: Iter está como fue construido.
+pt Ainda não há mudanças: o Iter está como foi construído.
+it Ancora nessuna modifica: Iter è come è stato costruito.
+nl Nog geen wijziging: Iter is zoals het gebouwd is.
+de Noch keine Änderung: Iter ist, wie es gebaut wurde.
+
+[au.no.version.kept.yet]
+en No version kept yet.
+fr Aucune version gardée pour l'instant.
+ht Poko gen vèsyon ki kenbe.
+es Todavía no hay ninguna versión guardada.
+pt Ainda não há versão guardada.
+it Ancora nessuna versione conservata.
+nl Nog geen versie bewaard.
+de Noch keine Version bewahrt.
+
+[au.nothing.to.undo]
+en Nothing to undo.
+fr Rien à annuler.
+ht Pa gen anyen pou defèt.
+es No hay nada que deshacer.
+pt Não há nada para desfazer.
+it Niente da annullare.
+nl Er is niets om ongedaan te maken.
+de Nichts rückgängig zu machen.
+
+[au.paragraph]
+en Paragraph
+fr Paragraphe
+ht Paragraf
+es Párrafo
+pt Parágrafo
+it Paragrafo
+nl Alinea
+de Absatz
+
+[au.part]
+en Part
+fr Partie
+ht Pati
+es Parte
+pt Parte
+it Parte
+nl Deel
+de Teil
+
+[au.parts.of.the.screen]
+en Parts of the screen
+fr Parties de l'écran
+ht Pati nan ekran an
+es Partes de la pantalla
+pt Partes da tela
+it Parti dello schermo
+nl Delen van het scherm
+de Teile des Bildschirms
+
+[au.parts.of.the.top]
+en Parts of the top bar
+fr Parties de la barre du haut
+ht Pati nan ba anwo a
+es Partes de la barra superior
+pt Partes da barra superior
+it Parti della barra in alto
+nl Delen van de bovenbalk
+de Teile der oberen Leiste
+
+[au.paste]
+en Paste
+fr Coller
+ht Kole
+es Pegar
+pt Colar
+it Incolla
+nl Plakken
+de Einfügen
+
+[au.picture]
+en Picture
+fr Image
+ht Imaj
+es Imagen
+pt Imagem
+it Immagine
+nl Afbeelding
+de Bild
+
+[au.point.at.a.part]
+en Point at a part to lift it; press it to choose it. The bar beside it holds every change.
+fr Pointez une partie pour la soulever ; appuyez dessus pour la choisir. La barre à côté porte chaque changement.
+ht Montre yon pati pou leve l; peze l pou chwazi l. Ba bò kote l la gen chak chanjman.
+es Señala una parte para elevarla; púlsala para elegirla. La barra a su lado reúne cada cambio.
+pt Aponte para uma parte para elevá-la; pressione-a para escolhê-la. A barra ao lado reúne cada mudança.
+it Indica una parte per sollevarla; premila per sceglierla. La barra accanto raccoglie ogni modifica.
+nl Wijs een deel aan om het op te tillen; druk erop om het te kiezen. De balk ernaast bevat elke wijziging.
+de Zeige auf einen Teil, um ihn anzuheben; drücke ihn, um ihn zu wählen. Die Leiste daneben hält jede Änderung bereit.
+
+[au.remove]
+en Remove
+fr Retirer
+ht Retire
+es Quitar
+pt Remover
+it Rimuovi
+nl Verwijderen
+de Entfernen
+
+[au.rewrite]
+en Rewrite
+fr Réécrire
+ht Reekri
+es Reescribir
+pt Reescrever
+it Riscrivi
+nl Herschrijven
+de Neu schreiben
+
+[au.rewritten.part]
+en Rewritten: {part}
+fr Réécriture : {part}
+ht Reekri: {part}
+es Reescrito: {part}
+pt Reescrito: {part}
+it Riscritto: {part}
+nl Herschreven: {part}
+de Neu geschrieben: {part}
+
+[au.right]
+en Right
+fr Droite
+ht Dwat
+es Derecha
+pt Direita
+it Destra
+nl Rechts
+de Rechts
+
+[au.section]
+en Section
+fr Section
+ht Seksyon
+es Sección
+pt Seção
+it Sezione
+nl Sectie
+de Abschnitt
+
+[au.soft.ink]
+en Soft ink
+fr Encre douce
+ht Lank dous
+es Tinta suave
+pt Tinta suave
+it Inchiostro tenue
+nl Zachte inkt
+de Sanfte Tinte
+
+[au.take.back]
+en Take back
+fr Reprendre
+ht Retire
+es Retirar
+pt Retirar
+it Riprendi
+nl Terugnemen
+de Zurücknehmen
+
+[au.take.back.every.change]
+en Take back every change
+fr Tout reprendre
+ht Retire tout
+es Retirar todos los cambios
+pt Retirar todas as mudanças
+it Riprendi tutte le modifiche
+nl Alle wijzigingen terugnemen
+de Alle Änderungen zurücknehmen
+
+[au.take.back.every.change.3]
+en Take back every change? Iter goes back to how it was built.
+fr Reprendre tous les changements ? Iter redevient tel qu'il a été construit.
+ht Retire tout chanjman yo? Iter tounen jan li te bati a.
+es ¿Retirar todos los cambios? Iter vuelve a estar como fue construido.
+pt Retirar todas as mudanças? O Iter volta a ser como foi construído.
+it Annullare ogni modifica? Iter torna com'era quando è stato costruito.
+nl Elke wijziging terugnemen? Iter wordt weer zoals het gebouwd is.
+de Jede Änderung zurücknehmen? Iter wird wieder, wie es gebaut wurde.
+
+[au.taken.back]
+en Taken back.
+fr Repris.
+ht Retire.
+es Retirado.
+pt Retirado.
+it Ripreso.
+nl Teruggenomen.
+de Zurückgenommen.
+
+[au.the.countries.the.tunnel]
+en The countries, the tunnel's state and every reading of the moment stay as they are.
+fr Les pays, l'état du tunnel et chaque mesure du moment restent tels quels.
+ht Peyi yo, eta tinèl la ak chak enfòmasyon moman an rete jan yo ye.
+es Los países, el estado del túnel y cada dato del momento quedan como están.
+pt Os países, o estado do túnel e cada informação do momento ficam como estão.
+it I paesi, lo stato del tunnel e ogni dato del momento restano come sono.
+nl De landen, de staat van de tunnel en elke meting van het moment blijven zoals ze zijn.
+de Die Länder, der Zustand des Tunnels und jede Angabe des Augenblicks bleiben, wie sie sind.
+
+[au.the.last.change.is]
+en The last change is taken back.
+fr Le dernier changement est repris.
+ht Dènye chanjman an retire.
+es El último cambio se ha retirado.
+pt A última mudança foi retirada.
+it L'ultima modifica è stata ripresa.
+nl De laatste wijziging is teruggenomen.
+de Die letzte Änderung ist zurückgenommen.
+
+[au.the.page]
+en The page
+fr La page
+ht Paj la
+es La página
+pt A página
+it La pagina
+nl De pagina
+de Die Seite
+
+[au.the.page.holds.n]
+en The page holds {n} changes, its most. Take some back to make more.
+fr La page garde {n} changements, son maximum. Reprenez-en pour en faire d'autres.
+ht Paj la kenbe {n} chanjman, se maksimòm li. Retire kèk pou fè lòt.
+es La página guarda {n} cambios, su máximo. Retira algunos para hacer más.
+pt A página guarda {n} mudanças, o seu máximo. Retire algumas para fazer mais.
+it La pagina conserva {n} modifiche, il suo massimo. Riprendine alcune per farne altre.
+nl De pagina bewaart {n} wijzigingen, het hoogste aantal. Neem er enkele terug om meer te maken.
+de Die Seite hält {n} Änderungen, ihr Höchstmaß. Nimm einige zurück, um weitere zu machen.
+
+[au.the.screen]
+en The screen
+fr L'écran
+ht Ekran an
+es La pantalla
+pt A tela
+it Lo schermo
+nl Het scherm
+de Der Bildschirm
+
+[au.the.studio.cannot.change]
+en The studio cannot change this part.
+fr L'atelier ne peut pas changer cette partie.
+ht Atelye a pa ka chanje pati sa a.
+es El estudio no puede cambiar esta parte.
+pt O estúdio não pode mudar esta parte.
+it Lo studio non può cambiare questa parte.
+nl De studio kan dit deel niet veranderen.
+de Das Studio kann diesen Teil nicht ändern.
+
+[au.the.studio.is.as]
+en The studio is as it was in that version.
+fr L'atelier est tel qu'il était dans cette version.
+ht Atelye a jan l te ye nan vèsyon sa a.
+es El estudio está como estaba en esa versión.
+pt O estúdio está como estava nessa versão.
+it Lo studio è com'era in quella versione.
+nl De studio is zoals hij in die versie was.
+de Das Studio ist so, wie es in dieser Version war.
+
+[au.the.top.bar]
+en The top bar
+fr La barre du haut
+ht Ba anwo a
+es La barra superior
+pt A barra superior
+it La barra in alto
+nl De bovenbalk
+de Die obere Leiste
+
+[au.these.words.come.from]
+en These words come from the moment, so the studio leaves them as they are. Iter's own words can be rewritten.
+fr Ces mots viennent du moment, alors l'atelier les laisse tels quels. Les mots d'Iter peuvent être réécrits.
+ht Mo sa yo soti nan moman an, kidonk atelye a kite yo jan yo ye. Mo pa Iter yo ka reekri.
+es Estas palabras vienen del momento, así que el estudio las deja como están. Las palabras propias de Iter pueden reescribirse.
+pt Estas palavras vêm do momento, por isso o estúdio as deixa como estão. As palavras do próprio Iter podem ser reescritas.
+it Queste parole vengono dal momento, quindi lo studio le lascia come sono. Le parole di Iter si possono riscrivere.
+nl Deze woorden komen van het moment, dus laat de studio ze zoals ze zijn. Iters eigen woorden kun je herschrijven.
+de Diese Worte stammen aus dem Augenblick, deshalb lässt das Studio sie, wie sie sind. Iters eigene Worte lassen sich neu schreiben.
+
+[au.this.device.would.not]
+en This device would not keep the change.
+fr Cet appareil n'a pas pu garder le changement.
+ht Aparèy sa a pa t ka kenbe chanjman an.
+es Este dispositivo no pudo guardar el cambio.
+pt Este dispositivo não conseguiu guardar a mudança.
+it Questo dispositivo non ha potuto conservare la modifica.
+nl Dit apparaat kon de wijziging niet bewaren.
+de Dieses Gerät konnte die Änderung nicht bewahren.
+
+[au.this.is.the.largest]
+en This is the largest part here.
+fr C'est la plus grande partie ici.
+ht Sa a se pi gwo pati isit la.
+es Esta es la parte más grande aquí.
+pt Esta é a maior parte aqui.
+it Questa è la parte più grande qui.
+nl Dit is hier het grootste deel.
+de Das ist hier der größte Teil.
+
+[au.this.version.is.kept]
+en This version is kept.
+fr Cette version est gardée.
+ht Vèsyon sa a kenbe.
+es Esta versión está guardada.
+pt Esta versão está guardada.
+it Questa versione è conservata.
+nl Deze versie is bewaard.
+de Diese Version ist bewahrt.
+
+[au.tile]
+en Tile
+fr Tuile
+ht Mozayik
+es Mosaico
+pt Bloco
+it Riquadro
+nl Tegel
+de Kachel
+
+[au.undo]
+en Undo
+fr Annuler
+ht Defèt
+es Deshacer
+pt Desfazer
+it Annulla
+nl Ongedaan maken
+de Rückgängig
+
+[au.undo.the.last.change]
+en Undo the last change
+fr Annuler le dernier changement
+ht Defèt dènye chanjman an
+es Deshacer el último cambio
+pt Desfazer a última mudança
+it Annulla l'ultima modifica
+nl De laatste wijziging ongedaan maken
+de Letzte Änderung rückgängig machen
+
+[au.versions]
+en Versions
+fr Versions
+ht Vèsyon
+es Versiones
+pt Versões
+it Versioni
+nl Versies
+de Versionen
+
+[au.write.your.words.then]
+en Write your words, then press Enter
+fr Écrivez vos mots, puis appuyez sur Entrée
+ht Ekri mo pa w yo, epi peze Antre
+es Escribe tus palabras y pulsa Intro
+pt Escreva suas palavras e pressione Enter
+it Scrivi le tue parole, poi premi Invio
+nl Schrijf je woorden en druk op Enter
+de Schreibe deine Worte und drücke die Eingabetaste
+
+[au.your.words]
+en Your words
+fr Vos mots
+ht Mo ou yo
+es Tus palabras
+pt Suas palavras
+it Le tue parole
+nl Je woorden
+de Deine Worte
+
+[au.your.words.after.part]
+en Your words after {part}
+fr Vos mots après {part}
+ht Mo pa w apre {part}
+es Tus palabras después de {part}
+pt Suas palavras depois de {part}
+it Le tue parole dopo {part}
+nl Je woorden na {part}
+de Deine Worte nach {part}

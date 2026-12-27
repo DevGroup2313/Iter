@@ -19,6 +19,8 @@
   I.htmlLang = function (l) { l = l || I.lang; return PAGE[l] || l; };
   I.locale = function (l) { l = l || I.lang; var d = String(navigator.language || ""); return l === "ht" ? "fr" : d.toLowerCase().slice(0, 2) === l ? d : (PAGE[l] || l); };
   I.has = function (k) { return Array.isArray(W[k]); };
+  /* every line's name: the Author Studio reads a part's English through it, so a change holds in every language */
+  I.keys = function () { return Object.keys(W); };
   /* t("st.since", {time: "14:05"}) */
   I.t = function (k, x, l) {
     var r = W[k], w = r ? r[LANGS.indexOf(l || I.lang)] || r[0] : k;

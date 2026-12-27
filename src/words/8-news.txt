@@ -1,5 +1,15 @@
 # What each build brought, as About tells it under What's new. src/news.json says which lines belong to which build.
 
+[news.3.studio]
+en Iter has its own Author Studio, from its round key at the end of the top bar: change the words, the place or the look of any part of Iter, take any change back and keep versions. A change holds in every language; the countries and the tunnel's state are never changed by it.
+fr Iter a son propre atelier de l'auteur, par sa touche ronde au bout de la barre du haut : changez les mots, la place ou l'apparence de n'importe quelle partie d'Iter, reprenez n'importe quel changement et gardez des versions. Un changement vaut dans chaque langue ; les pays et l'état du tunnel ne sont jamais changés par lui.
+ht Iter gen pwòp atelye otè pa l, nan bouton won ki nan bout ba anwo a: chanje mo, plas oswa aparans nenpòt pati nan Iter, retire nenpòt chanjman epi kenbe vèsyon. Yon chanjman kenbe nan chak lang; li pa janm chanje peyi yo ni eta tinèl la.
+es Iter tiene su propio estudio de autor, desde su tecla redonda al final de la barra superior: cambia las palabras, el lugar o el aspecto de cualquier parte de Iter, retira cualquier cambio y guarda versiones. Un cambio vale en todos los idiomas; nunca cambia los países ni el estado del túnel.
+pt O Iter tem seu próprio estúdio de autor, pela tecla redonda no fim da barra superior: mude as palavras, o lugar ou a aparência de qualquer parte do Iter, retire qualquer mudança e guarde versões. Uma mudança vale em todos os idiomas; ele nunca muda os países nem o estado do túnel.
+it Iter ha il suo studio d'autore, dal tasto rotondo in fondo alla barra in alto: cambia le parole, il posto o l'aspetto di qualsiasi parte di Iter, annulla qualsiasi modifica e conserva delle versioni. Una modifica vale in ogni lingua; non cambia mai i paesi né lo stato del tunnel.
+nl Iter heeft een eigen auteursstudio, via de ronde knop aan het eind van de bovenbalk: verander de woorden, de plaats of het uiterlijk van elk deel van Iter, neem elke wijziging terug en bewaar versies. Een wijziging geldt in elke taal; de landen en de staat van de tunnel veranderen er nooit door.
+de Iter hat ein eigenes Autorenstudio, über seine runde Taste am Ende der oberen Leiste: Ändere die Worte, den Platz oder das Aussehen jedes Teils von Iter, nimm jede Änderung zurück und bewahre Versionen. Eine Änderung gilt in jeder Sprache; die Länder und der Zustand des Tunnels werden nie von ihm geändert.
+
 [news.2.block]
 en On Windows the block is stricter: when the tunnel is lost or still opening, nothing leaves for the internet, not even from programs that were connected before Iter.
 fr Sous Windows, le blocage est plus strict : quand le tunnel est perdu ou pas encore ouvert, rien ne sort vers Internet, pas même depuis des programmes connectés avant Iter.

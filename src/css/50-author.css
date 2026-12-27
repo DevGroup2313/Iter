@@ -1,0 +1,118 @@
+/* ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+   Iter's own Author Studio (from build 3): its panel, the lift, the chosen ring, the bar and the look panel, in Iter's own colours, each look
+   its own: by day Iter's pale lavender ground, white panels, deep ink and lapis, with a deep gold for words; by night its ink-violet
+   panels, warm light ink, the pale lapis and the night's gold. Flat at rest, raised under the pointer, sunk when pressed; no tint under
+   the pointer; no flex gap (older browsers). */
+:root { --itau-w: 320px; --itau-ink: var(--ink, #20284e); --itau-ink2: var(--ink2, #575d86); --itau-ink3: var(--ink2, #575d86); --itau-line: var(--hair, rgba(38,48,116,.13));
+  --itau-card: var(--A, #ffffff); --itau-gold: #8a6a2c; --itau-lapis: var(--lap, #2c4a99); --itau-soft: var(--ink2, #575d86); --itau-ring: var(--goldlo, #ab9061);
+  --itau-lift: var(--focus, rgba(65,99,185,.55)); --itau-blue: var(--lap, #2c4a99); --itau-hover: var(--A, #ffffff);
+  --itau-pop: inset 0 1px 0 var(--hi), 0 0 0 1px var(--hair), 0 2px 0 var(--edge), 0 6px 12px var(--a2); --itau-sink: inset 0 2px 5px var(--wellsh, rgba(40,48,120,.2));
+  --itau-shade: 0 1px 0 var(--edge, rgba(58,66,140,.24)), 0 12px 30px var(--a1, rgba(36,44,116,.13)); --itau-bad: var(--alert, #9b3f4c); }
+:root[data-look="night"] { --itau-gold: var(--gold, #d3bb8b); --itau-ring: var(--gold, #d3bb8b); }
+
+/* the screen makes way for the panel, which stands under Iter's top bar */
+html.it-au-on main.home { margin-right: calc(var(--itau-w) + 24px); }
+
+/* a part under the pointer lifts; the part chosen wears the gold ring; a part deleted is gone */
+html.it-au-on header.top .it-au-up, html.it-au-on main.home .it-au-up { outline: 2px solid var(--itau-lift); outline-offset: 3px; border-radius: 8px; cursor: pointer;
+  box-shadow: 0 10px 24px var(--a1), 0 2px 6px var(--a2); transform: translateY(-2px); transition: transform .12s ease, box-shadow .12s ease; }
+html.it-au-on header.top .it-au-up:active, html.it-au-on main.home .it-au-up:active { transform: translateY(1px); box-shadow: var(--itau-sink); transition-duration: .05s; }
+:root[data-look="night"].it-au-on header.top .it-au-up, :root[data-look="night"].it-au-on main.home .it-au-up { box-shadow: 0 12px 28px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .45); }
+:root[data-look="night"].it-au-on header.top .it-au-up:active, :root[data-look="night"].it-au-on main.home .it-au-up:active { box-shadow: inset 0 2px 7px rgba(0, 0, 0, .65); }
+html.it-au-on header.top .it-au-ch, html.it-au-on main.home .it-au-ch { outline: 2px solid var(--itau-ring); outline-offset: 3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { html.it-au-on header.top .it-au-up, html.it-au-on main.home .it-au-up, html.it-au-on header.top .it-au-up:active, html.it-au-on main.home .it-au-up:active { transform: none; transition: none; } }
+[data-it-hidden] { display: none !important; }
+.it-au-was { display: none !important; }
+
+/* the owner's own words, a copy, and words being written */
+.it-au-add { margin: .5em 0; color: var(--itau-ink2); line-height: 1.55; white-space: pre-wrap; }
+.it-au-inert { display: inline-block; pointer-events: none; }
+.it-au-new { min-height: 1.6em; outline: 2px dashed var(--itau-ring); outline-offset: 3px; border-radius: 6px; padding: 2px 4px; }
+.it-au-new:empty::before { content: attr(data-ph); color: var(--itau-ink3); }
+.it-au-editing { outline: 2px dashed var(--itau-ring); outline-offset: 2px; border-radius: 4px; white-space: pre-wrap; cursor: text; }
+
+/* the top bar's key: one of Iter's own round keys, with the pen; it wears the gold ring while the studio is open */
+#itAuKey[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--itau-ring); }
+
+/* the keys of the panel, the bar and the look: flat at rest, raised under the pointer, sunk when pressed */
+.it-au-k { display: inline-flex; align-items: center; justify-content: center; height: 30px; margin: 2px 1px; padding: 0 9px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--itau-ink2); font: 600 12.5px/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }
+.it-au-k:hover { background: linear-gradient(var(--A), var(--B)); border-color: var(--itau-line); color: var(--itau-ink); box-shadow: var(--itau-pop); transform: translateY(-1px); }
+.it-au-k:active { box-shadow: var(--itau-sink); transform: translateY(1px); transition-duration: .05s; }
+.it-au-k[disabled] { opacity: .45; cursor: default; box-shadow: none; transform: none; background: transparent; border-color: transparent; }
+.it-au-k.sm { height: 26px; padding: 0 7px; font-size: 11.5px; }
+.it-au-k.primary { background: linear-gradient(var(--lapA), var(--lapB)); border-color: var(--lapE); color: #fff; }
+.it-au-k.primary:hover { color: #fff; }
+.it-au-k.danger { color: var(--itau-bad); }
+.it-au-k.on { color: var(--itau-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--itau-ring); }
+
+
+/* the bar beside the part chosen */
+.it-au-bar { position: fixed; z-index: 2600; display: flex; flex-wrap: wrap; align-items: center; padding: 5px 6px; border-radius: 14px; background: var(--itau-card);
+  border: 1px solid var(--itau-line); box-shadow: var(--itau-shade); }
+.it-au-bar[hidden] { display: none; }
+.it-au-what { max-width: 160px; margin: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--itau-ink3); font-size: 12px; font-weight: 600; }
+
+/* the look panel */
+.it-au-look { position: fixed; z-index: 2601; max-width: 580px; padding: 8px 10px; border-radius: 14px; background: var(--itau-card); border: 1px solid var(--itau-line); box-shadow: var(--itau-shade); }
+.it-au-row { display: flex; flex-wrap: wrap; align-items: center; padding: 3px 0; border-top: 1px solid var(--itau-line); }
+.it-au-row:first-child { border-top: 0; }
+.it-au-lab { width: 92px; margin-right: 6px; color: var(--itau-ink3); font-size: 10.5px; font-weight: 700; letter-spacing: .01em; }
+.it-au-sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--itau-line); }
+.it-au-sw-gold { background: var(--itau-gold); } .it-au-sw-lapis { background: var(--itau-lapis); } .it-au-sw-ink { background: var(--itau-ink); } .it-au-sw-soft { background: var(--itau-soft); }
+
+/* the panel */
+.it-au { font-family: var(--sans); position: fixed; z-index: 120; top: 84px; right: 12px; bottom: 16px; width: var(--itau-w); overflow-y: auto; scrollbar-width: none;
+  padding: 14px 14px 18px; border-radius: 18px; background: var(--itau-card); border: 1px solid var(--itau-line); color: var(--itau-ink); box-shadow: var(--itau-shade); }
+.it-au::-webkit-scrollbar { display: none; }
+.it-au-dh { display: flex; align-items: center; }
+.it-au-seal { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 10px; flex: none; border-radius: 50%;
+  }
+/* the seal: gold by day, the night's gold on ink by night */
+aside.it-au .it-au-dh .it-au-seal { background: radial-gradient(circle at 35% 30%, var(--goldhi), var(--gold) 52%, var(--goldlo)) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 2px 6px var(--a1); }
+:root[data-look="night"] aside.it-au .it-au-dh .it-au-seal { background: radial-gradient(circle at 35% 30%, #fbf0d2, var(--goldhi) 30%, var(--gold) 62%, var(--goldlo)) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .22) inset, 0 3px 9px rgba(0, 0, 0, .65); }
+.it-au-seal .it-au-ico { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.it-au-dt { flex: 1 1 auto; min-width: 0; }
+.it-au-dt h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--itau-ink); }
+.it-au-pg { margin: 1px 0 0; color: var(--itau-gold); font-size: 12.5px; font-weight: 600; }
+.it-au-tabs { display: flex; margin: 10px 0 4px; border-bottom: 1px solid var(--itau-line); }
+.it-au-tab { margin-right: 14px; padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--itau-ink3); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.it-au-tab:hover { color: var(--itau-ink); }
+.it-au-tab[aria-selected="true"] { color: var(--itau-ink); border-bottom-color: var(--itau-ring); }
+.it-au-hint { margin: 10px 0 6px; color: var(--itau-ink2); font-size: 12.5px; line-height: 1.45; }
+.it-au-dk { display: flex; flex-wrap: wrap; margin: 0 -2px 6px; }
+.it-au-blk { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--itau-line); }
+.it-au-blk h3 { margin: 0 0 6px; color: var(--itau-ink3); font-size: 10.5px; font-weight: 700; letter-spacing: .01em; }
+.it-au-parts, .it-au-log { list-style: none; margin: 0; padding: 0; }
+.it-au-parts li, .it-au-log li { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; font-size: 12.5px; line-height: 1.35; }
+.it-au-parts li + li, .it-au-log li + li { border-top: 1px solid var(--itau-line); }
+.it-au-pk { display: inline-flex; flex: none; margin-left: 6px; }
+.it-au-name { min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--itau-blue); font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; text-decoration: underline;
+  text-underline-offset: 2px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it-au-name:hover { color: var(--itau-ink); }
+.it-au-parts li.off .it-au-name { color: var(--itau-ink3); text-decoration: line-through; cursor: default; }
+.it-au-lw { flex: 1 1 auto; min-width: 0; margin-right: 6px; color: var(--itau-ink2); }
+.it-au-lt { flex: none; margin-right: 6px; color: var(--itau-ink3); font-size: 11px; }
+.it-au-none { color: var(--itau-ink3); font-size: 12.5px; }
+
+/* one message at a time, beside the panel */
+.it-au-toast { position: fixed; z-index: 2700; bottom: 22px; right: calc(var(--itau-w) + 36px); max-width: 380px; padding: 10px 14px; border-radius: 12px; background: var(--itau-card);
+  color: var(--itau-ink); border: 1px solid var(--itau-line); border-left: 3px solid var(--itau-ring); box-shadow: var(--itau-shade); font-size: 13px; }
+.it-au-toast.bad { border-left-color: var(--itau-bad); }
+
+/* a phone: the panel becomes a sheet at the foot of the window */
+@media (max-width: 900px) {
+  .it-au { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 42vh; }
+  html.it-au-on main.home { margin-right: 0; padding-bottom: 44vh; }
+  .it-au-toast { right: 16px; bottom: calc(42vh + 16px); }
+}
+
+/* flat at rest, firmly: Iter's own keys are raised, and its rules would otherwise raise the studio's keys at rest */
+aside.it-au button.it-au-k, #itAuBar button.it-au-k, #itAuLook button.it-au-k { background: transparent !important; box-shadow: none !important; border: 1px solid transparent !important; transform: none; }
+aside.it-au button.it-au-k:hover, #itAuBar button.it-au-k:hover, #itAuLook button.it-au-k:hover { background: linear-gradient(var(--A), var(--B)) !important; border-color: var(--itau-line) !important; box-shadow: var(--itau-pop) !important; transform: translateY(-1px); }
+aside.it-au button.it-au-k:active, #itAuBar button.it-au-k:active, #itAuLook button.it-au-k:active { box-shadow: var(--itau-sink) !important; transform: translateY(1px); }
+aside.it-au button.it-au-k.primary, aside.it-au button.it-au-k.primary:hover { background: linear-gradient(var(--lapA), var(--lapB)) !important; border-color: var(--lapE) !important; color: #fff; }
+#itAuLook button.it-au-k.on, aside.it-au button.it-au-k.on { box-shadow: inset 0 0 0 1.5px var(--itau-ring) !important; }
+aside.it-au button.it-au-tab { background: none; box-shadow: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 0; transform: none; }
+aside.it-au button.it-au-tab[aria-selected="true"] { border-bottom-color: var(--itau-ring); }
+aside.it-au button.it-au-name { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 2px 0; transform: none; }
