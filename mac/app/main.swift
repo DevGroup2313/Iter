@@ -287,7 +287,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         }
         m.addItem(.separator())
         m.addItem(withTitle: words.say("tray.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-        for i in m.items { i.target = i.action == #selector(NSApplication.terminate(_:)) ? NSApp : self }
+        for i in m.items { i.target = i.action == #selector(NSApplication.terminate(_:)) ? (NSApp as AnyObject) : (self as AnyObject) }
         b.menu = m
     }
 

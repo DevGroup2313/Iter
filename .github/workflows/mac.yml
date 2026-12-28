@@ -35,6 +35,11 @@ jobs:
       - name: Get the project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, runs on Node.js 24
 
+      - name: Go, from the Mac's own store of tools (it fetches the version the build names itself)
+        run: |
+          G=$(ls -d "$RUNNER_TOOL_CACHE"/go/*/*/bin 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$G" ]; then echo "$G" >> "$GITHUB_PATH"; else brew install go; fi
+
       - name: Build the page, the window, the helper and the installer
         env:
           GOTOOLCHAIN: go1.27.5
