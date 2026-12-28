@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-15, macos-15-intel, macos-26]
     name: trial on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
