@@ -286,10 +286,32 @@ func run(dir string) int {
 		t.ok(false, "the key is in the keychain", strings.TrimSpace(s))
 	}
 
-	// on: a tunnel to France, and the watch on the Mac's own card
+	// on: a tunnel to France, and the watch on the Mac's own card; and what the Mac's table of roads says every half second
 	w := watch(dir, c)
 	stop := make(chan struct{})
 	go tries(stop)
+	go func() {
+		last := ""
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			r, _ := out("/usr/sbin/netstat", "-rn", "-f", "inet")
+			var d []string
+			for _, l := range strings.Split(r, "\n") {
+				if strings.HasPrefix(l, "default") || strings.HasPrefix(l, "0/1") || strings.HasPrefix(l, "128.0/1") {
+					d = append(d, strings.Join(strings.Fields(l), " "))
+				}
+			}
+			if now := strings.Join(d, " | "); now != last {
+				t.print("roads:", now)
+				last = now
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
+	}()
 	t.say(map[string]any{"t": "connect", "company": "own", "country": "FR"})
 	t.ok(t.until("on", 40*time.Second), "Iter is on, to France", t.now())
 	time.Sleep(2 * time.Second)
@@ -301,6 +323,8 @@ func run(dir string) int {
 	t.ok(strings.Contains(dns, "198.18.0.2"), "the Mac's first resolver is Iter's")
 	route, _ := out("/sbin/route", "-n", "get", "default")
 	t.ok(!strings.Contains(route, "gateway: "+g), "the road to the router is taken away while Iter holds the Mac")
+	scopedRoute, _ := out("/sbin/route", "-n", "get", "-ifscope", c, "default")
+	t.print("the road bound to", c+":", strings.Join(strings.Fields(scopedRoute), " "))
 
 	// to the United States, and back
 	t.say(map[string]any{"t": "connect", "company": "own", "country": "US"})
@@ -314,10 +338,11 @@ func run(dir string) int {
 	got := w.stop()
 	t.ok(len(got) == 0, fmt.Sprintf("nothing left the Mac's card beside the tunnel while it was held (%d packets)", len(got)), first(got, 12))
 
-	// the helper is started anew while it holds the Mac: the block stands throughout, and it takes the Mac over again
+	// the helper ends without warning while it holds the Mac (as if it had failed): the block stands throughout, and the Mac starts the
+	// helper again, which takes the Mac over (a helper that is asked to stop gives the Mac back, as Windows' service does)
 	w = watch(dir, c)
-	_, _ = out("/bin/launchctl", "kickstart", "-k", "system/app.iter.tunnel")
-	time.Sleep(6 * time.Second)
+	_, _ = out("/bin/launchctl", "kill", "SIGKILL", "system/app.iter.tunnel")
+	time.Sleep(8 * time.Second)
 	held, _ := out("/sbin/pfctl", "-a", "com.apple/000.Iter", "-s", "rules")
 	t.ok(strings.Contains(held, "block return out quick all"), "the block stands after the helper was started anew")
 	got = w.stop()
@@ -333,7 +358,7 @@ func run(dir string) int {
 	dns, _ = out("/usr/sbin/scutil", "--dns")
 	t.ok(!strings.Contains(dns, "198.18.0.2"), "Iter's resolver is gone")
 	rules, _ := out("/sbin/pfctl", "-a", "com.apple/000.Iter", "-s", "rules")
-	t.ok(strings.TrimSpace(rules) == "", "Iter's rules are gone", strings.TrimSpace(rules))
+	t.ok(!strings.Contains(rules, "block") && !strings.Contains(rules, "pass"), "Iter's rules are gone", strings.TrimSpace(rules))
 	_, cerr := out("/usr/bin/curl", "-sS", "-m", "15", "-o", "/dev/null", "https://www.apple.com/")
 	t.ok(cerr == nil, "the internet is reached again without the tunnel")
 

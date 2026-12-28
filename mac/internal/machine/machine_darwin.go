@@ -13,6 +13,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"net"
 	"net/netip"
 	"os"
@@ -266,16 +267,20 @@ func gate(w road.Way) string {
 	return w.Gate.String()
 }
 
-// forget takes away the Mac's default routes and the routers' entries among its neighbours.
+// forget takes away the Mac's default routes, the ones bound to the card as well, and the routers' entries among its neighbours.
 func (m *Machine) forget() {
 	if m.k.Card4 != "" {
-		_ = do("/sbin/route", "-q", "-n", "delete", "-inet", "default")
+		e1 := do("/sbin/route", "-q", "-n", "delete", "-inet", "default")
+		e2 := do("/sbin/route", "-q", "-n", "delete", "-inet", "-ifscope", m.k.Card4, "default")
+		var e3 error
 		if m.k.Gate4 != "" {
-			_ = do("/usr/sbin/arp", "-d", m.k.Gate4)
+			e3 = do("/usr/sbin/arp", "-d", m.k.Gate4)
 		}
+		log.Printf("forget: default %v; bound to %s %v; router %v", e1, m.k.Card4, e2, e3)
 	}
 	if m.k.Card6 != "" {
 		_ = do("/sbin/route", "-q", "-n", "delete", "-inet6", "default")
+		_ = do("/sbin/route", "-q", "-n", "delete", "-inet6", "-ifscope", m.k.Card6, "default")
 		if m.k.Gate6 != "" {
 			_ = do("/usr/sbin/ndp", "-d", scoped(m.k.Gate6, m.k.Card6))
 		}
@@ -450,6 +455,7 @@ func (m *Machine) Keep() bool {
 	if w4.Card == 0 && w6.Card == 0 {
 		return false
 	}
+	log.Printf("keep: the Mac laid a default route again (%s %s, %s %s): taken away", w4.Name, gate(w4), w6.Name, gate(w6))
 	moved := false
 	if w4.Card != 0 {
 		moved = moved || w4.Name != m.k.Card4 || gate(w4) != m.k.Gate4
