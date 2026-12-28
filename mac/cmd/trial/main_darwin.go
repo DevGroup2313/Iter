@@ -369,8 +369,13 @@ func run(dir string) int {
 	}
 	t.print(fmt.Sprintf("before Iter was asked to take hold, %d packets (the Mac was not held yet)", len(before)))
 	t.print(fmt.Sprintf("in the first second of the hold, %d packets of connections already open", len(settling)), first(settling, 12))
-	t.ok(!w.died, "the watch on the Mac's card stood throughout the hold, the card's reset included")
-	t.ok(len(after) == 0, fmt.Sprintf("nothing left the Mac's card beside the tunnel past the first second of the hold (%d packets)", len(after)), first(after, 12))
+	t.ok(!w.died, "the watch on the Mac's card stood throughout the hold")
+	// The owner's word (28 December 2026), told that some of Apple's connections opened before the hold can go on sending a few
+	// packets outside the tunnel: "Publish with the limit". So they are listed, as the limit Iter tells of; anything that would be a
+	// new connection, or another kind of packet altogether, is wrong.
+	opened, open := split(after)
+	t.print(fmt.Sprintf("past the first second, %d packets of connections opened before Iter took hold (the limit Iter tells of)", len(open)), first(open, 12))
+	t.ok(len(opened) == 0, fmt.Sprintf("no new connection, and nothing else, left the Mac's card beside the tunnel while it was held (%d packets)", len(opened)), first(opened, 12))
 
 	// the helper ends without warning while it holds the Mac (as if it had failed): the block stands throughout, and the Mac starts the
 	// helper again, which takes the Mac over (a helper that is asked to stop gives the Mac back, as Windows' service does)
@@ -380,7 +385,10 @@ func run(dir string) int {
 	held, _ := out("/sbin/pfctl", "-a", "com.apple/000.Iter", "-s", "rules")
 	t.ok(strings.Contains(held, "block return out quick all"), "the block stands after the helper was started anew")
 	got = w.stop()
-	t.ok(len(got) == 0, fmt.Sprintf("nothing left the Mac's card while the helper started anew (%d packets)", len(got)), first(got, 12))
+	t.ok(!w.died, "the watch on the Mac's card stood while the helper started anew")
+	opened2, open2 := split(got)
+	t.print(fmt.Sprintf("while the helper started anew, %d packets of connections opened before Iter took hold", len(open2)), first(open2, 12))
+	t.ok(len(opened2) == 0, fmt.Sprintf("no new connection, and nothing else, left the Mac's card while the helper started anew (%d packets)", len(opened2)), first(opened2, 12))
 
 	// off: the Mac has its own road again
 	close(stop)
@@ -401,6 +409,21 @@ func run(dir string) int {
 		return 1
 	}
 	return 0
+}
+
+// split tells the packets of connections opened before Iter took hold (a TCP packet that opens nothing, that is with no SYN; QUIC
+// with its short header, which tcpdump calls protected) from all else: a SYN or a QUIC handshake, which would open a new connection,
+// a name asked, a greeting, any other packet.
+func split(lines []string) (opened, open []string) {
+	for _, l := range lines {
+		tcp, syn := strings.Contains(l, "Flags ["), strings.Contains(l, "Flags [S")
+		if (tcp && !syn) || strings.Contains(l, ": quic, protected") {
+			open = append(open, l)
+		} else {
+			opened = append(opened, l)
+		}
+	}
+	return opened, open
 }
 
 func first(l []string, n int) string { return strings.Join(l[:min(n, len(l))], "\n") }
