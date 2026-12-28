@@ -276,7 +276,7 @@ func (m *Machine) forget() {
 		if m.k.Gate4 != "" {
 			e3 = do("/usr/sbin/arp", "-d", m.k.Gate4)
 		}
-		log.Printf("forget: default %v; bound to %s %v; router %v", e1, m.k.Card4, e2, e3)
+		log.Printf("forget: default %v; bound to %s %v; router %v; %d cached roads through the router", e1, m.k.Card4, e2, e3, cached("inet", m.k.Card4))
 	}
 	if m.k.Card6 != "" {
 		_ = do("/sbin/route", "-q", "-n", "delete", "-inet6", "default")
@@ -284,7 +284,43 @@ func (m *Machine) forget() {
 		if m.k.Gate6 != "" {
 			_ = do("/usr/sbin/ndp", "-d", scoped(m.k.Gate6, m.k.Card6))
 		}
+		log.Printf("forget: IPv6 on %s; %d cached roads through the router", m.k.Card6, cached("inet6", m.k.Card6))
 	}
+}
+
+// cached takes away the roads the Mac made for itself, through the router, to each place a connection had reached (macOS keeps one
+// for each, marked W, "was cloned"). A road to one place is narrower than the tunnel's two halves of the internet, so it was taken
+// before them: in a trial of 28 December two of Apple's connections, open before Iter took hold, went on by such roads 3 s and 23 s
+// after. The roads to the home network's own devices are kept.
+func cached(family, card string) int {
+	out, err := exec.Command("/usr/sbin/netstat", "-rn", "-f", family).Output()
+	if err != nil {
+		return 0
+	}
+	n := 0
+	for _, l := range strings.Split(string(out), "\n") {
+		f := strings.Fields(l)
+		if len(f) < 4 || f[3] != card || !strings.Contains(f[2], "W") || !strings.Contains(f[2], "G") {
+			continue
+		}
+		dest := f[0]
+		if strings.HasPrefix(dest, "fe80:") || dest == "default" {
+			continue
+		}
+		args := []string{"-q", "-n", "delete", "-" + family}
+		if strings.Contains(f[2], "H") {
+			args = append(args, "-host", dest)
+		} else {
+			args = append(args, "-net", dest)
+		}
+		if strings.Contains(f[2], "I") {
+			args = append(args, "-ifscope", card)
+		}
+		if do("/sbin/route", args...) == nil {
+			n++
+		}
+	}
+	return n
 }
 
 // scoped is an IPv6 address of a link, with its card.
