@@ -92,7 +92,7 @@ jobs:
           sudo installer -pkg Iter-Mac.pkg -target /
           sleep 3; sudo launchctl print system/app.iter.tunnel | grep -E "state|pid" | head -n 4
           ls -la /var/run/app.iter.tunnel.sock
-          ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
+          mkdir -p "$RUNNER_TEMP/k" && ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
           (./trial peer @"$RUNNER_TEMP/k/peer.txt" > "$RUNNER_TEMP/peer.txt" 2>&1 &)
           sleep 1
           sudo ./trial run "$RUNNER_TEMP/k"
