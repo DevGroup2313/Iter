@@ -30,9 +30,11 @@ While Iter holds the Mac, two things keep everything inside the tunnel (`interna
 Names are asked of Iter's own resolver, which the Mac asks first for every name. If the helper fails, the Mac starts it again and the
 block stands throughout; if it is asked to stop, it gives the Mac back, as Windows' service does.
 
-**A limit, measured:** when Iter takes hold, connections macOS had already opened (Apple's own, which have a quicker way past the
-packet filter) can still send for a moment. The trials of 28 December found up to 11 such packets, all within the first second (within 0.4 s
-on macOS 15, 0.9 s on macOS 26), and none after: not while the tunnel stood, not when its server fell silent, and not while the helper started again.
+**Not published yet: a limit, measured.** When Iter takes hold, connections macOS had already opened (Apple's own, which have a
+quicker way past the packet filter) can still send. In most trials of 28 December they stopped within the first second (within 0.4 s
+on macOS 15, 0.9 s on macOS 26) and nothing passed after. But in one trial on Apple silicon (macOS 15), two of Apple's own iCloud
+connections, already open, each sent a packet 3 s after Iter took hold and again 23 s after, outside the tunnel. Until no packet
+passes after the first second in every trial, the build is not published.
 
 ## The trial (`cmd/trial`, `.github/workflows/mac.yml`)
 

@@ -14,10 +14,8 @@ their notes and SHA-256 sums.
 - **The Fire tablet (Fire OS 7 and 8):** [Iter-Android-Fire.apk](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Android-Fire.apk).
   Download it on the tablet (or copy it into its Download folder), open Files, tap it, then Install. The first time, allow apps
   from unknown sources; the first time it connects, the tablet asks whether Iter may set up a VPN.
-- **The Mac, Apple silicon and Intel (macOS 12 and later):** [Iter-Mac.pkg](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Mac.pkg).
-  Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open
-  Anyway, then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's
-  administrator. To take it off: `sudo sh "/Library/Application Support/Iter/uninstall.sh"`.
+- **The Mac, Apple silicon and Intel (macOS 12 and later):** not published yet. Its installer is built and tried on GitHub's Macs
+  (`mac/README.md`); it goes on the Releases page once every trial is right.
 - **iPhone and iPad:** not built yet. Apple runs their tunnel only in an app signed through the Apple Developer Program.
 
 ## Devices
