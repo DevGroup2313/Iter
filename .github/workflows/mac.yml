@@ -29,7 +29,7 @@ concurrency:
 jobs:
   build:
     if: ${{ !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[reach]') }}
-    runs-on: macos-15
+    runs-on: macos-15-intel      # Apple's tools make the Apple silicon half there too; GitHub's Apple silicon Macs are often long in coming
     timeout-minutes: 30
     steps:
       - name: Get the project
