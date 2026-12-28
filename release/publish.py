@@ -30,7 +30,8 @@ FILES = [
     ("Iter-Mac.pkg", "**Mac**, with Apple silicon or an Intel processor (macOS 12 and later): the installer.",
      "Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open Anyway, "
      "then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's administrator. Iter then "
-     "opens, and its seal stands in the menu bar. To take it off: sudo sh \"/Library/Application Support/Iter/uninstall.sh\"."),
+     "opens, and its seal stands in the menu bar. To take it off: sudo sh \"/Library/Application Support/Iter/uninstall.sh\". "
+     "A limit, which Iter tells of: connections macOS had already opened before Iter connects (Apple's own iCloud ones) can go on sending a few encrypted packets outside the tunnel until they close; in the trials, now and then for the first 25 seconds. Every connection opened after Iter connects goes through the tunnel, and if the tunnel drops, the internet stays blocked."),
     ("Iter-iPhone-iPad.ipa", "**iPhone and iPad**: one file for both.",
      "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
 ]
