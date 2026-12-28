@@ -6,11 +6,15 @@ that opens it, and after a change of country, Clavis's Check will show the new o
 
 ## Download
 
-- **Windows 10 and 11:** [Iter-Windows-Setup.exe](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Windows-Setup.exe).
-  Its notes, with the SHA-256 and what Microsoft Defender said of it, are on the
-  [Releases page](https://github.com/DevGroup2313/Iter/releases/latest).
+Both files are on the [Releases page](https://github.com/DevGroup2313/Iter/releases/latest), under "Iter (latest build)", with
+their notes and SHA-256 sums.
 
-The app for the Fire tablet is written and is being tried on Android emulators; the Mac, iPhone and iPad come next.
+- **Windows 10 and 11:** [Iter-Windows-Setup.exe](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Windows-Setup.exe).
+  Double-click it; Windows asks once for an administrator's yes. If Windows shows "Windows protected your PC": More info, Run anyway.
+- **The Fire tablet (Fire OS 7 and 8):** [Iter-Android-Fire.apk](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Android-Fire.apk).
+  Download it on the tablet (or copy it into its Download folder), open Files, tap it, then Install. The first time, allow apps
+  from unknown sources; the first time it connects, the tablet asks whether Iter may set up a VPN.
+- **The Mac, iPhone and iPad:** not built yet. Their tunnel is the one part still being made (see How the tunnel works).
 
 ## Devices
 
