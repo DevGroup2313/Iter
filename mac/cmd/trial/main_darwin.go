@@ -214,6 +214,7 @@ func card() (string, string) {
 type watcher struct {
 	file string
 	cmd  *exec.Cmd
+	died bool // the watch had ended by itself before it was stopped (a watch that saw nothing then proves nothing)
 }
 
 func watch(dir, c string) *watcher {
@@ -230,6 +231,7 @@ func watch(dir, c string) *watcher {
 // stop ends the watch and says what left, one line a packet.
 func (w *watcher) stop() []string {
 	time.Sleep(800 * time.Millisecond)
+	w.died = w.cmd.Process == nil || w.cmd.Process.Signal(syscall.Signal(0)) != nil
 	if w.cmd.Process != nil {
 		_ = w.cmd.Process.Signal(os.Interrupt)
 		_ = w.cmd.Wait()
@@ -367,6 +369,7 @@ func run(dir string) int {
 	}
 	t.print(fmt.Sprintf("before Iter was asked to take hold, %d packets (the Mac was not held yet)", len(before)))
 	t.print(fmt.Sprintf("in the first second of the hold, %d packets of connections already open", len(settling)), first(settling, 12))
+	t.ok(!w.died, "the watch on the Mac's card stood throughout the hold, the card's reset included")
 	t.ok(len(after) == 0, fmt.Sprintf("nothing left the Mac's card beside the tunnel past the first second of the hold (%d packets)", len(after)), first(after, 12))
 
 	// the helper ends without warning while it holds the Mac (as if it had failed): the block stands throughout, and the Mac starts the
