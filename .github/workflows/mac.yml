@@ -99,10 +99,15 @@ jobs:
 
       - name: Only the administrator can read the key
         run: |
-          if security find-generic-password -a seal -s app.iter.tunnel -w /Library/Keychains/System.keychain > /dev/null 2>&1; then
-            echo "WRONG: a person who is not the administrator read Iter's key"; exit 1
+          # this step runs as the runner's own account, not as the administrator (no sudo)
+          if cat "/Library/Application Support/Iter/seal.key" > /dev/null 2>&1; then
+            echo "WRONG: a program run without the administrator's rights read Iter's key"; exit 1
           fi
-          echo "right: the key is kept from a person who is not the administrator"
+          if security find-generic-password -a seal -s app.iter.tunnel -w /Library/Keychains/System.keychain > /dev/null 2>&1; then
+            echo "WRONG: Iter's key is still in the keychain, where any program reads it"; exit 1
+          fi
+          ls -la "/Library/Application Support/" | grep Iter || true
+          echo "right: the key is kept from any program run without the administrator's rights"
 
       - name: What the helper wrote down
         if: always()

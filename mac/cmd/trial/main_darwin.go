@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"sync"
 	"time"
 
@@ -280,11 +281,19 @@ func run(dir string) int {
 		time.Sleep(1500 * time.Millisecond)
 		t.ok(t.heard(m, "said", "loaded"), "the file of "+cn+" is loaded and sealed")
 	}
-	if s, err := out("/usr/bin/security", "find-generic-password", "-a", "seal", "-s", "app.iter.tunnel", "/Library/Keychains/System.keychain"); err == nil {
-		t.ok(true, "the key that seals the files is in the Mac's System keychain")
+	// the key that seals the files: in Iter's own folder, the administrator's alone (the folder 0700, the file 0600), and not in the keychain,
+	// where the trials of 28 December found any program could read it
+	if fi, err := os.Stat("/Library/Application Support/Iter/seal.key"); err == nil {
+		di, _ := os.Stat("/Library/Application Support/Iter")
+		st, _ := fi.Sys().(*syscall.Stat_t)
+		dst, _ := di.Sys().(*syscall.Stat_t)
+		t.ok(fi.Size() == 32 && fi.Mode().Perm() == 0o600 && st != nil && st.Uid == 0 && di != nil && di.Mode().Perm() == 0o700 && dst != nil && dst.Uid == 0,
+			"the key that seals the files is in Iter's own folder, the administrator's alone", fmt.Sprintf("%v %v", fi.Mode(), di.Mode()))
 	} else {
-		t.ok(false, "the key is in the keychain", strings.TrimSpace(s))
+		t.ok(false, "the key that seals the files is in Iter's own folder", err.Error())
 	}
+	_, kerr := out("/usr/bin/security", "find-generic-password", "-a", "seal", "-s", "app.iter.tunnel", "/Library/Keychains/System.keychain")
+	t.ok(kerr != nil, "no copy of the key is in the keychain")
 
 	// on: a tunnel to France, and the watch on the Mac's own card; and what the Mac's table of roads says every half second
 	w := watch(dir, c)

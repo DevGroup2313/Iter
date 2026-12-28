@@ -1,13 +1,16 @@
 // ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
 
 // Package seal is the Mac's own key store, for Iter's files: each file is sealed (AES-256-GCM, its name bound in) with one key of Iter's,
-// and that key is kept in the Mac's System keychain, which only the administrator reaches. Iter's helper speaks with the keychain through
-// the Mac's own tool, given its words on its input, so that the key never stands on a command line. Where the keychain does not answer,
-// the key is kept in a file of Iter's own folder, which only the administrator reads.
+// kept in a file of Iter's own folder that only the Mac's administrator reads (the folder 0700 and the file 0600, both the
+// administrator's).
+//
+// The key was first kept in the Mac's System keychain. The trials on GitHub's Macs (28 December 2026) found that a program run by a
+// person who is not the administrator could read it there: the keychain gives an item to the program that made it, and that program
+// (the Mac's own security tool) is anyone's to run. So the key is kept where the Mac's own file rights hold it, and a key found in the
+// keychain is moved out of it.
 package seal
 
 import (
-	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
@@ -32,68 +35,86 @@ type Seal struct {
 
 	once sync.Once
 	key  []byte
-	in   bool // the key is in the keychain
 	err  error
 }
 
-func (s *Seal) file() string { return filepath.Join(s.Dir, "seal.key") }
+// File is where the key is kept.
+func (s *Seal) File() string { return filepath.Join(s.Dir, "seal.key") }
 
-// InKeychain says whether the key is kept in the Mac's keychain (else in Iter's folder).
-func (s *Seal) InKeychain() bool { s.once.Do(s.load); return s.in }
+// Ready says whether the key is there to seal and open with, and why not.
+func (s *Seal) Ready() error { s.once.Do(s.load); return s.err }
 
-func fromKeychain() ([]byte, error) {
+// fromKeychain reads a key an earlier Iter kept in the keychain, if there is one.
+func fromKeychain() []byte {
 	out, err := exec.Command("/usr/bin/security", "find-generic-password", "-a", account, "-s", service, "-w", keychain).Output()
 	if err != nil {
-		return nil, err
+		return nil
 	}
 	k, err := hex.DecodeString(strings.TrimSpace(string(out)))
 	if err != nil || len(k) != 32 {
-		return nil, errors.New("not Iter's key")
+		return nil
 	}
-	return k, nil
+	return k
 }
 
-func toKeychain(k []byte) error {
-	c := exec.Command("/usr/bin/security", "-i")
-	c.Stdin = strings.NewReader("add-generic-password -U -a " + account + " -s " + service + " -l Iter -w " + hex.EncodeToString(k) + " " + keychain + "\n")
-	var out bytes.Buffer
-	c.Stdout, c.Stderr = &out, &out
-	if err := c.Run(); err != nil {
+func dropKeychain() {
+	_ = exec.Command("/usr/bin/security", "delete-generic-password", "-a", account, "-s", service, keychain).Run()
+}
+
+// put writes the key, whole or not at all, readable by the administrator alone.
+func (s *Seal) put(k []byte) error {
+	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
 		return err
 	}
-	got, err := fromKeychain()
-	if err != nil || !bytes.Equal(got, k) {
-		return errors.New("the keychain did not keep the key")
+	_ = os.Chmod(s.Dir, 0o700)
+	tmp := s.File() + ".new"
+	_ = os.Remove(tmp)
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
 	}
-	return nil
+	if _, err := f.Write(k); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, s.File())
 }
 
 func (s *Seal) load() {
-	if k, err := fromKeychain(); err == nil {
-		s.key, s.in = k, true
-		return
-	}
-	if b, err := os.ReadFile(s.file()); err == nil && len(b) == 32 {
-		s.key = b
-		if toKeychain(b) == nil { // a key kept in the folder before the keychain answered goes into it
-			s.in = true
-			_ = os.Remove(s.file())
+	if b, err := os.ReadFile(s.File()); err == nil {
+		if len(b) != 32 {
+			s.err = errors.New("Iter's key is damaged: " + s.File())
+			return
 		}
+		_ = os.Chmod(s.File(), 0o600)
+		_ = os.Chmod(s.Dir, 0o700)
+		s.key = b
+		dropKeychain() // a copy an earlier Iter left in the keychain goes
 		return
 	}
-	k := make([]byte, 32)
-	if _, err := rand.Read(k); err != nil {
+	k := fromKeychain() // the key of an earlier Iter, which kept it in the keychain, so its sealed files still open
+	if k == nil {
+		k = make([]byte, 32)
+		if _, err := rand.Read(k); err != nil {
+			s.err = err
+			return
+		}
+	}
+	if err := s.put(k); err != nil {
 		s.err = err
 		return
 	}
-	if toKeychain(k) == nil {
-		s.key, s.in = k, true
-		return
-	}
-	if err := os.WriteFile(s.file(), k, 0o600); err != nil {
-		s.err = err
-		return
-	}
+	dropKeychain()
 	s.key = k
 }
 

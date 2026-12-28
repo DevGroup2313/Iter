@@ -83,7 +83,7 @@ func main() {
 		log.Println("an earlier Iter held the Mac: taken over")
 		b.Adopt()
 	}
-	log.Println("keychain:", s.InKeychain())
+	log.Println("key:", s.File(), s.Ready())
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGTERM, syscall.SIGINT)
