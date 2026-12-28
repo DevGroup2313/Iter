@@ -1,0 +1,5 @@
+#!/bin/sh
+# ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+# Before Iter is put in place: an earlier helper is stopped (it gives the Mac back what it held as it ends).
+/bin/launchctl bootout system/app.iter.tunnel 2>/dev/null || true
+exit 0

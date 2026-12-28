@@ -5,7 +5,7 @@ The owner's rule for every app: the emblem alone, filling its place, with no pla
 
   windows/iter.ico             16 to 256 points: the Night globe, whose lit windows read best on any taskbar
   windows/tray-*.ico           the seal by the clock: by Day and by Night, off (whole colours, dimmed) and on (a fine golden ring)
-  mac/iter.icns, bar-*.png     the globe alone, edge to edge; the seal in the menu bar, off and on
+  mac/iter.icns, bar-*.png     the globe alone, edge to edge; the seal in the menu bar, off and on, by Night and by Day (bar-day-*)
   ios/*.png                    Apple always draws a rounded square and paints what is empty, so the square is filled edge to edge: the dark
                                library blue by Day and by Night alike (the owner's word, 26 December 2026), and its grey form, which
                                Apple colours itself, for the tinted look
@@ -81,8 +81,9 @@ def main():
         for on in (False, True):
             ico(os.path.join(OUT, "windows", "tray-%s-%s.ico" % (look, "on" if on else "off")), [tray(look, on, n) for n in (64, 48, 40, 32, 28, 24, 20, 16)])
     icns(os.path.join(OUT, "mac", "iter.icns"), night)
-    for on in (False, True):      # the menu bar: 18 points, at one, two and three times
+    for on in (False, True):      # the menu bar: 18 points, at one, two and three times; by Night (bar-*) and by Day (bar-day-*, 28 December 2026)
         for k in (1, 2, 3): tray("night", on, 18 * k).save(os.path.join(OUT, "mac", "bar-%s@%dx.png" % ("on" if on else "off", k)), optimize=True)
+        for k in (1, 2, 3): tray("day", on, 18 * k).save(os.path.join(OUT, "mac", "bar-day-%s@%dx.png" % ("on" if on else "off", k)), optimize=True)
     dark = square(); dark.save(os.path.join(OUT, "ios", "icon.png"), optimize=True); dark.convert("L").save(os.path.join(OUT, "ios", "icon-tinted.png"), optimize=True)
     for name, n in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         os.makedirs(os.path.join(OUT, "fire", "mipmap-" + name), exist_ok=True); small(night, n).save(os.path.join(OUT, "fire", "mipmap-" + name, "ic_launcher.png"), optimize=True)

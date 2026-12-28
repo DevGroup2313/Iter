@@ -17,8 +17,7 @@ import hashlib, os, re, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG, TITLE = "latest", "Iter (latest build)"
 WHOLE = ["src", "assets", "core", "build.py", "LICENCE.txt", "THIRD_PARTY_NOTICES.txt"]      # what every file is built from
-OWN = {"Iter-Windows-Setup.exe": "windows", "Iter-Android-Fire.apk": "fire", "Iter-Mac-Apple-Silicon.zip": "apple", "Iter-Mac-Intel.zip": "apple",
-       "Iter-iPhone-iPad.ipa": "apple"}                                                       # and the folder of its own
+OWN = {"Iter-Windows-Setup.exe": "windows", "Iter-Android-Fire.apk": "fire", "Iter-Mac.pkg": "mac", "Iter-iPhone-iPad.ipa": "apple"}  # and the folder of its own
 
 FILES = [
     ("Iter-Windows-Setup.exe", "**Windows** 10 and 11 (64 bit): the installer.",
@@ -28,9 +27,10 @@ FILES = [
     ("Iter-Android-Fire.apk", "**The Fire tablet** and other Android tablets.",
      "Copy it into the tablet's Download folder, or download it on the tablet. Open Files, tap it, then Install. The first time, allow apps from "
      "unknown sources; the first time it connects, the tablet asks whether Iter may set up a VPN."),
-    ("Iter-Mac-Apple-Silicon.zip", "**Mac** with Apple silicon (M1 and later).",
-     "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
-    ("Iter-Mac-Intel.zip", "**Mac** with an Intel processor.", "As for Apple silicon."),
+    ("Iter-Mac.pkg", "**Mac**, with Apple silicon or an Intel processor (macOS 12 and later): the installer.",
+     "Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open Anyway, "
+     "then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's administrator. Iter then "
+     "opens, and its seal stands in the menu bar. To take it off: sudo sh \"/Library/Application Support/Iter/uninstall.sh\"."),
     ("Iter-iPhone-iPad.ipa", "**iPhone and iPad**: one file for both.",
      "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
 ]

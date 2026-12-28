@@ -1,0 +1,19 @@
+#!/bin/sh
+# ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+# Once Iter is in place: the helper belongs to the administrator, the Mac starts it now and at every start, and the window opens for the
+# person at the screen.
+H=/Library/PrivilegedHelperTools/app.iter.tunnel
+P=/Library/LaunchDaemons/app.iter.tunnel.plist
+/usr/sbin/chown root:wheel "$H" "$P"
+/bin/chmod 755 "$H"
+/bin/chmod 644 "$P"
+/bin/mkdir -p "/Library/Application Support/Iter"
+/bin/chmod 700 "/Library/Application Support/Iter"
+/bin/launchctl bootout system/app.iter.tunnel 2>/dev/null || true
+/bin/launchctl bootstrap system "$P"
+/bin/launchctl enable system/app.iter.tunnel 2>/dev/null || true
+U=$(/usr/bin/stat -f%Su /dev/console)
+if [ -n "$U" ] && [ "$U" != "root" ] && [ "$U" != "loginwindow" ] && [ ! -e "/Library/Application Support/Iter/nowindow" ]; then
+	/bin/launchctl asuser "$(/usr/bin/id -u "$U")" /usr/bin/sudo -u "$U" /usr/bin/open /Applications/Iter.app 2>/dev/null || true
+fi
+exit 0
