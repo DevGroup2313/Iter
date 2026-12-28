@@ -348,7 +348,7 @@ func run(dir string) int {
 	got := w.stop()
 	// Each packet is placed against the moment Iter was asked to take hold. Before it, the Mac is not held yet. In the first second,
 	// connections macOS had already opened (Apple's own, through its quicker way past the packet filter) can still send what they had
-	// on the road the moment before; the trials of 28 December found up to 12 such packets, all within 0.4 s, and none after. That
+	// on the road the moment before; the trials of 28 December found up to 11 such packets, all within the first second, and none after. That
 	// limit is written down here, packet by packet, and in what Iter tells the person; past the first second nothing may leave.
 	var before, settling, after []string
 	for _, l := range got {

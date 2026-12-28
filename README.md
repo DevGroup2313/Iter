@@ -6,7 +6,7 @@ that opens it, and after a change of country, Clavis's Check will show the new o
 
 ## Download
 
-Both files are on the [Releases page](https://github.com/DevGroup2313/Iter/releases/latest), under "Iter (latest build)", with
+The files are on the [Releases page](https://github.com/DevGroup2313/Iter/releases/latest), under "Iter (latest build)", with
 their notes and SHA-256 sums.
 
 - **Windows 10 and 11:** [Iter-Windows-Setup.exe](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Windows-Setup.exe).
@@ -14,7 +14,11 @@ their notes and SHA-256 sums.
 - **The Fire tablet (Fire OS 7 and 8):** [Iter-Android-Fire.apk](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Android-Fire.apk).
   Download it on the tablet (or copy it into its Download folder), open Files, tap it, then Install. The first time, allow apps
   from unknown sources; the first time it connects, the tablet asks whether Iter may set up a VPN.
-- **The Mac, iPhone and iPad:** not built yet. Their tunnel is the one part still being made (see How the tunnel works).
+- **The Mac, Apple silicon and Intel (macOS 12 and later):** [Iter-Mac.pkg](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Mac.pkg).
+  Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open
+  Anyway, then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's
+  administrator. To take it off: `sudo sh "/Library/Application Support/Iter/uninstall.sh"`.
+- **iPhone and iPad:** not built yet. Apple runs their tunnel only in an app signed through the Apple Developer Program.
 
 ## Devices
 
@@ -32,8 +36,11 @@ files and speaks with the page is one and the same on every device (`core`). The
   (`wireguard.dll`, from WireGuard's download server, checked by its SHA-256).
 - The Fire tablet: the system's VPN service, with Iter's own library around wireguard-go, WireGuard's tunnel in the Go language (MIT
   licence).
-- The Mac, iPhone and iPad: a packet tunnel (Apple's Network Extension), with WireGuardKit (MIT licence). Apple lets such a
-  tunnel run only when the app is signed through the Apple Developer Program, so these builds run once they are signed.
+- The Mac: Iter's own helper, which the Mac runs as its administrator once the installer has had your password, around wireguard-go
+  (MIT licence) on a tunnel card of its own (`mac/README.md`). The owner chose this way on 28 December 2026 ("Build with Mac
+  password"), so that the Mac needs no signing through the Apple Developer Program.
+- iPhone and iPad: a packet tunnel (Apple's Network Extension), with WireGuardKit (MIT licence). Apple lets such a tunnel run only
+  when the app is signed through the Apple Developer Program, so these builds run once they are signed.
 
 ## What it offers
 
