@@ -254,47 +254,10 @@ func (m *Machine) hold() error {
 	}
 	// the road to the router away, for as long as the block stands; the servers keep roads of their own
 	m.forget()
-	m.reset()
 	for _, e := range m.k.Ends {
 		m.endRoute(e)
 	}
 	return block.Names(front.Names)
-}
-
-// reset takes the Mac's own card down and up once, as Iter takes hold, so that every connection opened before ends. The trials of
-// 28 December found two of Apple's connections, open before the hold, sending outside the tunnel 3 s, 16 s and 23 s after it: they
-// have a quicker way out than the packet filter and the routes can stop, and the card going down ends them. On Wi-Fi the Mac joins its
-// network again by itself, in a few seconds. The road to the router that the Mac lays again as the card comes back is taken away.
-func (m *Machine) reset() {
-	card := m.k.Card4
-	if card == "" {
-		card = m.k.Card6
-	}
-	if card == "" {
-		return
-	}
-	began := time.Now()
-	e1 := do("/sbin/ifconfig", card, "down")
-	time.Sleep(time.Second)
-	e2 := do("/sbin/ifconfig", card, "up")
-	back := false
-	for i := 0; i < 30; i++ { // up to 15 s for the card's address to come back
-		time.Sleep(500 * time.Millisecond)
-		if ifc, err := net.InterfaceByName(card); err == nil {
-			if as, err := ifc.Addrs(); err == nil {
-				for _, a := range as {
-					if p, ok := a.(*net.IPNet); ok && p.IP.To4() != nil && !p.IP.IsLinkLocalUnicast() {
-						back = true
-					}
-				}
-			}
-		}
-		if back {
-			break
-		}
-	}
-	m.forget()
-	log.Printf("reset: %s down %v, up %v; its address back %v after %v", card, e1, e2, back, time.Since(began).Round(100*time.Millisecond))
 }
 
 func gate(w road.Way) string {
