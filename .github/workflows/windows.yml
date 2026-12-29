@@ -194,6 +194,14 @@ jobs:
           Add-Content $env:GITHUB_STEP_SUMMARY "### $note"
           exit 0
 
+      - name: Keep the installer with this build (under Artifacts on this page, as the owner's other apps keep theirs)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: iter-windows
+          path: ${{ runner.temp }}/setup/Iter-Windows-Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Put the installer on the Releases page and in builds/
         if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[trial]') }}
         env:

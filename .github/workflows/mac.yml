@@ -63,7 +63,7 @@ jobs:
       - name: Keep the installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
         with:
-          name: mac
+          name: iter-mac
           path: ${{ runner.temp }}/out
           retention-days: 7
 
@@ -80,7 +80,7 @@ jobs:
       - name: Fetch the installer
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: mac
+          name: iter-mac
           path: ${{ runner.temp }}/mac
 
       - name: Install Iter as a person would, and try it with a real tunnel
@@ -132,7 +132,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n mac -D "$RUNNER_TEMP/mac"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n iter-mac -D "$RUNNER_TEMP/mac"
           python3 release/publish.py "$RUNNER_TEMP/mac/Iter-Mac.pkg" "Mac (Apple silicon and Intel)" "not signed by Apple; a real tunnel opened, held, lost, taken over and closed on GitHub's Macs: macOS 15 with Apple silicon and Intel, and macOS 26; connections opened before Iter connects can send a few packets outside the tunnel until they close"
 
   look:

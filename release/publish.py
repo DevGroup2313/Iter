@@ -146,7 +146,10 @@ def main():
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
-            f.write("### On the Releases page\n\n%s\n" % line)
+            repo = os.environ.get("GITHUB_REPOSITORY", "DevGroup2313/Iter")
+            f.write("### On the Releases page\n\n%s\n\n**Download:** [%s](https://github.com/%s/releases/latest/download/%s) · "
+                    "[every device on the Releases page](https://github.com/%s/releases/latest) · or under Artifacts on this page\n"
+                    % (line, name, repo, name, repo))
     to_builds(path, build, sources(sha, name))
 
 
