@@ -251,11 +251,15 @@ func Unhost(a netip.Addr) error {
 	return say(unix.RTM_DELETE, unix.RTF_HOST, 0, netip.PrefixFrom(a, a.BitLen()), nil)
 }
 
-// Unlearn has the Mac forget the hardware's own number of a machine on the same network, if it knows it.
+// Unlearn has the Mac forget the hardware's own number of a machine on the same network, if it knows it: for that card, or for all, as it
+// was learnt. Nothing else is asked for, since the Mac keeps a fixed way to its router beside it, which would go in its place.
 func Unlearn(card int, a netip.Addr) {
-	to := netip.PrefixFrom(a.WithZone(""), a.BitLen())
-	for _, scoped := range []int{unix.RTF_IFSCOPE, 0} { // the Mac may have learnt it for that card, or for all
-		_ = say(unix.RTM_DELETE, unix.RTF_HOST|unix.RTF_LLINFO|scoped, card, to, nil)
+	for _, e := range entries(card, a) {
+		flags := unix.RTF_HOST | unix.RTF_LLINFO
+		if e.scoped {
+			flags |= unix.RTF_IFSCOPE
+		}
+		_ = say(unix.RTM_DELETE, flags, card, netip.PrefixFrom(a.WithZone(""), a.BitLen()), nil)
 	}
 }
 
@@ -332,7 +336,10 @@ func write(card int, a netip.Addr, e entry) error {
 func written(card int, a netip.Addr, e entry) ([]byte, error) {
 	flags, at := unix.RTF_HOST, unix.SizeofRtMsghdr+unix.SizeofSockaddrInet4
 	if a.Is6() {
-		flags, at = flags|unix.RTF_LLINFO, unix.SizeofRtMsghdr+unix.SizeofSockaddrInet6
+		at = unix.SizeofRtMsghdr + unix.SizeofSockaddrInet6
+		if len(e.number) == 0 { // with this mark, the Mac empties the number (bsd/netinet6/nd6.c: nd6_rtrequest)
+			flags |= unix.RTF_LLINFO
+		}
 	}
 	if e.scoped {
 		flags |= unix.RTF_IFSCOPE

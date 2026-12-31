@@ -418,6 +418,7 @@ func turn() int {
 		return err == nil && strings.TrimSpace(s) != ""
 	}
 	t.ok(asks(), "a question to the internet is answered")
+	before := fixed()
 	at, talk := index(c), listen()
 	knew := road.Neighbour(at, address(g))
 	road.Turn(list)
@@ -436,10 +437,28 @@ func turn() int {
 	ways = roads()
 	t.print("back:", ways)
 	t.ok(!strings.Contains(ways, "240.73.116.101") && !strings.Contains(ways, "4974:6572"), "the machine that is not there is forgotten")
+	after := fixed()
+	t.ok(slices.Equal(before, after), "every fixed way of the Mac, and every machine written down by hand, is as it was", "\nbefore:\n"+strings.Join(before, "\n")+"\nafter:\n"+strings.Join(after, "\n"))
 	is := stands(c, v6)
 	t.ok(slices.Equal(is, was), "the Mac stands as it did before", "\n"+strings.Join(is, "\n"))
 	t.ok(asks(), "and a question to the internet is answered again, by "+g)
 	return t.end()
+}
+
+// fixed is all that stands in the Mac's table until it is taken out, the machines written down by hand among it.
+func fixed() []string {
+	var got []string
+	for _, kind := range []string{"inet", "inet6"} {
+		s, _ := out("/usr/sbin/netstat", "-rn", "-f", kind)
+		for _, l := range strings.Split(s, "\n") {
+			if f := strings.Fields(l); len(f) > 3 && f[0] != "Destination" && strings.Contains(f[2], "S") {
+				f[2] = strings.NewReplacer("r", "", "i", "", "g", "").Replace(f[2]) // what is only said of its use
+				got = append(got, strings.Join(f[:4], " "))
+			}
+		}
+	}
+	slices.Sort(got)
+	return got
 }
 
 func index(card string) int {

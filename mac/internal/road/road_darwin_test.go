@@ -59,7 +59,7 @@ func TestAMachineIsWrittenDownAsItWas(t *testing.T) {
 				t.Fatal(at, "it is not read back as one message:", len(list), err)
 			}
 			m := list[0].(*route.RouteMessage)
-			if m.Type != unix.RTM_ADD || m.Flags&unix.RTF_HOST == 0 || m.Flags&unix.RTF_STATIC == 0 || (m.Flags&unix.RTF_IFSCOPE != 0) != scoped {
+			if m.Type != unix.RTM_ADD || m.Flags&unix.RTF_HOST == 0 || m.Flags&unix.RTF_STATIC == 0 || (m.Flags&unix.RTF_IFSCOPE != 0) != scoped || m.Flags&unix.RTF_LLINFO != 0 {
 				t.Fatal(at, "it is another message:", m.Type, m.Flags)
 			}
 			if address(m.Addrs[unix.RTAX_DST]) != a {

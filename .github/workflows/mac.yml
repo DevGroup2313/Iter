@@ -107,18 +107,21 @@ jobs:
           sudo ./trial turn
 
       - name: How this Mac speaks of its fast road
+        if: ${{ !cancelled() }}
         run: |
           skywalkctl help 2>&1 | head -n 60 || true
           man skywalkctl 2>/dev/null | col -bx | grep -v '^$' | head -n 130 || true
           sudo skywalkctl flow-route -n 2>&1 | head -n 12 || true
 
       - name: The installer's own window, as a person sees it
+        if: ${{ !cancelled() }}
         run: |
           cd "$RUNNER_TEMP/mac"
           open Iter-Mac.pkg; sleep 6; screencapture -x "$RUNNER_TEMP/k/looks/0-installer.png" || true; killall Installer || true
 
       - name: Install Iter as a person would
         id: install
+        if: ${{ !cancelled() }}
         run: |
           cd "$RUNNER_TEMP/mac"
           sudo mkdir -p "/Library/Application Support/Iter" && sudo touch "/Library/Application Support/Iter/diagnose"
@@ -127,6 +130,7 @@ jobs:
           ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
 
       - name: Try it with a real tunnel, opened and closed by hand
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
         run: cd "$RUNNER_TEMP/mac" && sudo ./trial hand "$RUNNER_TEMP/k" "$PWD/Iter-Mac.pkg"
 
