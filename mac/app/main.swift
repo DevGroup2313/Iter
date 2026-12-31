@@ -629,6 +629,18 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         web.evaluateJavaScript("window.Iter && Iter.hear(" + json + ")", completionHandler: nil)
     }
 
+    /// a link of another app may ask Iter for a country, and for nothing else (iter:FR, iter://country/FR): the page shows it, and connects only
+    /// when a person presses. The Mac may bring the link before the window is made.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for u in urls {
+            let link = u.absoluteString.lowercased()
+            guard link.range(of: "^iter:(//)?(country/)?[a-z]{2}/?$", options: .regularExpression) != nil else { continue }
+            let c = link.hasSuffix("/") ? link.dropLast().suffix(2) : link.suffix(2)
+            toPage(#"{"t":"pick","country":""# + c.uppercased() + #""}"#)
+        }
+        if window != nil { show() }
+    }
+
     // MARK: leaving
 
     func leave() {

@@ -273,19 +273,34 @@ func nowhere(six bool) netip.Addr {
 // empty writes that machine down among those on a card's network, by hand and without a number. The Mac never looks for a machine that was
 // written down by hand: nothing is asked on the network, and whatever is sent there is thrown away.
 func empty(card int, six bool) error {
-	flags, a := unix.RTF_HOST|unix.RTF_IFSCOPE, nowhere(six)
-	if six {
-		flags |= unix.RTF_LLINFO
-	}
-	b, err := message(unix.RTM_ADD, flags, card, netip.PrefixFrom(a, a.BitLen()), &route.LinkAddr{Index: card, Addr: make([]byte, 12)})
+	b, err := unnumbered(card, six)
 	if err != nil {
 		return err
 	}
-	b[len(b)-14] = 0 // the message ends with room for a number, twelve bytes; this one says how many of them are filled
 	if err = send(b); errors.Is(err, unix.EEXIST) {
 		return nil
 	}
 	return err
+}
+
+// unnumbered is the message for it. The Mac wants room for a number, twelve bytes, and the word that none of them is filled. The library can
+// only write the room full, so the word is put right afterwards: with a number of any length the Mac takes the machine for one that is
+// there, and a connection of Apple's fast road goes on by the machine it remembers.
+func unnumbered(card int, six bool) ([]byte, error) {
+	flags, a, at := unix.RTF_HOST|unix.RTF_IFSCOPE, nowhere(six), unix.SizeofRtMsghdr+unix.SizeofSockaddrInet4
+	if six {
+		flags, at = flags|unix.RTF_LLINFO, unix.SizeofRtMsghdr+unix.SizeofSockaddrInet6
+	}
+	room := make([]byte, 12)
+	b, err := message(unix.RTM_ADD, flags, card, netip.PrefixFrom(a, a.BitLen()), &route.LinkAddr{Index: card, Addr: room})
+	if err != nil {
+		return nil, err
+	}
+	if len(b) < at+unix.SizeofSockaddrDatalink || b[at] != unix.SizeofSockaddrDatalink || b[at+1] != unix.AF_LINK || int(b[at+6]) != len(room) {
+		return nil, errors.New("the message for the table is not as it was")
+	}
+	b[at+6] = 0
+	return b, nil
 }
 
 // lead has a road that is in the table go by another next machine.

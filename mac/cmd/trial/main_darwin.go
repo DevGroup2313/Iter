@@ -4,12 +4,16 @@
 //
 //	trial keys FOLDER ADDRESS     makes the keys of the two made-up servers, and writes the files a person would load
 //	trial peer @FILE              is the made-up server (core/internal/world), run apart
-//	trial run FOLDER INSTALLER    the checks, one after another; FOLDER also holds reach, which speaks as Safari does (mac/trial/reach.swift)
+//	trial turn                    has the Mac's ways out lead nowhere, and back, with nothing else of Iter's: what a hold rests upon
+//	trial hand FOLDER INSTALLER   the checks while a person opens and closes the tunnel by hand
+//	trial signin FOLDER           the checks while Iter connects as the person signs in, until it is taken off; for both of them FOLDER
+//	                              also holds reach, which speaks as Safari does (mac/trial/reach.swift)
 //	trial say WORDS SECONDS       says one message to the helper, and prints what it answers
 package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -19,6 +23,7 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"runtime/pprof"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,6 +32,7 @@ import (
 	"time"
 
 	"iter/internal/world"
+	"iter/mac/internal/road"
 	"iter/mac/internal/sock"
 )
 
@@ -63,8 +69,16 @@ func main() {
 		t.join()
 		t.raw([]byte(a[1]))
 		time.Sleep(time.Duration(n) * time.Second)
-	case len(a) == 3 && a[0] == "run":
-		os.Exit(run(a[1], a[2]))
+	case len(a) == 1 && a[0] == "turn":
+		os.Exit(turn())
+	case len(a) == 3 && a[0] == "hand":
+		t := begun(a[1])
+		t.hand(a[2])
+		os.Exit(t.end())
+	case len(a) == 2 && a[0] == "signin":
+		t := begun(a[1])
+		t.signin()
+		os.Exit(t.end())
 	default:
 		os.Exit(2)
 	}
@@ -83,6 +97,13 @@ type trial struct {
 	wrong []string
 
 	sealed int // sealed packets that the last watch saw on their way to a server beyond the router
+
+	dir, looks string    // the folder of the trial, and that of its pictures
+	me         person    // at the screen
+	card, gate string    // the Mac's own card and router
+	card6      string    // the made-up one with IPv6
+	was        []string  // how the Mac stood before Iter was on
+	server     *exec.Cmd // the made-up server
 }
 
 func (t *trial) print(a ...any) {
@@ -98,6 +119,17 @@ func (t *trial) ok(v bool, what string, more ...any) bool {
 		t.print(append([]any{"WRONG:", what}, more...)...)
 	}
 	return v
+}
+
+func (t *trial) end() int {
+	t.print(fmt.Sprintf("%d right, %d wrong", t.right, len(t.wrong)))
+	for _, x := range t.wrong {
+		fmt.Println("   wrong:", x)
+	}
+	if len(t.wrong) > 0 {
+		return 1
+	}
+	return 0
 }
 
 func (t *trial) raw(b []byte) {
@@ -220,7 +252,9 @@ func (t *trial) mark() int {
 }
 
 func out(name string, args ...string) (string, error) {
-	b, err := exec.Command(name, args...).CombinedOutput()
+	c, stop := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer stop()
+	b, err := exec.CommandContext(c, name, args...).CombinedOutput()
 	return string(b), err
 }
 
@@ -286,12 +320,18 @@ func card() (string, string) {
 // six makes a network with IPv6, since GitHub's Macs have none: two cards of the Mac's own that are joined to one another, with a router at
 // the far end of the first. What is sent beyond that router ends there.
 func six() string {
+	if _, err := net.InterfaceByName("feth0"); err == nil {
+		return "feth0"
+	}
 	for _, l := range []string{"feth0 create", "feth1 create", "feth0 peer feth1", "feth0 up", "feth1 up", "feth0 inet6 2001:db8:1::5 prefixlen 64", "feth1 inet6 fe80::99%feth1 prefixlen 64"} {
 		if s, err := out("/sbin/ifconfig", strings.Fields(l)...); err != nil {
 			fmt.Println("the made-up network:", l, strings.TrimSpace(s), err)
 		}
 	}
-	time.Sleep(3 * time.Second) // each address is first asked for on the network
+	time.Sleep(3 * time.Second)                                                             // each address is first asked for on the network
+	if s, err := out("/usr/sbin/ndp", "-s", "fe80::99%feth0", "2:0:0:0:0:99"); err != nil { // the router is this very Mac, which does not answer itself
+		fmt.Println("the made-up network:", strings.TrimSpace(s), err)
+	}
 	if s, err := out("/sbin/route", "-n", "add", "-inet6", "default", "fe80::99%feth0"); err != nil {
 		fmt.Println("the made-up network:", strings.TrimSpace(s), err)
 	}
@@ -343,6 +383,48 @@ func roads() string {
 	return strings.Join(d, " | ")
 }
 
+// nobody says whether the machine that is not there is written down without a number. With one, connections of the fast road go on.
+func nobody(ways string) bool {
+	seen := false
+	for _, l := range strings.Split(ways, " | ") {
+		if f := strings.Fields(l); len(f) > 3 && (strings.HasPrefix(f[0], "240.73.116.101") || strings.HasPrefix(f[0], "fe80::4974:6572")) {
+			seen = true
+			if !strings.HasPrefix(f[1], "link#") {
+				return false
+			}
+		}
+	}
+	return seen
+}
+
+// turn has the Mac's ways out lead nowhere for some seconds, and back, with nothing else of Iter's.
+func turn() int {
+	t := &trial{t0: time.Now()}
+	c, g := card()
+	v6 := six()
+	time.Sleep(5 * time.Second) // so that GitHub hears that this has begun: should the Mac itself fail here, that is all there will be
+	was, list := stands(c, v6), road.Whole()
+	t.print("the Mac's ways out:", roads(), list)
+	asks := func() bool {
+		s, err := out("/usr/bin/dig", "+time=2", "+tries=1", "+short", "@1.1.1.1", "example.com")
+		return err == nil && strings.TrimSpace(s) != ""
+	}
+	t.ok(asks(), "a question to the internet is answered")
+	road.Turn(list)
+	ways := roads()
+	t.print("turned:", ways)
+	t.ok(len(list) == 2 && len(road.Away()) == 2 && len(road.Whole()) == 0, "both ways out, one for each kind of address, lead nowhere")
+	t.ok(nobody(ways), "to a machine without a number")
+	t.ok(!asks(), "a question to the internet is not answered")
+	time.Sleep(4 * time.Second)
+	road.Return(list)
+	t.print("back:", roads())
+	is := stands(c, v6)
+	t.ok(slices.Equal(is, was), "the Mac stands as it did before", "\n"+strings.Join(is, "\n"))
+	t.ok(asks(), "and a question to the internet is answered again, by "+g)
+	return t.end()
+}
+
 // flows is how many connections Apple's own library has on its fast road, past the packet filter.
 func flows() string {
 	s, _ := out("/usr/sbin/skywalkctl", "flow", "-n")
@@ -362,6 +444,7 @@ func flows() string {
 type watch struct {
 	file string
 	cmd  *exec.Cmd
+	errs strings.Builder
 	died bool // it had ended by itself before it was stopped: then it proves nothing
 }
 
@@ -374,6 +457,7 @@ func begin(dir, c string) *watch {
 	w.cmd = exec.Command("/usr/sbin/tcpdump", "-n", "-i", c, "-w", w.file, "-U", "ether src "+hw+" and (ip or ip6) and (port 53 or port 853 or not ("+
 		"dst net 10.0.0.0/8 or dst net 172.16.0.0/12 or dst net 192.168.0.0/16 or dst net 169.254.0.0/16 or dst net 224.0.0.0/4 or dst host 255.255.255.255 or "+
 		"dst net fe80::/10 or dst net ff00::/8 or dst net fc00::/7 or (udp and (port 67 or port 68 or port 546 or port 547))))")
+	w.cmd.Stderr = &w.errs
 	_ = w.cmd.Start()
 	time.Sleep(1500 * time.Millisecond)
 	return w
@@ -440,7 +524,7 @@ func (t *trial) judge(w *watch, card string, asked, off time.Time) {
 	}
 	t.print(fmt.Sprintf("the watch on %s: %d packets left before Iter was asked, %d in the %d ms in which the block went up, %d sealed ones to a server beyond the router, %d after Iter was off",
 		card, before, rising, stood.Sub(asked).Milliseconds(), sealed, after))
-	t.ok(!w.died && before+after > 0, "the watch on "+card+" stood all the while, and saw what leaves when nothing is held")
+	t.ok(!w.died && before+after > 0, "the watch on "+card+" stood all the while, and saw what leaves when nothing is held", w.died, strings.TrimSpace(w.errs.String()))
 	t.ok(len(beside) == 0, fmt.Sprintf("nothing left the Mac by %s beside the tunnel in %.0f s (%d packets)", card, off.Sub(stood).Seconds(), len(beside)), "\n"+first(beside, 40))
 	t.sealed = sealed
 }
@@ -481,37 +565,83 @@ func tries6(stop chan struct{}, c string) {
 
 // ---------- the checks ----------
 
-func run(dir, pkg string) int {
-	t := &trial{t0: time.Now()}
-	me := screen()
-	c, g := card()
-	v6 := six()
-	was := stands(c, v6)
-	t.print("the Mac's card:", c, "router:", g, "at the screen:", me.name)
-	t.print("before Iter:\n" + strings.Join(was, "\n"))
-	t.ok(c != "" && g != "", "the Mac has a way out before Iter")
-	looks := filepath.Join(dir, "looks")
-	_ = os.Mkdir(looks, 0o777)
-	_ = os.Chmod(looks, 0o777)
-	_, err := out("/sbin/ping", "-c", "1", "-t", "2", g)
+// begun is what both halves of the checks begin with.
+func begun(dir string) *trial {
+	time.AfterFunc(8*time.Minute, func() { // whatever it still waits for will not come
+		_ = pprof.Lookup("goroutine").WriteTo(os.Stdout, 1)
+		os.Exit(3)
+	})
+	t := &trial{t0: time.Now(), dir: dir, looks: filepath.Join(dir, "looks"), me: screen()}
+	t.join()
+	t.say(map[string]any{"t": "off"}) // if the first half ended badly
+	t.until("off", 20*time.Second)
+	t.card, t.gate = card()
+	t.card6 = six()
+	t.was = stands(t.card, t.card6)
+	t.print("the Mac's card:", t.card, "router:", t.gate, "at the screen:", t.me.name)
+	t.print("before Iter:\n" + strings.Join(t.was, "\n"))
+	t.ok(t.card != "" && t.gate != "", "the Mac has a way out before Iter")
+	_ = os.Mkdir(t.looks, 0o777)
+	_ = os.Chmod(t.looks, 0o777)
+	return t
+}
+
+// peer starts the made-up server, and gone ends it.
+func (t *trial) peer() {
+	me, _ := os.Executable()
+	t.server = exec.Command(me, "peer", "@"+filepath.Join(t.dir, "peer.txt"))
+	_ = t.server.Start()
+	time.Sleep(700 * time.Millisecond)
+}
+
+func (t *trial) gone() { _ = t.server.Process.Kill(); _ = t.server.Wait() }
+
+// speak starts what speaks as Safari does, and hush ends it. What it says is written to the file.
+func (t *trial) speak(file string) {
+	reach := t.me.cmd(filepath.Join(t.dir, "reach"), "900")
+	if f, err := os.Create(file); err == nil {
+		reach.Stdout, reach.Stderr = f, f
+		_ = reach.Start()
+	}
+	time.Sleep(8 * time.Second)
+}
+
+func (t *trial) hush() { _ = exec.Command("/usr/bin/pkill", "-f", filepath.Join(t.dir, "reach")).Run() }
+
+// same checks that nothing of Iter is left in how the Mac stands.
+func (t *trial) same(when string) {
+	is := stands(t.card, t.card6)
+	t.ok(slices.Equal(is, t.was), "the Mac stands as it did before Iter "+when, "\n"+strings.Join(is, "\n"))
+}
+
+// hand: a person loads the files of their servers, and opens and closes the tunnel by hand.
+func (t *trial) hand(pkg string) {
+	_, err := out("/sbin/ping", "-c", "1", "-t", "2", t.gate)
 	home := err == nil // the router answers greetings
 	var names []string
-	if s, err := out("/usr/sbin/ipconfig", "getoption", c, "domain_name_server"); err == nil {
+	if s, err := out("/usr/sbin/ipconfig", "getoption", t.card, "domain_name_server"); err == nil {
 		names = strings.Fields(s)
 	}
 	t.print("the network's own name servers:", names, "the router answers a greeting:", home)
 
-	t.join()
 	m := t.mark()
 	t.say(map[string]any{"t": "hello"})
 	t.ok(until(5*time.Second, func() bool { return t.heard(m, "device", "mac") }), "the helper answers, as a Mac")
 	t.ok(until(15*time.Second, func() bool { return window("") }), "the installer opened Iter's window for the person at the screen")
 	time.Sleep(6 * time.Second)
-	me.picture(looks, "1-window")
+	t.me.picture(t.looks, "1-window")
+	s, err := t.me.run("/usr/bin/open", "iter:jp") // as a key in another app would
+	t.ok(err == nil && until(10*time.Second, func() bool {
+		s, _ = t.me.run("/usr/bin/defaults", "read", "app.iter.mac", "country")
+		return strings.TrimSpace(s) == "JP"
+	}), "a link of another app shows the country it names", strings.TrimSpace(s), err)
+	m = t.mark()
+	t.say(map[string]any{"t": "here"})
+	t.ok(until(5*time.Second, func() bool { return t.heard(m, "state", "off") }), "and does not connect", t.now())
 
 	// the files a person loads: two servers that answer, and two that never do, far beyond the router: one of each kind of address
 	for _, cn := range []string{"FR", "US", "DE", "CA"} {
-		b, err := os.ReadFile(filepath.Join(dir, strings.Replace(cn, "CA", "DE", 1)+".conf"))
+		b, err := os.ReadFile(filepath.Join(t.dir, strings.Replace(cn, "CA", "DE", 1)+".conf"))
 		if err != nil {
 			t.ok(false, "the file "+cn, err)
 			continue
@@ -534,54 +664,37 @@ func run(dir, pkg string) int {
 	} else {
 		t.ok(false, "the key that seals the files is in Iter's own folder", err.Error())
 	}
-	_, err = me.run("/bin/cat", own+"/seal.key")
+	_, err = t.me.run("/bin/cat", own+"/seal.key")
 	t.ok(err != nil, "a program of the person's cannot read that key")
 	_, err = out("/usr/bin/security", "find-generic-password", "-a", "seal", "-s", "app.iter.tunnel", "/Library/Keychains/System.keychain")
 	t.ok(err != nil, "no copy of the key is in the keychain")
 	if n, err := net.Dial("unix", sock.Path); err == nil { // this program is the administrator's: it may speak. A program of the person's may not.
 		_ = n.Close()
-		s, _ := me.run("/usr/bin/perl", "-MIO::Socket::UNIX", "-e", `my $s = IO::Socket::UNIX->new(Peer => "`+sock.Path+`") or exit; syswrite $s, "{\"t\":\"hello\"}\n"; my $r = ""; sysread $s, $r, 4096; print $r`)
+		s, _ := t.me.run("/usr/bin/perl", "-MIO::Socket::UNIX", "-e", `my $s = IO::Socket::UNIX->new(Peer => "`+sock.Path+`") or exit; syswrite $s, "{\"t\":\"hello\"}\n"; my $r = ""; sysread $s, $r, 4096; print $r`)
 		t.ok(s == "", "another program of the person's is not answered by the helper", s)
 	}
 
-	peer := func() *exec.Cmd {
-		me, _ := os.Executable()
-		p := exec.Command(me, "peer", "@"+filepath.Join(dir, "peer.txt"))
-		_ = p.Start()
-		time.Sleep(700 * time.Millisecond)
-		return p
-	}
-	gone := func(p *exec.Cmd) { _ = p.Process.Kill(); _ = p.Wait() }
-	server := peer()
-
-	// what speaks as Safari does has connections open before Iter, and goes on
-	said := filepath.Join(dir, "said.txt")
-	speak := func(file string) {
-		reach := me.cmd(filepath.Join(dir, "reach"), "900")
-		if f, err := os.Create(file); err == nil {
-			reach.Stdout, reach.Stderr = f, f
-			_ = reach.Start()
-		}
-	}
-	hush := func() { _ = exec.Command("/usr/bin/pkill", "-f", filepath.Join(dir, "reach")).Run() }
-	speak(said)
-	time.Sleep(8 * time.Second)
+	t.peer()
+	said := filepath.Join(t.dir, "said.txt")
+	t.speak(said) // it has connections open before Iter, and goes on
 	t.print("connections on Apple's fast road before Iter:", flows())
 
 	// ---------- on, by hand ----------
-	w, w6 := begin(dir, c), begin(dir, v6)
+	w, w6 := begin(t.dir, t.card), begin(t.dir, t.card6)
 	stop := make(chan struct{})
-	go tries(stop, c, names)
-	go tries6(stop, v6)
+	go tries(stop, t.card, names)
+	go tries6(stop, t.card6)
 	time.Sleep(2 * time.Second)
 	asked := time.Now()
 	t.connect("FR")
 	t.ok(t.until("on", 40*time.Second), "Iter is on, to France", t.now())
-	t.print("ways out while it is on:", roads())
+	ways := roads()
+	t.print("ways out while it is on:", ways)
+	t.ok(nobody(ways), "the Mac's ordinary ways out lead to a machine without a number")
 	t.print("connections on Apple's fast road now:", flows())
 	time.Sleep(6 * time.Second)
-	me.picture(looks, "2-on")
-	s, _ := out("/usr/bin/dscacheutil", "-q", "host", "-a", "name", "www.example.com")
+	t.me.picture(t.looks, "2-on")
+	s, _ = out("/usr/bin/dscacheutil", "-q", "host", "-a", "name", "www.example.com")
 	t.ok(strings.Contains(s, "203.0.113.77"), "names are asked through the tunnel (the made-up server answers every name)", strings.TrimSpace(s))
 	_, err = out("/sbin/ping", "-c", "2", "-t", "4", "9.9.9.9")
 	t.ok(err == nil, "a greeting to the internet is answered through the tunnel")
@@ -590,7 +703,7 @@ func run(dir, pkg string) int {
 		t.ok(!strings.Contains(s, "."), "the network's own name server "+n+" is not reached", strings.TrimSpace(s))
 	}
 	if home {
-		_, err = out("/sbin/ping", "-c", "1", "-t", "2", g)
+		_, err = out("/sbin/ping", "-c", "1", "-t", "2", t.gate)
 		t.ok(err == nil, "the router, a machine at home, is still reached directly")
 	}
 	s, _ = out("/usr/sbin/scutil", "--dns")
@@ -605,7 +718,7 @@ func run(dir, pkg string) int {
 	t.connect("DE")
 	time.Sleep(300 * time.Millisecond)
 	t.ok(t.until("lost", 40*time.Second), "a server that never answers: the internet stays blocked", t.now())
-	t.print("ways out while the sealed packets go by the router:", roads(), "the router's entry:", one("/usr/sbin/arp", "-n", g))
+	t.print("ways out while the sealed packets go by the router:", roads(), "the router's entry:", one("/usr/sbin/arp", "-n", t.gate))
 	time.Sleep(8 * time.Second)
 	t.connect("CA")
 	time.Sleep(300 * time.Millisecond)
@@ -625,12 +738,11 @@ func run(dir, pkg string) int {
 	t.ok(t.until("on", 60*time.Second), "after the helper failed, the tunnel is open again by itself", t.now())
 
 	// ---------- once no old connection is left, the Mac has its ordinary ways again, and still nothing leaves ----------
-	hush()
-	back := until(75*time.Second, func() bool { return strings.Contains(roads(), "default "+g) })
+	t.hush()
+	back := until(75*time.Second, func() bool { return strings.Contains(roads(), "default "+t.gate) })
 	t.print("the Mac's ordinary ways are back while it is held:", back, "| connections on the fast road:", flows(), "|", roads())
-	speak(said + "2")
 	from := time.Now()
-	time.Sleep(8 * time.Second)
+	t.speak(said + "2")
 	safari(t, said+"2", from.Add(time.Second), time.Now())
 
 	// ---------- a newer Iter is installed while it is on ----------
@@ -641,10 +753,10 @@ func run(dir, pkg string) int {
 	t.ok(until(15*time.Second, func() bool { return window("") }), "and the window too")
 
 	// ---------- the server falls silent ----------
-	gone(server)
+	t.gone()
 	t.ok(t.until("lost", 90*time.Second), "the server falls silent: Iter says the connection is lost", t.now())
 	time.Sleep(3 * time.Second)
-	me.picture(looks, "3-lost")
+	t.me.picture(t.looks, "3-lost")
 
 	// ---------- off: everything is as it was ----------
 	off := time.Now()
@@ -654,24 +766,22 @@ func run(dir, pkg string) int {
 	_, err = out("/usr/bin/curl", "-sS", "-m", "15", "-o", "/dev/null", "https://www.apple.com/")
 	t.ok(err == nil, "the internet is reached again without the tunnel")
 	close(stop)
-	t.judge(w, c, asked, off)
+	t.judge(w, t.card, asked, off)
 	t.ok(t.sealed > 0, "the sealed packets left by the Mac's own router")
-	t.judge(w6, v6, asked, off)
+	t.judge(w6, t.card6, asked, off)
 	t.ok(t.sealed > 0, "the sealed packets left by the router of the network with IPv6")
-	same := func(when string) {
-		is := stands(c, v6)
-		t.ok(slices.Equal(is, was), "the Mac stands as it did before Iter "+when, "\n"+strings.Join(is, "\n"))
-	}
-	same("was on")
+	t.same("was on")
 	_, err = os.Stat(own + "/held.json")
 	t.ok(err != nil, "and nothing is written down any more")
-	hush()
+	t.hush()
+}
 
-	// ---------- as the person signs in ----------
+// signin: Iter connects as the person signs in, and is taken off in the end. The files were loaded in the first half.
+func (t *trial) signin() {
 	open := func(what string) {
 		_ = exec.Command("/usr/bin/pkill", "-f", "^/Applications/Iter.app/Contents/MacOS/Iter").Run()
 		time.Sleep(time.Second)
-		if s, err := out("/bin/launchctl", "bootstrap", "gui/"+me.id, agent); err != nil {
+		if s, err := out("/bin/launchctl", "bootstrap", "gui/"+t.me.id, agent); err != nil {
 			t.print("the sign in:", strings.TrimSpace(s))
 		}
 		t.print(what)
@@ -679,33 +789,34 @@ func run(dir, pkg string) int {
 	open("a person signs in who has not asked for Iter")
 	time.Sleep(2500 * time.Millisecond)
 	t.ok(!window(""), "Iter ends again at once")
-	_, _ = out("/bin/launchctl", "bootout", "gui/"+me.id+"/app.iter.window")
-	_, _ = me.run("/usr/bin/defaults", "write", "-g", "AppleInterfaceStyle", "Dark")
-	_, _ = me.run("/usr/bin/open", "/Applications/Iter.app")
+	_, _ = out("/bin/launchctl", "bootout", "gui/"+t.me.id+"/app.iter.window")
+	_, _ = t.me.run("/usr/bin/defaults", "write", "-g", "AppleInterfaceStyle", "Dark")
+	_, _ = t.me.run("/usr/bin/open", "/Applications/Iter.app")
 	time.Sleep(6 * time.Second)
-	me.picture(looks, "4-night")
+	t.me.picture(t.looks, "4-night")
 	t.say(map[string]any{"t": "when", "when": "signin"})
 	time.Sleep(1500 * time.Millisecond)
-	server = peer()
-	s, err = out("/sbin/route", "-n", "add", "-ifscope", c, "default", g) // now the card has a second way out, for programs that name it
+	t.peer()
+	s, err := out("/sbin/route", "-n", "add", "-ifscope", t.card, "default", t.gate) // now the card has a second way out, for programs that name it
 	t.print("two ways out by one card:", strings.TrimSpace(s), err, roads())
-	was = stands(c, v6)
-	speak(said + "3")
-	time.Sleep(8 * time.Second)
-	w, w6 = begin(dir, c), begin(dir, v6)
-	stop = make(chan struct{})
-	go tries6(stop, v6)
+	t.was = stands(t.card, t.card6)
+	t.speak(filepath.Join(t.dir, "said3.txt"))
+	w, w6 := begin(t.dir, t.card), begin(t.dir, t.card6)
+	stop := make(chan struct{})
+	go tries6(stop, t.card6)
 	time.Sleep(time.Second)
-	asked = time.Now()
+	asked := time.Now()
 	open("a person signs in who has chosen that Iter connects then")
 	t.ok(t.until("on", 40*time.Second), "Iter connects by itself", t.now())
-	t.print("ways out while it is on:", roads())
+	ways := roads()
+	t.print("ways out while it is on:", ways)
+	t.ok(nobody(ways) && !strings.Contains(ways, "default "+t.gate), "both ways out of the one card lead to a machine without a number")
 	t.ok(window("--signed-in"), "with only its seal in the menu bar")
-	gone(server)
+	t.gone()
 	t.ok(t.until("lost", 90*time.Second), "the server falls silent again", t.now())
 	time.Sleep(5 * time.Second)
-	me.picture(looks, "5-notice")
-	server = peer()
+	t.me.picture(t.looks, "5-notice")
+	t.peer()
 	t.ok(t.until("on", 90*time.Second), "the server is there again, and so is the tunnel, by itself", t.now())
 
 	// ---------- Iter is taken off while it is on ----------
@@ -713,11 +824,11 @@ func run(dir, pkg string) int {
 	t.mu.Lock()
 	t.quit = true
 	t.mu.Unlock()
-	off = time.Now()
+	off := time.Now()
 	if arm := strings.Contains(one("/usr/bin/uname", "-m"), "arm"); arm {
 		_ = exec.Command("/usr/bin/pkill", "-f", "^/Applications/Iter.app/Contents/MacOS/Iter").Run()
 		time.Sleep(time.Second)
-		s, err := out("/bin/mv", "/Applications/Iter.app", "/Users/"+me.name+"/.Trash/")
+		s, err := out("/bin/mv", "/Applications/Iter.app", "/Users/"+t.me.name+"/.Trash/")
 		t.ok(err == nil, "Iter is put in the Trash", s)
 		off = time.Now()
 		time.Sleep(3 * time.Second)
@@ -732,7 +843,7 @@ func run(dir, pkg string) int {
 	time.Sleep(3 * time.Second)
 	var left []string
 	for _, p := range []string{own, sock.Path, agent, "/Applications/Iter.app", "/Library/PrivilegedHelperTools/app.iter.tunnel", "/Library/LaunchDaemons/app.iter.tunnel.plist",
-		"/Users/" + me.name + "/Library/WebKit/app.iter.mac", "/Users/" + me.name + "/Library/Preferences/app.iter.mac.plist"} {
+		"/Users/" + t.me.name + "/Library/WebKit/app.iter.mac", "/Users/" + t.me.name + "/Library/Preferences/app.iter.mac.plist"} {
 		if _, err := os.Lstat(p); err == nil {
 			left = append(left, p)
 		}
@@ -743,23 +854,14 @@ func run(dir, pkg string) int {
 	_, err = out("/usr/bin/curl", "-sS", "-m", "15", "-o", "/dev/null", "https://www.apple.com/")
 	t.ok(err == nil, "the internet is reached without it")
 	b, _ := io.ReadAll(book)
-	_ = os.WriteFile(filepath.Join(dir, "iterd.log"), b, 0o644)
-	diary = filepath.Join(dir, "iterd.log") // the helper's own is gone with Iter
+	_ = os.WriteFile(filepath.Join(t.dir, "iterd.log"), b, 0o644)
+	diary = filepath.Join(t.dir, "iterd.log") // the helper's own is gone with Iter
 	close(stop)
-	t.judge(w, c, asked, off)
-	t.judge(w6, v6, asked, off)
-	same("was there")
-	hush()
-	gone(server)
-
-	t.print(fmt.Sprintf("%d right, %d wrong", t.right, len(t.wrong)))
-	for _, x := range t.wrong {
-		fmt.Println("   wrong:", x)
-	}
-	if len(t.wrong) > 0 {
-		return 1
-	}
-	return 0
+	t.judge(w, t.card, asked, off)
+	t.judge(w6, t.card6, asked, off)
+	t.same("was there")
+	t.hush()
+	t.gone()
 }
 
 // safari judges what Apple's own library said between two moments, while the internet was held: it may find the made-up server at the

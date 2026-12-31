@@ -99,26 +99,54 @@ jobs:
           name: tools-of-the-trial
           path: ${{ runner.temp }}/mac
 
-      - name: The installer's own window, as a person sees it
+      - name: The Mac's ways out lead nowhere, and back, by themselves
+        timeout-minutes: 4
         run: |
           mkdir -p "$RUNNER_TEMP/k/looks" && cd "$RUNNER_TEMP/mac" && chmod +x trial reach && cp reach "$RUNNER_TEMP/k/"
+          sw_vers; uname -m; route -n get default | awk '$1 == "gateway:" {print $2}' > "$RUNNER_TEMP/router"
+          sudo ./trial turn
+
+      - name: The installer's own window, as a person sees it
+        run: |
+          cd "$RUNNER_TEMP/mac"
           open Iter-Mac.pkg; sleep 6; screencapture -x "$RUNNER_TEMP/k/looks/0-installer.png" || true; killall Installer || true
 
-      - name: Install Iter as a person would, and try it with a real tunnel
-        timeout-minutes: 18
+      - name: Install Iter as a person would
+        id: install
         run: |
-          sw_vers; uname -m; cd "$RUNNER_TEMP/mac"
+          cd "$RUNNER_TEMP/mac"
           sudo mkdir -p "/Library/Application Support/Iter" && sudo touch "/Library/Application Support/Iter/diagnose"
           sudo installer -pkg Iter-Mac.pkg -target /
           sudo launchctl print system/app.iter.tunnel | grep -E "state|pid" | head -n 4
           ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
-          sudo ./trial run "$RUNNER_TEMP/k" "$PWD/Iter-Mac.pkg"
+
+      - name: Try it with a real tunnel, opened and closed by hand
+        timeout-minutes: 10
+        run: cd "$RUNNER_TEMP/mac" && sudo ./trial hand "$RUNNER_TEMP/k" "$PWD/Iter-Mac.pkg"
+
+      - name: And with one that opens as the person signs in, until Iter is taken off
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 10
+        run: cd "$RUNNER_TEMP/mac" && sudo ./trial signin "$RUNNER_TEMP/k"
 
       - name: What the helper wrote down
         if: always()
+        run: sudo cat "$RUNNER_TEMP/k/iterd.log" 2>/dev/null || sudo cat "/Library/Application Support/Iter/iterd.log" || true
+
+      - name: Give the Mac its internet back, however the trial ended
+        if: always()
         run: |
-          sudo cat "$RUNNER_TEMP/k/iterd.log" 2>/dev/null || sudo cat "/Library/Application Support/Iter/iterd.log" || true
           sudo pfctl -s info | head -n 3 || true; netstat -rn -f inet | head -n 12; sudo rm -f "$RUNNER_TEMP"/k/wire-*.pcap
+          U="/Library/Application Support/Iter/uninstall.sh"; if sudo test -f "$U"; then sudo sh "$U" || true; fi
+          G=$(cat "$RUNNER_TEMP/router"); N=$(route -n get default 2>/dev/null | awk '$1 == "gateway:" {print $2}')
+          [ "$N" = "$G" ] || { echo "the way out was still $N"; sudo route -n change default "$G" || sudo route -n add default "$G"; }
+          curl -sS -m 20 -o /dev/null https://github.com/ && echo "the internet is there"
+
+      - name: What GitHub's own program on this Mac says of its line to GitHub
+        if: always()
+        run: |
+          D=$(ps -axo command | grep -oE '/[^ ]+/bin/Runner\.(Listener|Worker)' | head -n 1); D=$(dirname "$(dirname "$D")")/_diag; ls "$D" || ls "$HOME"
+          grep -hiE "cancel|renew|reconnect|timed out|unreachable|shut" "$D"/*.log 2>/dev/null | grep -viE "token|bearer|secret|eyJ" | cut -c1-200 | tail -n 70 || true
 
       - name: Keep the pictures of the trial
         if: always()
