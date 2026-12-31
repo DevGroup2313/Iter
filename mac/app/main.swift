@@ -9,6 +9,7 @@ import Cocoa
 import CoreLocation
 import CoreWLAN
 import ServiceManagement
+import UniformTypeIdentifiers
 import WebKit
 
 let socketPath = "/var/run/app.iter.tunnel.sock"
@@ -583,7 +584,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         p.title = words.say("co.load")
         p.allowsMultipleSelection = false
         p.canChooseDirectories = false
-        p.allowedFileTypes = ["conf"]
+        p.allowedContentTypes = [UTType(filenameExtension: "conf") ?? .data]
         p.beginSheetModal(for: window) { [weak self] r in
             guard let self, r == .OK, let url = p.url else { return }
             guard let data = try? Data(contentsOf: url), data.count <= 16384 else {

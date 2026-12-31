@@ -3,7 +3,7 @@
 // Package hold keeps the internet for the tunnel alone: from the moment it begins until it ends, nothing leaves the Mac beside the tunnel but
 // what goes to the home network, and what keeps the Mac on that network. It is done with the Mac's own packet filter; by switching off
 // the fast road that Apple's own network library takes past the packet filter; and, for as long as a connection that was opened there
-// before is still alive, by taking away the Mac's ordinary ways out.
+// before is still alive, by having the Mac's ordinary ways out lead nowhere.
 package hold
 
 import (

@@ -32,7 +32,8 @@ def folder(d, end):
 # ---------- the words ----------
 rows = W.read()
 faults += W.check(rows) or []
-WORDS = {k: [v.get(l, "") for l in W.LANGS] for k, v in rows.items() if not k.startswith("ins.")}   # "ins.": the Windows installer's
+WORDS = {k: [v.get(l, "") for l in W.LANGS] for k, v in rows.items() if not k.startswith("ins.")}   # "ins.": the installers'
+AMERICAN = {k: W.american(v[0]) for k, v in WORDS.items() if W.american(v[0]) != v[0]}               # the lines English (US) spells otherwise
 code, css = folder("js", ".js"), folder("css", ".css")
 used = set(re.findall(r'I\.t\("([a-z0-9.\-]+)"', code)) | set(re.findall(r'"((?:st|key|home|set|when|wifi|co|safe|show|keep|calm|g|guide|terms|theme|disp|about|news|foot|ctl)\.[a-z0-9.]+)"', code))
 NEWS = json.loads(text("src", "news.json"))
@@ -70,7 +71,7 @@ assert "@@" not in css, re.search(r"@@.{0,40}", css)[0]
 css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 css = re.sub(r"\binset:\s*([^;}\s]+)\s*(?=[;}])", r"top: \1; right: \1; bottom: \1; left: \1", css)      # as an older web view reads it (a tablet's)
 assert not re.search(r"\binset:", css), "an inset with more than one value"
-FILL = {'"@@WORDS@@"': js(WORDS), '"@@COUNTRIES@@"': js(C), '"@@PICTURES@@"': js(PICS), '"@@FLAGS@@"': js(FLAGS), '"@@PLACES@@"': js(PLACES), '"@@SHAPES@@"': js({"w": SHAPES["w"], "h": SHAPES["h"], "codes": SHAPES["codes"]}),
+FILL = {'"@@WORDS@@"': js(WORDS), '"@@AMERICAN@@"': js(AMERICAN), '"@@COUNTRIES@@"': js(C), '"@@PICTURES@@"': js(PICS), '"@@FLAGS@@"': js(FLAGS), '"@@PLACES@@"': js(PLACES), '"@@SHAPES@@"': js({"w": SHAPES["w"], "h": SHAPES["h"], "codes": SHAPES["codes"]}),
         '"@@SERVERS@@"': js(SERVERS), '"@@IDS@@"': js(b64("assets", "globe", "countries.bin")), '"@@LICENCE@@"': js(text("LICENCE.txt")), '"@@NOTICES@@"': js(text("THIRD_PARTY_NOTICES.txt")), '"@@NEWS@@"': js(NEWS),
         '"/*@@BUILD@@*/"': js(BUILD), '"/*@@DATE@@*/"': js(DATE)}
 

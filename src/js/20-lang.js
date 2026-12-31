@@ -7,17 +7,17 @@
 "use strict";
 (function () {
   var pop = null, grid = null, seat = null, title = null, say = null, foot = null, from = null, shutT = 0, later = [], keys = [];
-  function said(l) { return I.t("lang.key", { name: I.t("lang." + (l || I.lang)) }); }
+  function said() { return I.t("lang.key", { name: I.t("lang." + I.tongue()) }); }
   function isOpen() { return !!(pop && !pop.hidden && !pop.classList.contains("shut")); }
 
   /* a flag key: the flag of the language in use; pressed, the list opens beside it. named: the language's own name beside the flag */
   I.langKey = function (id, named) {
-    var f = I.flag(I.langFlag[I.lang]), n = named ? h("span.langname", { lang: I.htmlLang() }, I.t("lang." + I.lang)) : null;
+    var f = I.flag(I.langFlag[I.tongue()]), n = named ? h("span.langname", { lang: I.htmlLang() }, I.t("lang." + I.tongue())) : null;
     var k = h("button.key.pop.langkey" + (named ? ".named" : ".round") + "#" + id, { type: "button", "aria-haspopup": "dialog", "aria-expanded": "false", translate: "no" }, [f, n]);
     k.addEventListener("click", function (e) { e.stopPropagation(); if (isOpen() && from === k) close(true); else open(k); });
     k.addEventListener("keydown", function (e) { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !(isOpen() && from === k)) { e.preventDefault(); open(k); } });
-    f.__code = I.langFlag[I.lang]; if (named) k.setAttribute("aria-label", said()); else I.tip(k, said());
-    k.__say = function () { I.page.coin(f, I.langFlag[I.lang]); if (n) { n.textContent = I.t("lang." + I.lang); n.lang = I.htmlLang(); k.setAttribute("aria-label", said()); } else I.tip(k, said()); };
+    f.__code = I.langFlag[I.tongue()]; if (named) k.setAttribute("aria-label", said()); else I.tip(k, said());
+    k.__say = function () { I.page.coin(f, I.langFlag[I.tongue()]); if (n) { n.textContent = I.t("lang." + I.tongue()); n.lang = I.htmlLang(); k.setAttribute("aria-label", said()); } else I.tip(k, said()); };
     keys = keys.filter(function (x) { return x.isConnected; }); keys.push(k); return k;
   };
   I.on("lang", function () { keys.forEach(function (k) { k.__say(); }); });
@@ -29,12 +29,12 @@
     pop = h("div.langpop", { role: "dialog", "aria-labelledby": "lpTitle", translate: "no", hidden: true }, [h("div.lp-head", null, [sign("globe"), title]), say, grid, foot]);
     grid.addEventListener("keydown", nav); document.body.appendChild(pop);
   }
-  function second(c) { return c === I.lang ? "" : I.t("lang.in." + c); }
+  function second(c) { return c === I.tongue() ? "" : I.t("lang.in." + c); }
   function plain(x) { try { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); } catch (e) { return String(x || "").toLowerCase(); } }
   function rows() {
     clear(grid); seat = h("span.lp-seat", { "aria-hidden": "true" }); grid.appendChild(seat);
-    I.LANGS.forEach(function (c, i) {
-      var on = c === I.lang, b = h("button.lp-row", { type: "button", role: "option", "data-lang": c, lang: I.htmlLang(c), "aria-selected": String(on), tabindex: on ? "0" : "-1", style: "--i:" + i, onclick: function () { choose(c); } },
+    I.TONGUES.forEach(function (c, i) {
+      var on = c === I.tongue(), b = h("button.lp-row", { type: "button", role: "option", "data-lang": c, lang: I.htmlLang(c), "aria-selected": String(on), tabindex: on ? "0" : "-1", style: "--i:" + i, onclick: function () { choose(c); } },
         [I.flag(I.langFlag[c]), h("span.lp-txt", null, [h("span.lp-n", null, I.t("lang." + c)), h("span.lp-e", { lang: I.htmlLang() }, second(c))]), h("span.lp-tick", null, s("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }, [s("path", { d: "M3.5 8.4l3 3 6-6.6" })]))]);
       b.__find = [I.t("lang." + c), I.t("lang.in." + c), I.t("lang.in." + c, null, "en")].map(plain); grid.appendChild(b);
     });
@@ -62,7 +62,7 @@
     if (I.calm()) { pop.hidden = true; pop.classList.remove("open"); return; } pop.classList.remove("open"); void pop.offsetWidth; pop.classList.add("shut"); clearTimeout(shutT); shutT = setTimeout(function () { pop.hidden = true; pop.classList.remove("shut"); }, 160);
   }
   function choose(c) {
-    if (!isOpen()) return; if (c === I.lang) { close(true); return; } var q = I.calm();
+    if (!isOpen()) return; if (c === I.tongue()) { I.setLang(c); close(true); return; } var q = I.calm();
     Array.prototype.forEach.call(grid.querySelectorAll(".lp-row"), function (r) { var on = r.getAttribute("data-lang") === c; r.setAttribute("aria-selected", String(on)); r.tabIndex = on ? 0 : -1; }); placeSeat(true);
     later.push(setTimeout(function () { I.setLang(c); if (isOpen()) { words(); Array.prototype.forEach.call(grid.querySelectorAll(".lp-row"), function (b) { var e = b.querySelector(".lp-e"); e.textContent = second(b.getAttribute("data-lang")); e.lang = I.htmlLang(); }); if (from && !from.isConnected) from = document.getElementById(from.id) || null; placeSeat(false); } }, q ? 0 : 200));
     later.push(setTimeout(function () { close(true); }, q ? 150 : 660));

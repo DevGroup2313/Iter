@@ -161,14 +161,24 @@ nl Uit
 de Aus
 
 [lang.en]
-en English
-fr English
-ht English
-es English
-pt English
-it English
-nl English
-de English
+en English (UK)
+fr English (UK)
+ht English (UK)
+es English (UK)
+pt English (UK)
+it English (UK)
+nl English (UK)
+de English (UK)
+
+[lang.us]
+en English (US)
+fr English (US)
+ht English (US)
+es English (US)
+pt English (US)
+it English (US)
+nl English (US)
+de English (US)
 
 [lang.fr]
 en Français
@@ -251,14 +261,24 @@ nl Taal: {name}
 de Sprache: {name}
 
 [lang.in.en]
-en English
-fr Anglais
-ht Anglè
-es Inglés
-pt Inglês
-it Inglese
-nl Engels
-de Englisch
+en British English
+fr Anglais britannique
+ht Angle britanik
+es Inglés británico
+pt Inglês britânico
+it Inglese britannico
+nl Brits Engels
+de Britisches Englisch
+
+[lang.in.us]
+en American English
+fr Anglais américain
+ht Angle ameriken
+es Inglés estadounidense
+pt Inglês americano
+it Inglese americano
+nl Amerikaans Engels
+de Amerikanisches Englisch
 
 [lang.in.fr]
 en French

@@ -31,12 +31,12 @@
   function L(s, v) { var k = WK[s]; return k && W.I && I.has(k) ? I.t(k, v) : fill(s, v); }
   var REV = null, REVL = "";
   function rev() {
-    if (REV && REVL === I.lang) return REV; REV = {}; REVL = I.lang;
+    if (REV && REVL === I.tongue()) return REV; REV = {}; REVL = I.tongue();
     try { if (I.keys) I.keys().forEach(function (k) { var t = I.t(k); if (t && t.indexOf("{") < 0 && !(t in REV)) REV[t] = I.t(k, null, "en"); });
       if (I.everyCountry) I.everyCountry().forEach(function (c) { REV[I.country(c)] = I.country(c, "en"); }); } catch (e) { }
     return REV;
   }
-  function enOf(n) { var v = n.nodeValue || "", t = v.trim(), m = t && I.lang !== "en" ? rev()[t] : null; return m ? v.replace(t, m) : v; }
+  function enOf(n) { var v = n.nodeValue || "", t = v.trim(), m = t && I.tongue() !== "en" ? rev()[t] : null; return m ? v.replace(t, m) : v; }
   function shownOf(n) { return n.nodeValue || ""; }
   function q(s) { var m = MARKS[I.lang]; return m ? m[0] + s + m[1] : "“" + s + "”"; }
   function lang() { return I.lang || "en"; }

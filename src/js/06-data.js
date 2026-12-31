@@ -18,7 +18,7 @@
   };
   I.reflag = function (n, c) { var f = I.flag(c); n.style.backgroundPosition = f.style.backgroundPosition; n.classList.toggle("none", f.classList.contains("none")); };
   /* the language's flag: the country it is shown by in every app of the family */
-  I.langFlag = { en: "GB", fr: "FR", ht: "HT", es: "ES", pt: "BR", it: "IT", nl: "NL", de: "DE" };
+  I.langFlag = { en: "GB", us: "US", fr: "FR", ht: "HT", es: "ES", pt: "BR", it: "IT", nl: "NL", de: "DE" };
 
   I.at = function (c) { return AT[c] || null; };                                                          /* [longitude, latitude, reach], degrees */
   I.vec = function (c) { var a = AT[c]; if (!a) return [0, 0, 1, 0]; var o = a[0] * Math.PI / 180, b = a[1] * Math.PI / 180; return [Math.cos(b) * Math.cos(o), Math.cos(b) * Math.sin(o), Math.sin(b), a[2] * Math.PI / 180]; };

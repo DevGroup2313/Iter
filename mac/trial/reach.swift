@@ -56,6 +56,7 @@ func get(_ host: String) -> Data { Data("GET /cdn-cgi/trace HTTP/1.1\r\nHost: \(
 let clock = Data([0x23] + [UInt8](repeating: 0, count: 47))
 
 let old = [Talk("old-tcp", "1.1.1.1", 443, .tls, get("1.1.1.1")), Talk("old-udp", "162.159.200.1", 123, .udp, clock)]
+let quiet = [Talk("quiet-tcp", "1.0.0.1", 443, .tls, get("1.0.0.1")), Talk("quiet-udp", "162.159.200.123", 123, .udp, clock)] // these speak once in twenty seconds
 let web = URLSession(configuration: .ephemeral, delegate: Told("old-web"), delegateQueue: nil)
 let web3 = URLSession(configuration: .ephemeral, delegate: Told("old-web3"), delegateQueue: nil)
 page(web, "old-web", "https://1.1.1.1/cdn-cgi/trace", false); page(web3, "old-web3", "https://cloudflare-quic.com/cdn-cgi/trace", true)
@@ -67,6 +68,7 @@ let end = Date().addingTimeInterval(long)
 let tick = Timer(timeInterval: 0.5, repeats: true) { _ in
     n += 1
     old.forEach { $0.say_() }
+    if n % 40 == 6 { quiet.forEach { $0.say_() } }
     page(web, "old-web", "https://1.1.1.1/cdn-cgi/trace", false)
     if n % 2 == 0 { page(web3, "old-web3", "https://cloudflare-quic.com/cdn-cgi/trace", true) }
     if n % 4 == 0 {

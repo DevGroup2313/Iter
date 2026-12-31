@@ -53,7 +53,7 @@ jobs:
           done
           pkgutil --payload-files mac/out/Iter-Mac.pkg
           cmp mac/out/payload/Applications/Iter.app/Contents/Resources/Iter.html app/Iter.html && echo "the page inside is the page that was built"
-          mkdir -p "$RUNNER_TEMP/out" && cp mac/out/Iter-Mac.pkg mac/out/trial mac/out/reach "$RUNNER_TEMP/out/"
+          mkdir -p "$RUNNER_TEMP/tools" && cp mac/out/trial mac/out/reach "$RUNNER_TEMP/tools/"
 
       - name: Check the parts one by one
         env:
@@ -66,8 +66,16 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
         with:
           name: iter-mac
-          path: ${{ runner.temp }}/out
-          retention-days: 7
+          path: mac/out/Iter-Mac.pkg
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Hand the trial its two programs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: tools-of-the-trial
+          path: ${{ runner.temp }}/tools
+          retention-days: 3
 
   trial:
     needs: build
@@ -83,6 +91,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: iter-mac
+          path: ${{ runner.temp }}/mac
+
+      - name: Fetch the trial's two programs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: tools-of-the-trial
           path: ${{ runner.temp }}/mac
 
       - name: The installer's own window, as a person sees it

@@ -50,8 +50,8 @@ jobs:
           python3 -I build.py
           java -version; (cd fire && go version)
           python3 -I fire/build.py
-          mkdir -p "$RUNNER_TEMP/out"
-          cd fire && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/out/world" ./cmd/world && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/out/probe" ./cmd/probe
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/tools"
+          cd fire && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/tools/world" ./cmd/world && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/tools/probe" ./cmd/probe
 
       - name: Check the app's parts one by one
         env:
@@ -89,8 +89,16 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
         with:
           name: iter-fire-tablet
-          path: ${{ runner.temp }}/out
-          retention-days: 7
+          path: ${{ runner.temp }}/out/Iter-Android-Fire.apk
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Hand the trial its two programs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: tools-of-the-trial
+          path: ${{ runner.temp }}/tools
+          retention-days: 3
 
   trial:
     needs: build
@@ -111,7 +119,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           API: ${{ matrix.api }}
         run: |
-          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n iter-fire-tablet -D "$RUNNER_TEMP/app" & FETCH=$!
+          (gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n iter-fire-tablet -D "$RUNNER_TEMP/app" && gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n tools-of-the-trial -D "$RUNNER_TEMP/tools") & FETCH=$!
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           sudo ip addr add 198.51.100.7/32 dev lo
@@ -129,7 +137,7 @@ jobs:
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64"; ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep "not found" && exit 1; unset LD_LIBRARY_PATH
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          wait $FETCH; chmod +x "$RUNNER_TEMP/app/world" "$RUNNER_TEMP/app/probe"
+          wait $FETCH; chmod +x "$RUNNER_TEMP/tools/world" "$RUNNER_TEMP/tools/probe"
 
       - name: Try it as a person would, with another app that tries to get out
         timeout-minutes: 28
@@ -137,7 +145,7 @@ jobs:
           for by in swiftshader lavapipe swangle "swiftshader plain"; do       # if the made-up tablet itself dies, another one is drawn in another way
             case "$by" in *plain) MORE="--plain yes";; *) MORE="";; esac
             bash fire/trial/start.sh $by
-            R=0; python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/app/world" --probe "$RUNNER_TEMP/app/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots" $MORE || R=$?
+            R=0; python3 -I fire/trial/trial.py --apk "$RUNNER_TEMP/app/Iter-Android-Fire.apk" --world "$RUNNER_TEMP/tools/world" --probe "$RUNNER_TEMP/tools/probe" --at 198.51.100.7 --shots "$RUNNER_TEMP/shots" $MORE || R=$?
             [ $R = 3 ] || break
             echo "::warning::the made-up tablet itself died (drawn by $by)"; tail -n 5 "$RUNNER_TEMP/shots/emulator-${by% *}.txt"; sudo dmesg | tail -n 3
             pkill -9 -f qemu-system || true; sleep 2

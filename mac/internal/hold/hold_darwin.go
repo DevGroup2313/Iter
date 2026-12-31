@@ -3,7 +3,6 @@
 package hold
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -48,8 +47,8 @@ type state struct {
 	Start string       `json:"start"` // which start of the Mac this was: the next start undoes everything by itself
 	Token string       `json:"token"` // by which the packet filter was switched on
 	Fast  bool         `json:"fast"`  // the fast road was there before, and is to come back
-	Bare  bool         `json:"bare"`  // the Mac's ordinary ways out are taken away
-	Ways  []road.Way   `json:"ways"`  // these
+	Bare  bool         `json:"bare"`  // the Mac's ordinary ways out lead nowhere
+	Ways  []road.Way   `json:"ways"`  // these, as they were
 	Hosts []netip.Addr `json:"hosts"` // machines that were given a way of their own
 }
 
@@ -94,7 +93,7 @@ func load(rules string) error {
 // On says whether the internet is held.
 func (h *Hold) On() bool { return h.on }
 
-// Bare says whether the Mac's ordinary ways out are taken away at this moment.
+// Bare says whether the Mac's ordinary ways out lead nowhere at this moment.
 func (h *Hold) Bare() bool { return h.on && h.was.Bare }
 
 // Begin holds the internet.
@@ -125,6 +124,7 @@ func (h *Hold) Begin() (err error) {
 			log.Println("fast road:", e)
 		}
 	}
+	h.strip() // before the tunnel's own ways are laid: laying them unties the older connections from the Mac's table, and they hear no more of it
 	var before int
 	var unknown, dressed error
 	var beside sync.WaitGroup
@@ -137,11 +137,13 @@ func (h *Hold) Begin() (err error) {
 	if err = errors.Join(err, dressed); err != nil {
 		return err
 	}
-	if before > 0 || unknown != nil || h.was.Bare {
-		h.was.Bare = true
-		h.strip()
+	log.Println("connections of the fast road:", before, unknown, "ways turned:", len(h.was.Ways))
+	if before == 0 && unknown == nil {
+		h.back()
+		if err = h.write(); err != nil {
+			return err
+		}
 	}
-	log.Println("connections of the fast road:", before, unknown, "ways taken away:", len(h.was.Ways))
 	h.on = true
 	if err = h.sure(); err == nil {
 		err = names.Tell(front.Names)
@@ -260,11 +262,9 @@ func (h *Hold) sure() error {
 	return nil
 }
 
-// strip takes the Mac's ordinary ways out away. The connections that were open on the fast road before Iter took hold have no other judge.
-// Each of them remembers the next machine's own number, and one whose way is taken away goes on by what it remembers; it forgets the
-// number only when the Mac itself forgets that machine while the way is still there (bsd/skywalk/nexus/flowswitch, ROUTE_LLENTRY_DELETED).
-// So first that machine is forgotten, and in the same instant the way to it is taken away; and as one of them may have asked for
-// the machine in between, it is forgotten once more. After that none of them can find it again.
+// strip has the Mac's ordinary ways out lead nowhere (road.Turn). The connections that were open on the fast road before Iter took hold
+// have no other judge. A way that cannot be turned is taken away, and its next machine forgotten: that stops those of them that are
+// speaking at that moment.
 func (h *Hold) strip() {
 	list := road.Whole()
 	for _, w := range list {
@@ -272,23 +272,32 @@ func (h *Hold) strip() {
 			return o.Six == w.Six && o.Scoped == w.Scoped && (o.Card == w.Card || !w.Scoped)
 		}), w)
 	}
+	h.was.Bare = true
 	if err := h.write(); err != nil {
 		log.Println("written down:", err)
 		return
 	}
-	for _, w := range list {
+	road.Turn(list)
+	for _, w := range road.Whole() {
 		road.Unlearn(w.Card, w.Gate)
 		err := w.Drop()
 		road.Unlearn(w.Card, w.Gate)
-		if err != nil && !errors.Is(err, unix.ESRCH) {
-			log.Println("a way out could not be taken away:", w.Name, err)
+		log.Println("a way out is taken away:", w.Name, w.Six, w.Scoped, err)
+		if i := slices.IndexFunc(h.was.Ways, w.Same); i >= 0 {
+			h.was.Ways[i].Gone = err == nil
 		}
 	}
-	h.was.Ways = slices.DeleteFunc(h.was.Ways, func(w road.Way) bool { return !w.Stands() })
+	h.trim()
 	h.host()
 }
 
-// host gives the server a way of its own, where the ordinary ones are gone.
+// trim forgets the ways that the Mac itself has taken away since they were turned: it is on another network, or on none.
+func (h *Hold) trim() {
+	away := road.Away()
+	h.was.Ways = slices.DeleteFunc(h.was.Ways, func(w road.Way) bool { return !w.Gone && !slices.ContainsFunc(away, w.Same) })
+}
+
+// host gives the server a way of its own, while the ordinary ones lead nowhere.
 func (h *Hold) host() {
 	if !h.was.Bare {
 		return
@@ -319,29 +328,18 @@ func (h *Hold) unhost() {
 // back gives the Mac its ordinary ways out again. The packet filter still holds whatever would take them.
 func (h *Hold) back() {
 	h.unhost()
-	for _, w := range h.was.Ways {
-		if !w.Stands() || w.Scoped && slices.ContainsFunc(h.was.Ways, func(o road.Way) bool { return o.Six == w.Six && o.Card == w.Card && !o.Scoped }) {
-			continue
-		}
-		if err := w.Put(); err != nil && !errors.Is(err, unix.EEXIST) {
-			log.Println("a way out could not be put back:", w.Name, err)
-		}
+	if h.was.Bare {
+		road.Return(h.was.Ways)
 	}
 	h.was.Bare, h.was.Ways = false, nil
 }
 
-// way is the one of the ways taken away that the Mac itself would have taken.
+// way is the one of the ways turned that the Mac itself would have taken.
 func (h *Hold) way(six bool) road.Way {
-	list := slices.Clone(h.was.Ways)
-	slices.SortStableFunc(list, func(a, b road.Way) int { return cmp.Compare(at(a.Scoped), at(b.Scoped)) })
-	return road.Real(list, six)
-}
-
-func at(yes bool) int {
-	if yes {
-		return 1
+	stands := func(scoped bool) []road.Way {
+		return slices.DeleteFunc(slices.Clone(h.was.Ways), func(w road.Way) bool { return w.Scoped != scoped || !w.Stands() })
 	}
-	return 0
+	return road.Real(append(stands(false), stands(true)...), six)
 }
 
 // beside says whether an address is one the Mac reaches without its ordinary ways out: a place on its own network, or in the Mac itself.
@@ -356,7 +354,7 @@ func beside(a netip.Addr) bool {
 	})
 }
 
-// Ways is the ways out of the Mac, but for Iter's own: those in its table, and those that were taken away.
+// Ways is the ways out of the Mac, but for Iter's own: those in its table, and those that were turned, as they were.
 func (h *Hold) Ways() []road.Way {
 	out := road.Ways(h.card)
 	for _, w := range h.was.Ways {
@@ -399,10 +397,19 @@ func (h *Hold) Twin() (int, error) {
 	return unix.FcntlInt(uintptr(h.fd), unix.F_DUPFD_CLOEXEC, 0)
 }
 
-// Changed is called when the Mac's table has changed: a way that the Mac lays again while its ordinary ones are away is taken away too.
+// Changed is called when the Mac's table has changed: a way that the Mac lays anew while its ordinary ones lead nowhere is turned too.
 func (h *Hold) Changed() {
-	if h.Bare() && len(road.Whole()) > 0 {
+	if !h.Bare() {
+		return
+	}
+	if len(road.Whole()) > 0 {
 		h.strip()
+		return
+	}
+	if n := len(h.was.Ways); n > 0 {
+		if h.trim(); len(h.was.Ways) < n {
+			_ = h.write()
+		}
 	}
 }
 

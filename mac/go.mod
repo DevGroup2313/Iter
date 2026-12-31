@@ -2,7 +2,7 @@ module iter/mac
 
 go 1.25.0
 
-toolchain go1.27.5
+toolchain go1.26.12
 
 require (
 	golang.org/x/net v0.53.0

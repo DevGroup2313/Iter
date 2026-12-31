@@ -4,10 +4,14 @@
 package road
 
 import (
+	"cmp"
 	"encoding/binary"
+	"errors"
+	"log"
 	"net"
 	"net/netip"
 	"os"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"unsafe"
@@ -25,29 +29,29 @@ type Way struct {
 	Half   bool
 	VPN    bool // the card is not a real one
 	Scoped bool // only a program that names the card takes it
+	Gone   bool // Iter has taken it out of the table
 }
 
 // Ways reads them from the Mac's table, but for those of one card (Iter's own). A road that only a program naming the card would take
-// is not among them: the Mac's own programs have several of those.
+// is not among them: the Mac's own programs have several of those. Nor is one that Iter has turned.
 func Ways(but string) []Way {
-	var out []Way
-	for _, w := range table() {
-		if w.Name != but && !w.Scoped {
-			out = append(out, w)
-		}
-	}
-	return out
+	return slices.DeleteFunc(table(), func(w Way) bool { return w.Name == but || w.Scoped || w.Turned() })
 }
 
-// Whole is every road for everything by a real card, also those that only a program naming the card would take.
+// Whole is every road for everything by a real card and a next machine on it, also those that only a program naming the card would take.
 func Whole() []Way {
-	var out []Way
-	for _, w := range table() {
-		if !w.VPN && !w.Half && w.Gate.IsValid() {
-			out = append(out, w)
-		}
-	}
-	return out
+	return slices.DeleteFunc(table(), func(w Way) bool { return w.VPN || w.Half || !w.Gate.IsValid() || w.Turned() })
+}
+
+// Away is every road that Iter has turned.
+func Away() []Way { return slices.DeleteFunc(table(), func(w Way) bool { return !w.Turned() }) }
+
+// Turned says whether a road leads to the machine that is not there.
+func (w Way) Turned() bool { return w.Gate.IsValid() && w.Gate.WithZone("") == nowhere(w.Six) }
+
+// Same says whether two roads have one and the same place in the table, whatever machine they lead by.
+func (w Way) Same(o Way) bool {
+	return w.Card == o.Card && w.Six == o.Six && w.Half == o.Half && w.Scoped == o.Scoped
 }
 
 func table() []Way {
@@ -150,12 +154,12 @@ func (w Way) Stands() bool {
 	return false
 }
 
-// ---------- changes to the table ----------
+// ---------- changes to the Mac's table ----------
 
 var count atomic.Int32
 
-// say tells the Mac's table something, and gives the Mac's answer.
-func say(kind, flags, card int, to netip.Prefix, gate route.Addr) error {
+// message is something for the Mac's table, in the table's own form.
+func message(kind, flags, card int, to netip.Prefix, gate route.Addr) ([]byte, error) {
 	m := route.RouteMessage{Version: unix.RTM_VERSION, Type: kind, Flags: flags | unix.RTF_UP | unix.RTF_STATIC, ID: uintptr(os.Getpid()), Seq: int(count.Add(1)), Addrs: make([]route.Addr, unix.RTAX_MAX)}
 	m.Addrs[unix.RTAX_DST] = spoken(to.Addr(), card)
 	if gate != nil {
@@ -167,10 +171,11 @@ func say(kind, flags, card int, to netip.Prefix, gate route.Addr) error {
 	if flags&unix.RTF_IFSCOPE != 0 {
 		m.Index = card
 	}
-	b, err := m.Marshal()
-	if err != nil {
-		return err
-	}
+	return m.Marshal()
+}
+
+// send tells the table, and gives its answer.
+func send(b []byte) error {
 	s, err := unix.Socket(unix.AF_ROUTE, unix.SOCK_RAW, unix.AF_UNSPEC)
 	if err != nil {
 		return err
@@ -178,6 +183,14 @@ func say(kind, flags, card int, to netip.Prefix, gate route.Addr) error {
 	defer unix.Close(s)
 	_, err = unix.Write(s, b)
 	return err
+}
+
+func say(kind, flags, card int, to netip.Prefix, gate route.Addr) error {
+	b, err := message(kind, flags, card, to, gate)
+	if err != nil {
+		return err
+	}
+	return send(b)
 }
 
 // spoken is an address as the table speaks of it: one that is only good on its own card carries the card's number within.
@@ -244,6 +257,118 @@ func Unlearn(card int, a netip.Addr) {
 	for _, scoped := range []int{unix.RTF_IFSCOPE, 0} { // the Mac may have learnt it for that card, or for all
 		_ = say(unix.RTM_DELETE, unix.RTF_HOST|unix.RTF_LLINFO|scoped, card, to, nil)
 	}
+}
+
+// ---------- a road that leads nowhere ----------
+
+// nowhere is the next machine of a road that is to lead nowhere. It is not there, and never was: the one address is of a range that belongs
+// to no one, the other of Iter's own making.
+func nowhere(six bool) netip.Addr {
+	if six {
+		return netip.MustParseAddr("fe80::4974:6572")
+	}
+	return netip.MustParseAddr("240.73.116.101")
+}
+
+// empty writes that machine down among those on a card's network, by hand and without a number. The Mac never looks for a machine that was
+// written down by hand: nothing is asked on the network, and whatever is sent there is thrown away.
+func empty(card int, six bool) error {
+	flags, a := unix.RTF_HOST|unix.RTF_IFSCOPE, nowhere(six)
+	if six {
+		flags |= unix.RTF_LLINFO
+	}
+	b, err := message(unix.RTM_ADD, flags, card, netip.PrefixFrom(a, a.BitLen()), &route.LinkAddr{Index: card, Addr: make([]byte, 12)})
+	if err != nil {
+		return err
+	}
+	b[len(b)-14] = 0 // the message ends with room for a number, twelve bytes; this one says how many of them are filled
+	if err = send(b); errors.Is(err, unix.EEXIST) {
+		return nil
+	}
+	return err
+}
+
+// lead has a road that is in the table go by another next machine.
+func (w Way) lead(gate netip.Addr) error {
+	to, flags := w.whole()
+	return say(unix.RTM_CHANGE, flags, w.Card, to, spoken(gate, w.Card))
+}
+
+// Turn has roads lead nowhere, without a moment in which they are not there. A connection of Apple's fast road remembers the number of the
+// next machine, and goes on by it when its way is taken from it, or when there is none. Only a way that stands, to a machine without a
+// number, has it forget the one it remembers (bsd/skywalk/nexus/flowswitch/fsw_ethernet.c: fsw_ethernet_resolve), at the next thing it
+// sends, however long it was silent before. A road that could not be turned is one that Whole still finds.
+func Turn(list []Way) {
+	for _, w := range list {
+		if err := empty(w.Card, w.Six); err != nil {
+			log.Println("the machine that is not there:", w.Name, w.Six, err)
+		}
+		if err := w.lead(nowhere(w.Six)); err != nil {
+			log.Println("a way out could not be turned:", w.Name, w.Six, w.Scoped, err)
+		}
+	}
+	for _, w := range Whole() { // where a card has a second road beside the one for all, the Mac finds the second when it is asked for the first
+		if second, ok := w.second(); ok {
+			if err := errors.Join(second.Drop(), w.lead(nowhere(w.Six)), second.Put()); err != nil {
+				log.Println("two ways out by one card:", w.Name, w.Six, err)
+			}
+		}
+	}
+}
+
+// second is the road that a card has beside one for all, for the programs that name the card, if Iter has turned it.
+func (w Way) second() (Way, bool) {
+	list := Away()
+	i := slices.IndexFunc(list, func(o Way) bool { return !w.Scoped && o.Scoped && o.Card == w.Card && o.Six == w.Six })
+	if i < 0 {
+		return Way{}, false
+	}
+	return list[i], true
+}
+
+// Return has roads lead again as they did before they were turned, or lays them anew if Iter had taken them away. One that the Mac itself
+// has taken away since does not come back.
+func Return(list []Way) {
+	list = slices.Clone(list)
+	slices.SortStableFunc(list, func(a, b Way) int { return cmp.Compare(one(a.Scoped), one(b.Scoped)) }) // those for all first
+	turned := func(w Way) bool { return slices.ContainsFunc(Away(), w.Same) }
+	for i := range list {
+		w := list[i]
+		if turned(w) {
+			if second, ok := w.second(); ok { // its turn comes later in the list
+				err := second.Drop()
+				if j := slices.IndexFunc(list, second.Same); err == nil && j >= 0 {
+					list[j].Gone = true
+				}
+			}
+			err := w.lead(w.Gate)
+			if err == nil && !turned(w) {
+				continue
+			}
+			w.Gone = w.Drop() == nil
+			log.Println("a way out could not be turned back:", w.Name, w.Six, w.Scoped, err)
+		}
+		if w.Gone && w.Stands() {
+			if err := w.Put(); err != nil && !errors.Is(err, unix.EEXIST) {
+				log.Println("a way out could not be put back:", w.Name, w.Six, w.Scoped, err)
+			}
+		}
+	}
+	for _, w := range Away() { // none that leads nowhere is ever left behind
+		log.Println("a way out to nowhere was left:", w.Name, w.Six, w.Scoped, w.Drop())
+	}
+	cards, _ := net.Interfaces()
+	for _, c := range cards {
+		Unlearn(c.Index, nowhere(false))
+		Unlearn(c.Index, nowhere(true))
+	}
+}
+
+func one(yes bool) int {
+	if yes {
+		return 1
+	}
+	return 0
 }
 
 // Wifi says whether a network card is the Mac's Wi-Fi.

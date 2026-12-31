@@ -13,6 +13,13 @@ import glob, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "fr", "ht", "es", "pt", "it", "nl", "de"]
+# Iter is written in British English. English (US) is the same lines in American spelling: whole words only, and only those that Iter
+# uses or may come to use. What a person writes, and the text of the licence, keep their own spelling.
+AMERICAN = {"centre": "center", "centres": "centers", "centred": "centered", "licence": "license", "licences": "licenses", "colour": "color", "colours": "colors", "coloured": "colored",
+            "favourite": "favorite", "favourites": "favorites", "grey": "gray", "honour": "honor", "neighbour": "neighbor", "neighbours": "neighbors", "programme": "program", "programmes": "programs",
+            "recognise": "recognize", "recognised": "recognized", "organise": "organize", "organised": "organized", "customise": "customize", "synchronise": "synchronize", "minimise": "minimize",
+            "maximise": "maximize", "cancelled": "canceled", "cancelling": "canceling", "travelled": "traveled", "travelling": "traveling", "traveller": "traveler", "travellers": "travelers",
+            "catalogue": "catalog", "dialogue": "dialog", "defence": "defense", "metre": "meter", "metres": "meters", "whilst": "while", "learnt": "learned", "judgement": "judgment", "cheque": "check"}
 
 
 class WordsError(Exception):
@@ -22,6 +29,14 @@ class WordsError(Exception):
 def french(s):
     """In French a colon, a semicolon, a question mark and an exclamation mark have a space before them that must not break."""
     return re.sub(r" ([:;?!»])", "\u00a0\\1", s).replace("« ", "«\u00a0")
+
+
+def american(s):
+    """An English line as the United States spell it."""
+    def one(m):
+        w = AMERICAN.get(m[0].lower())
+        return m[0] if not w else w.upper() if m[0].isupper() else w[0].upper() + w[1:] if m[0][0].isupper() else w
+    return re.sub(r"[A-Za-z]+", one, s)
 
 
 def read(folder=None):
