@@ -14,6 +14,9 @@ import (
 	"strings"
 )
 
+// First is the port of the first made-up server; the second has the one after it.
+var First = 51820
+
 // Keys makes the keys of two made-up servers at one address, and writes into a folder what a person would load (FR.conf, US.conf, and
 // DE.conf, whose server does not know its key and never answers) and what Run is to be given (peer.txt).
 func Keys(dir, server string) error {
@@ -29,11 +32,11 @@ func Keys(dir, server string) error {
 	peers, files := "", map[string]string{}
 	for i, c := range []string{"FR", "US"} {
 		k, pub := key()
-		peers += fmt.Sprintf("%d %s %s ", 51820+i, hex.EncodeToString(k), hex.EncodeToString(minePub))
-		files[c+".conf"] = "[Interface]\nPrivateKey = " + b64(mine) + "\nAddress = 10.99.0.2/32, fd99::2/128\nDNS = 10.99.0.1\n\n[Peer]\nPublicKey = " + b64(pub) + "\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = " + server + ":" + strconv.Itoa(51820+i) + "\n"
+		peers += fmt.Sprintf("%d %s %s ", First+i, hex.EncodeToString(k), hex.EncodeToString(minePub))
+		files[c+".conf"] = "[Interface]\nPrivateKey = " + b64(mine) + "\nAddress = 10.99.0.2/32, fd99::2/128\nDNS = 10.99.0.1\n\n[Peer]\nPublicKey = " + b64(pub) + "\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = " + server + ":" + strconv.Itoa(First+i) + "\n"
 	}
 	_, nobody := key()
-	files["DE.conf"] = "[Interface]\nPrivateKey = " + b64(mine) + "\nAddress = 10.99.0.2/32\nDNS = 10.99.0.1\n[Peer]\nPublicKey = " + b64(nobody) + "\nEndpoint = " + server + ":51820\n"
+	files["DE.conf"] = "[Interface]\nPrivateKey = " + b64(mine) + "\nAddress = 10.99.0.2/32\nDNS = 10.99.0.1\n[Peer]\nPublicKey = " + b64(nobody) + "\nEndpoint = " + server + ":" + strconv.Itoa(First) + "\n"
 	files["peer.txt"] = strings.TrimSpace(peers)
 	for name, text := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {

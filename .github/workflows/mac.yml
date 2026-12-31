@@ -85,7 +85,7 @@ jobs:
         os: [macos-15, macos-15-intel, macos-26]
     name: trial on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Fetch the installer
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
@@ -106,6 +106,12 @@ jobs:
           sw_vers; uname -m; route -n get default | awk '$1 == "gateway:" {print $2}' > "$RUNNER_TEMP/router"
           sudo ./trial turn
 
+      - name: How this Mac speaks of its fast road
+        run: |
+          skywalkctl help 2>&1 | head -n 60 || true
+          man skywalkctl 2>/dev/null | col -bx | grep -v '^$' | head -n 130 || true
+          sudo skywalkctl flow-route -n 2>&1 | head -n 12 || true
+
       - name: The installer's own window, as a person sees it
         run: |
           cd "$RUNNER_TEMP/mac"
@@ -121,12 +127,12 @@ jobs:
           ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
 
       - name: Try it with a real tunnel, opened and closed by hand
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: cd "$RUNNER_TEMP/mac" && sudo ./trial hand "$RUNNER_TEMP/k" "$PWD/Iter-Mac.pkg"
 
       - name: And with one that opens as the person signs in, until Iter is taken off
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: cd "$RUNNER_TEMP/mac" && sudo ./trial signin "$RUNNER_TEMP/k"
 
       - name: What the helper wrote down

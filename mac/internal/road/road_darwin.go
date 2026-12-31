@@ -270,10 +270,53 @@ func nowhere(six bool) netip.Addr {
 	return netip.MustParseAddr("240.73.116.101")
 }
 
-// empty writes that machine down among those on a card's network, by hand and without a number. The Mac never looks for a machine that was
-// written down by hand: nothing is asked on the network, and whatever is sent there is thrown away.
-func empty(card int, six bool) error {
-	b, err := unnumbered(card, six)
+// entry is what the Mac knows of a machine on a card's network: the hardware's own number, if it has one, whether it was written down by
+// hand, and whether it is known for that card alone.
+type entry struct {
+	number       net.HardwareAddr
+	hand, scoped bool
+}
+
+func entries(card int, a netip.Addr) []entry {
+	family := unix.AF_INET
+	if a.Is6() {
+		family = unix.AF_INET6
+	}
+	table, err := route.FetchRIB(family, route.RIBType(unix.NET_RT_FLAGS), unix.RTF_LLINFO)
+	if err != nil {
+		return nil
+	}
+	messages, err := route.ParseRIB(route.RIBType(unix.NET_RT_FLAGS), table)
+	if err != nil {
+		return nil
+	}
+	var out []entry
+	for _, x := range messages {
+		m, ok := x.(*route.RouteMessage)
+		if !ok || m.Index != card || len(m.Addrs) <= unix.RTAX_GATEWAY || address(m.Addrs[unix.RTAX_DST]) != a.WithZone("") {
+			continue
+		}
+		if l, ok := m.Addrs[unix.RTAX_GATEWAY].(*route.LinkAddr); ok {
+			out = append(out, entry{slices.Clone(l.Addr), m.Flags&unix.RTF_STATIC != 0, m.Flags&unix.RTF_IFSCOPE != 0})
+		}
+	}
+	return out
+}
+
+// Neighbour is the hardware's own number of a machine on the same network, if the Mac has spoken with it.
+func Neighbour(card int, a netip.Addr) string {
+	for _, e := range entries(card, a) {
+		if len(e.number) > 0 {
+			return e.number.String()
+		}
+	}
+	return ""
+}
+
+// write puts a machine down among those on a card's network, by hand. The Mac never looks for one that was written down by hand and
+// without a number: nothing is asked on the network, and whatever is sent there is thrown away.
+func write(card int, a netip.Addr, e entry) error {
+	b, err := written(card, a, e)
 	if err != nil {
 		return err
 	}
@@ -283,24 +326,36 @@ func empty(card int, six bool) error {
 	return err
 }
 
-// unnumbered is the message for it. The Mac wants room for a number, twelve bytes, and the word that none of them is filled. The library can
-// only write the room full, so the word is put right afterwards: with a number of any length the Mac takes the machine for one that is
-// there, and a connection of Apple's fast road goes on by the machine it remembers.
-func unnumbered(card int, six bool) ([]byte, error) {
-	flags, a, at := unix.RTF_HOST|unix.RTF_IFSCOPE, nowhere(six), unix.SizeofRtMsghdr+unix.SizeofSockaddrInet4
-	if six {
+// written is the message for it. The Mac wants room for a number, twelve bytes, and the word how many of them are filled. The library can
+// only write the room full, so the word is put right afterwards: a machine whose number is only empty bytes is taken for one that is there,
+// and a connection of Apple's fast road goes on by the machine it remembers.
+func written(card int, a netip.Addr, e entry) ([]byte, error) {
+	flags, at := unix.RTF_HOST, unix.SizeofRtMsghdr+unix.SizeofSockaddrInet4
+	if a.Is6() {
 		flags, at = flags|unix.RTF_LLINFO, unix.SizeofRtMsghdr+unix.SizeofSockaddrInet6
 	}
+	if e.scoped {
+		flags |= unix.RTF_IFSCOPE
+	}
 	room := make([]byte, 12)
-	b, err := message(unix.RTM_ADD, flags, card, netip.PrefixFrom(a, a.BitLen()), &route.LinkAddr{Index: card, Addr: room})
+	if copy(room, e.number) < len(e.number) {
+		return nil, errors.New("a number of an unknown kind")
+	}
+	b, err := message(unix.RTM_ADD, flags, card, netip.PrefixFrom(a.WithZone(""), a.BitLen()), &route.LinkAddr{Index: card, Addr: room})
 	if err != nil {
 		return nil, err
 	}
 	if len(b) < at+unix.SizeofSockaddrDatalink || b[at] != unix.SizeofSockaddrDatalink || b[at+1] != unix.AF_LINK || int(b[at+6]) != len(room) {
 		return nil, errors.New("the message for the table is not as it was")
 	}
-	b[at+6] = 0
+	b[at+6] = byte(len(e.number))
 	return b, nil
+}
+
+// turn has one road lead nowhere, right after the Mac has forgotten the machine by which it led.
+func (w Way) turn() error {
+	Unlearn(w.Card, w.Gate)
+	return w.lead(nowhere(w.Six))
 }
 
 // lead has a road that is in the table go by another next machine.
@@ -310,22 +365,40 @@ func (w Way) lead(gate netip.Addr) error {
 }
 
 // Turn has roads lead nowhere, without a moment in which they are not there. A connection of Apple's fast road remembers the number of the
-// next machine, and goes on by it when its way is taken from it, or when there is none. Only a way that stands, to a machine without a
-// number, has it forget the one it remembers (bsd/skywalk/nexus/flowswitch/fsw_ethernet.c: fsw_ethernet_resolve), at the next thing it
-// sends, however long it was silent before. A road that could not be turned is one that Whole still finds.
+// next machine, and goes on by it when its way is taken from it, when there is none, and whenever the Mac cannot say at once where the way
+// leads. Two things have it forget that number: that the Mac itself forgets the machine while the way still leads by it, which every
+// connection is told, however silent it is (bsd/net/route.c: ROUTE_LLENTRY_DELETED); and a way that stands, to a machine without a number,
+// at the next thing it sends (bsd/skywalk/nexus/flowswitch/fsw_ethernet.c: fsw_ethernet_resolve). So both are done, at one stroke. The Mac
+// asks for the machine's number again as soon as a sealed packet goes by it; one that a person wrote down by hand is written down again. A
+// road that could not be turned is one that Whole still finds.
 func Turn(list []Way) {
+	type place struct {
+		card int
+		gate netip.Addr
+	}
+	hand := map[place][]entry{}
 	for _, w := range list {
-		if err := empty(w.Card, w.Six); err != nil {
+		if err := write(w.Card, nowhere(w.Six), entry{scoped: true}); err != nil {
 			log.Println("the machine that is not there:", w.Name, w.Six, err)
 		}
-		if err := w.lead(nowhere(w.Six)); err != nil {
+		hand[place{w.Card, w.Gate}] = slices.DeleteFunc(entries(w.Card, w.Gate), func(e entry) bool { return !e.hand })
+	}
+	for _, w := range list {
+		if err := w.turn(); err != nil {
 			log.Println("a way out could not be turned:", w.Name, w.Six, w.Scoped, err)
 		}
 	}
 	for _, w := range Whole() { // where a card has a second road beside the one for all, the Mac finds the second when it is asked for the first
 		if second, ok := w.second(); ok {
-			if err := errors.Join(second.Drop(), w.lead(nowhere(w.Six)), second.Put()); err != nil {
+			if err := errors.Join(second.Drop(), w.turn(), second.Put()); err != nil {
 				log.Println("two ways out by one card:", w.Name, w.Six, err)
+			}
+		}
+	}
+	for at, list := range hand {
+		for _, e := range list {
+			if err := write(at.card, at.gate, e); err != nil {
+				log.Println("a machine written down by hand:", at.card, err)
 			}
 		}
 	}
@@ -405,32 +478,6 @@ func Wifi(name string) bool {
 	const ask, wifi = 0xc02069ad, 3 // SIOCGIFFUNCTIONALTYPE, IFRTYPE_FUNCTIONAL_WIFI_INFRA
 	_, _, no := unix.Syscall(unix.SYS_IOCTL, uintptr(s), ask, uintptr(unsafe.Pointer(&r)))
 	return no == 0 && r.kind == wifi
-}
-
-// Neighbour is the hardware's own number of a machine on the same network, if the Mac has spoken with it.
-func Neighbour(card int, a netip.Addr) string {
-	family := unix.AF_INET
-	if a.Is6() {
-		family = unix.AF_INET6
-	}
-	table, err := route.FetchRIB(family, route.RIBType(unix.NET_RT_FLAGS), unix.RTF_LLINFO)
-	if err != nil {
-		return ""
-	}
-	messages, err := route.ParseRIB(route.RIBType(unix.NET_RT_FLAGS), table)
-	if err != nil {
-		return ""
-	}
-	for _, x := range messages {
-		m, ok := x.(*route.RouteMessage)
-		if !ok || m.Index != card || len(m.Addrs) <= unix.RTAX_GATEWAY || address(m.Addrs[unix.RTAX_DST]) != a.WithZone("") {
-			continue
-		}
-		if l, ok := m.Addrs[unix.RTAX_GATEWAY].(*route.LinkAddr); ok && len(l.Addr) > 0 {
-			return net.HardwareAddr(l.Addr).String()
-		}
-	}
-	return ""
 }
 
 // Watch calls changed whenever the table or a card has changed.

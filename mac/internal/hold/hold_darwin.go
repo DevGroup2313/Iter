@@ -402,7 +402,10 @@ func (h *Hold) Changed() {
 	if !h.Bare() {
 		return
 	}
-	if len(road.Whole()) > 0 {
+	if again := road.Whole(); len(again) > 0 {
+		for _, w := range again {
+			log.Println("a way out was laid anew:", w.Name, w.Gate, w.Six, w.Scoped)
+		}
 		h.strip()
 		return
 	}
