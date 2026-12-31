@@ -262,6 +262,44 @@ func TestBothWays(t *testing.T) {
 	}
 }
 
+// A conversation that began before Iter protected the device, from its address on its own network: its program hears at once that it is over.
+func TestWhatBeganBefore(t *testing.T) {
+	b := start(t, file("a", 0, []string{"10.2.0.9/32"}, []string{"10.2.0.1"}))
+	told := func(what string, p []byte) []byte {
+		t.Helper()
+		if b.out(p) != nil {
+			t.Fatal(what, "goes out")
+		}
+		if g := b.w.took(); len(g) == 1 {
+			return g[0]
+		} else if len(g) > 1 {
+			t.Fatal(what, "was answered", len(g), "times")
+		}
+		return nil
+	}
+	for _, c := range [][2]string{{"192.168.1.5", site4}, {"2001:db8::5", site6}} {
+		p := told("a connection", pack(c[0], c[1], tcp, segment(41000, 443, 7, 9000, ackn, "more")))
+		if p == nil {
+			t.Fatal("a connection that cannot go on hears nothing")
+		}
+		check(t, "the end of a connection", p, c[1], c[0])
+		if x, _ := read(p); word(p, x.at) != 443 || word(p, x.at+2) != 41000 || binary.BigEndian.Uint32(p[x.at+4:]) != 9000 || p[x.at+13] != rst {
+			t.Fatalf("not the end of that connection: %x", p)
+		}
+		if told("the end of one", pack(c[0], c[1], tcp, segment(41000, 443, 7, 9000, rst|ackn, ""))) != nil || told("a new one", pack(c[0], c[1], tcp, segment(41000, 443, 7, 0, syn, ""))) != nil {
+			t.Fatal("an end was answered with an end")
+		}
+		p = told("a single packet", pack(c[0], c[1], udp, single(41000, 443, []byte("quic"))))
+		if p == nil {
+			t.Fatal("a program that speaks in single packets hears nothing")
+		}
+		check(t, "no way for single packets", p, c[1], c[0])
+		if told("a call to all neighbours", pack(c[0], map[bool]string{true: "ff02::fb", false: "224.0.0.251"}[len(ends(c[0])) == 16], udp, single(5353, 5353, []byte("who?")))) != nil {
+			t.Fatal("a call to all neighbours was answered")
+		}
+	}
+}
+
 // A name server of the file's that is also a place on the internet: what a program sends there itself is answered from there.
 func TestANameServerAskedDirectly(t *testing.T) {
 	b := start(t, file("a", 0, []string{"10.2.0.9/32"}, []string{"1.1.1.1"}))

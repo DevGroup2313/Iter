@@ -5,12 +5,10 @@
 package sock
 
 import (
-	"bytes"
-	"encoding/binary"
 	"errors"
 	"net"
 	"os"
-	"syscall"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 )
@@ -69,19 +67,14 @@ func Caller(c net.Conn) error {
 	return errors.New("not Iter's window")
 }
 
-// program is the program a process runs, as the computer itself says.
+// program is the program a process runs, by the kernel's own knowledge of the file: what a process says of itself (kern.procargs2) lies in
+// its own memory, where it could write another name.
 func program(pid int) (string, error) {
-	b, err := unix.SysctlRaw("kern.procargs2", pid)
-	if err != nil {
-		return "", err
+	const info, one, path = 336, 2, 11 // SYS_proc_info, PROC_INFO_CALL_PIDINFO, PROC_PIDPATHINFO
+	b := make([]byte, 4096)
+	_, _, no := unix.Syscall6(info, one, uintptr(pid), path, 0, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)))
+	if no != 0 {
+		return "", no
 	}
-	if len(b) < 5 {
-		return "", syscall.EINVAL
-	}
-	_ = binary.LittleEndian.Uint32(b[:4]) // how many words it was started with
-	rest := b[4:]
-	if i := bytes.IndexByte(rest, 0); i > 0 {
-		return string(rest[:i]), nil
-	}
-	return "", syscall.EINVAL
+	return unix.ByteSliceToString(b), nil
 }

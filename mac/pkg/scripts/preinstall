@@ -1,5 +1,12 @@
 #!/bin/sh
 # ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
-# Before Iter is put in place: an earlier helper is stopped (it gives the Mac back what it held as it ends).
-/bin/launchctl bootout system/app.iter.tunnel 2>/dev/null || true
+# Before Iter is put in place: an earlier window and an earlier helper end. If the internet is held at this moment, it stays held while the
+# newer one is put in its place, and the newer one goes on from there.
+D="/Library/Application Support/Iter"
+P=/Library/LaunchDaemons/app.iter.tunnel.plist
+/usr/bin/pkill -f '^/Applications/Iter.app/Contents/MacOS/Iter' 2>/dev/null
+[ ! -e "$D/held.json" ] || /usr/bin/touch "$D/stay"
+/bin/launchctl bootout system/app.iter.tunnel 2>/dev/null
+# If the installation stops halfway, whichever helper is there is started again, so that the internet is not left held by nobody.
+( /bin/sleep 90; /bin/launchctl print system/app.iter.tunnel || /bin/launchctl bootstrap system "$P" ) >/dev/null 2>&1 </dev/null &
 exit 0

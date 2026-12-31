@@ -1,17 +1,17 @@
 // ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
 
-package tablet
+package front
 
 import "net/netip"
 
-// The addresses of a home network: they are reached beside the tunnel. The same as on Windows (windows/internal/firewall/home.go).
-var home = []netip.Prefix{
+// Home is the addresses of a home network: they are reached beside the tunnel. The same as on Windows (windows/internal/firewall/home.go).
+var Home = []netip.Prefix{
 	netip.MustParsePrefix("10.0.0.0/8"), netip.MustParsePrefix("172.16.0.0/12"), netip.MustParsePrefix("192.168.0.0/16"),
 	netip.MustParsePrefix("169.254.0.0/16"), netip.MustParsePrefix("224.0.0.0/4"), netip.MustParsePrefix("255.255.255.255/32"),
 	netip.MustParsePrefix("fe80::/10"), netip.MustParsePrefix("fc00::/7"), netip.MustParsePrefix("ff00::/8"),
 }
 
-// without is a range with holes in it, as the list of ranges that are left: Android's older versions cannot be told of a hole.
+// without is a range with holes in it, as the list of ranges that are left: not every system can be told of a hole.
 func without(all netip.Prefix, holes []netip.Prefix) []netip.Prefix {
 	hit := false
 	for _, h := range holes {
@@ -33,10 +33,10 @@ func without(all netip.Prefix, holes []netip.Prefix) []netip.Prefix {
 	return append(without(low, holes), without(netip.PrefixFrom(high, low.Bits()), holes)...)
 }
 
-// routes is what goes into the tunnel: everything but the home network, and the name servers whatever their address is.
-func routes(names []netip.Addr) []netip.Prefix {
-	out := append(without(netip.MustParsePrefix("0.0.0.0/0"), home), without(netip.MustParsePrefix("::/0"), home)...)
-	for _, a := range names {
+// Ways is what goes into the tunnel: everything but the home network, and the name servers whatever their address is.
+func Ways() []netip.Prefix {
+	out := append(without(netip.MustParsePrefix("0.0.0.0/0"), Home), without(netip.MustParsePrefix("::/0"), Home)...)
+	for _, a := range Names {
 		out = append(out, netip.PrefixFrom(a, a.BitLen()))
 	}
 	return out

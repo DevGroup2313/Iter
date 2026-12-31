@@ -211,6 +211,9 @@ func (d *device) out(p []byte) bool {
 	s := &d.sides[at(x.six)]
 	from, to := x.from(p), x.to(p)
 	if !bytes.Equal(from, s.own) { // from before the front was there, or what a system says to its neighbours
+		if x.ports(p) {
+			d.tell(ended(p, x))
+		}
 		return false
 	}
 	if s.server == nil {
@@ -626,6 +629,18 @@ func reset(six bool, from, to []byte, port, mine uint16, seq, ack uint32, acks b
 	}
 	x.sum(p)
 	return all
+}
+
+// ended answers a packet of a conversation that began before the front was there, from the device's address on its own network: it cannot go
+// on from here, and its program is told so at once, as the other end would tell it.
+func ended(p []byte, x parts) []byte {
+	if x.kind == udp {
+		return refuse(p, x, noPort, 0)
+	}
+	if len(p) < x.at+20 || p[x.at+13]&(ackn|rst) != ackn {
+		return nil
+	}
+	return reset(x.six, x.to(p), x.from(p), word(p, x.at+2), word(p, x.at), binary.BigEndian.Uint32(p[x.at+8:]), 0, false)
 }
 
 type why int

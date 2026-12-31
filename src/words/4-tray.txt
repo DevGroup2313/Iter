@@ -121,3 +121,105 @@ pt Arquivos do WireGuard
 it File WireGuard
 nl WireGuard-bestanden
 de WireGuard-Dateien
+
+# The Mac's own menus, in the words the Mac itself uses, and why it asks for the location permission.
+
+[menu.hide]
+en Hide Iter
+fr Masquer Iter
+ht Kache Iter
+es Ocultar Iter
+pt Ocultar Iter
+it Nascondi Iter
+nl Verberg Iter
+de Iter ausblenden
+
+[menu.edit]
+en Edit
+fr Édition
+ht Modifye
+es Edición
+pt Editar
+it Modifica
+nl Wijzig
+de Bearbeiten
+
+[menu.cut]
+en Cut
+fr Couper
+ht Koupe
+es Cortar
+pt Recortar
+it Taglia
+nl Knip
+de Ausschneiden
+
+[menu.copy]
+en Copy
+fr Copier
+ht Kopye
+es Copiar
+pt Copiar
+it Copia
+nl Kopieer
+de Kopieren
+
+[menu.paste]
+en Paste
+fr Coller
+ht Kole
+es Pegar
+pt Colar
+it Incolla
+nl Plak
+de Einsetzen
+
+[menu.all]
+en Select All
+fr Tout sélectionner
+ht Chwazi tout
+es Seleccionar todo
+pt Selecionar Tudo
+it Seleziona tutto
+nl Selecteer alles
+de Alles auswählen
+
+[menu.window]
+en Window
+fr Fenêtre
+ht Fenèt
+es Ventana
+pt Janela
+it Finestra
+nl Venster
+de Fenster
+
+[menu.min]
+en Minimize
+fr Placer dans le Dock
+ht Mete nan Dock la
+es Minimizar
+pt Minimizar
+it Contrai
+nl Minimaliseer
+de Im Dock ablegen
+
+[menu.close]
+en Close
+fr Fermer
+ht Fèmen
+es Cerrar
+pt Fechar
+it Chiudi
+nl Sluit
+de Schließen
+
+[mac.place]
+en Iter reads the name of the Wi-Fi network you are on, so that it knows your own networks. It uses the location permission for that name only.
+fr Iter lit le nom du réseau Wi-Fi où vous êtes, pour reconnaître vos propres réseaux. Il n'utilise l'autorisation de localisation que pour ce nom.
+ht Iter li non rezo Wi-Fi ou sou li a, pou l rekonèt pwòp rezo ou yo. Li sèvi ak pèmisyon kote ou ye a pou non sa a sèlman.
+es Iter lee el nombre de la red wifi en la que estás, para reconocer tus propias redes. Usa el permiso de ubicación solo para ese nombre.
+pt O Iter lê o nome da rede Wi-Fi em que você está, para reconhecer suas próprias redes. Ele usa a permissão de localização só para esse nome.
+it Iter legge il nome della rete Wi-Fi in cui sei, per riconoscere le tue reti. Usa il permesso di posizione solo per quel nome.
+nl Iter leest de naam van het wifinetwerk waarop je zit, zodat het je eigen netwerken herkent. Het gebruikt de toestemming voor de locatie alleen voor die naam.
+de Iter liest den Namen des WLANs, in dem du bist, um deine eigenen Netze zu erkennen. Die Standortfreigabe nutzt es nur für diesen Namen.

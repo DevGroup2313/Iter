@@ -4,9 +4,12 @@
 package road
 
 import (
+	"encoding/binary"
 	"net"
 	"net/netip"
+	"os"
 	"strings"
+	"sync/atomic"
 	"unsafe"
 
 	"golang.org/x/net/route"
@@ -15,17 +18,39 @@ import (
 
 // Way is a way to the whole internet: a road for everything, or one of the two halves that VPNs lay in its place.
 type Way struct {
-	Card int        // the number of its network card
-	Name string     // and its name
-	Gate netip.Addr // the next machine on it, if it is named by an address
-	Six  bool       // for IPv6
-	Half bool
-	VPN  bool // the card is not a real one
+	Card   int        // the number of its network card
+	Name   string     // and its name
+	Gate   netip.Addr // the next machine on it, if it is named by an address
+	Six    bool       // for IPv6
+	Half   bool
+	VPN    bool // the card is not a real one
+	Scoped bool // only a program that names the card takes it
 }
 
 // Ways reads them from the Mac's table, but for those of one card (Iter's own). A road that only a program naming the card would take
 // is not among them: the Mac's own programs have several of those.
 func Ways(but string) []Way {
+	var out []Way
+	for _, w := range table() {
+		if w.Name != but && !w.Scoped {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// Whole is every road for everything by a real card, also those that only a program naming the card would take.
+func Whole() []Way {
+	var out []Way
+	for _, w := range table() {
+		if !w.VPN && !w.Half && w.Gate.IsValid() {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+func table() []Way {
 	table, err := route.FetchRIB(unix.AF_UNSPEC, route.RIBTypeRoute, 0)
 	if err != nil {
 		return nil
@@ -37,17 +62,17 @@ func Ways(but string) []Way {
 	var out []Way
 	for _, x := range messages {
 		m, ok := x.(*route.RouteMessage)
-		if !ok || m.Flags&unix.RTF_UP == 0 || m.Flags&(unix.RTF_IFSCOPE|unix.RTF_HOST|unix.RTF_REJECT|unix.RTF_BLACKHOLE) != 0 {
+		if !ok || m.Flags&unix.RTF_UP == 0 || m.Flags&(unix.RTF_HOST|unix.RTF_REJECT|unix.RTF_BLACKHOLE) != 0 {
 			continue
 		}
-		w := Way{Card: m.Index}
+		w := Way{Card: m.Index, Scoped: m.Flags&unix.RTF_IFSCOPE != 0}
 		if to, bits := place(m.Addrs); bits > 1 || !to.IsValid() || (bits == 0 && !to.IsUnspecified()) {
 			continue
 		} else {
 			w.Six, w.Half = to.Is6(), bits == 1
 		}
 		c, err := net.InterfaceByIndex(m.Index)
-		if err != nil || c.Name == but || c.Flags&net.FlagUp == 0 || c.Flags&net.FlagLoopback != 0 {
+		if err != nil || c.Flags&net.FlagUp == 0 || c.Flags&net.FlagLoopback != 0 {
 			continue
 		}
 		w.Name, w.VPN = c.Name, virtual(c)
@@ -108,6 +133,117 @@ func Real(ways []Way, six bool) Way {
 		}
 	}
 	return second
+}
+
+// Stands says whether a road that was taken away could be taken again: its card is up, and has an address of that kind.
+func (w Way) Stands() bool {
+	c, err := net.InterfaceByIndex(w.Card)
+	if err != nil || c.Name != w.Name || c.Flags&net.FlagUp == 0 || c.Flags&net.FlagRunning == 0 {
+		return false
+	}
+	list, _ := c.Addrs()
+	for _, a := range list {
+		if p, err := netip.ParsePrefix(a.String()); err == nil && p.Addr().Is6() == w.Six && !p.Addr().IsLinkLocalUnicast() {
+			return true
+		}
+	}
+	return false
+}
+
+// ---------- changes to the table ----------
+
+var count atomic.Int32
+
+// say tells the Mac's table something, and gives the Mac's answer.
+func say(kind, flags, card int, to netip.Prefix, gate route.Addr) error {
+	m := route.RouteMessage{Version: unix.RTM_VERSION, Type: kind, Flags: flags | unix.RTF_UP | unix.RTF_STATIC, ID: uintptr(os.Getpid()), Seq: int(count.Add(1)), Addrs: make([]route.Addr, unix.RTAX_MAX)}
+	m.Addrs[unix.RTAX_DST] = spoken(to.Addr(), card)
+	if gate != nil {
+		m.Addrs[unix.RTAX_GATEWAY] = gate
+	}
+	if flags&unix.RTF_HOST == 0 {
+		m.Addrs[unix.RTAX_NETMASK] = mask(to)
+	}
+	if flags&unix.RTF_IFSCOPE != 0 {
+		m.Index = card
+	}
+	b, err := m.Marshal()
+	if err != nil {
+		return err
+	}
+	s, err := unix.Socket(unix.AF_ROUTE, unix.SOCK_RAW, unix.AF_UNSPEC)
+	if err != nil {
+		return err
+	}
+	defer unix.Close(s)
+	_, err = unix.Write(s, b)
+	return err
+}
+
+// spoken is an address as the table speaks of it: one that is only good on its own card carries the card's number within.
+func spoken(a netip.Addr, card int) route.Addr {
+	if a = a.WithZone("").Unmap(); a.Is4() {
+		return &route.Inet4Addr{IP: a.As4()}
+	}
+	b := a.As16()
+	if a.IsLinkLocalUnicast() {
+		b[2], b[3] = byte(card>>8), byte(card)
+	}
+	return &route.Inet6Addr{IP: b}
+}
+
+func mask(p netip.Prefix) route.Addr {
+	b := net.CIDRMask(p.Bits(), p.Addr().BitLen())
+	if len(b) == 4 {
+		return &route.Inet4Addr{IP: [4]byte(b)}
+	}
+	return &route.Inet6Addr{IP: [16]byte(b)}
+}
+
+// Lead sends a range of addresses into a card.
+func Lead(card int, to netip.Prefix) error {
+	return say(unix.RTM_ADD, 0, card, to, &route.LinkAddr{Index: card})
+}
+
+func (w Way) whole() (netip.Prefix, int) {
+	to, flags := netip.MustParsePrefix("0.0.0.0/0"), unix.RTF_GATEWAY
+	if w.Six {
+		to = netip.MustParsePrefix("::/0")
+	}
+	if w.Scoped {
+		flags |= unix.RTF_IFSCOPE
+	}
+	return to, flags
+}
+
+// Drop takes the road out of the table.
+func (w Way) Drop() error {
+	to, flags := w.whole()
+	return say(unix.RTM_DELETE, flags, w.Card, to, spoken(w.Gate, w.Card))
+}
+
+// Put lays it there again.
+func (w Way) Put() error {
+	to, flags := w.whole()
+	return say(unix.RTM_ADD, flags, w.Card, to, spoken(w.Gate, w.Card))
+}
+
+// Host lays a road of its own to one machine, by the next machine on this one.
+func (w Way) Host(a netip.Addr) error {
+	return say(unix.RTM_ADD, unix.RTF_GATEWAY|unix.RTF_HOST, w.Card, netip.PrefixFrom(a, a.BitLen()), spoken(w.Gate, w.Card))
+}
+
+// Unhost takes such a road away.
+func Unhost(a netip.Addr) error {
+	return say(unix.RTM_DELETE, unix.RTF_HOST, 0, netip.PrefixFrom(a, a.BitLen()), nil)
+}
+
+// Unlearn has the Mac forget the hardware's own number of a machine on the same network, if it knows it.
+func Unlearn(card int, a netip.Addr) {
+	to := netip.PrefixFrom(a.WithZone(""), a.BitLen())
+	for _, scoped := range []int{unix.RTF_IFSCOPE, 0} { // the Mac may have learnt it for that card, or for all
+		_ = say(unix.RTM_DELETE, unix.RTF_HOST|unix.RTF_LLINFO|scoped, card, to, nil)
+	}
 }
 
 // Wifi says whether a network card is the Mac's Wi-Fi.
@@ -179,7 +315,12 @@ func Watch(changed func()) error {
 				continue
 			}
 			switch b[3] {
-			case unix.RTM_ADD, unix.RTM_DELETE, unix.RTM_CHANGE, unix.RTM_NEWADDR, unix.RTM_DELADDR, unix.RTM_IFINFO, unix.RTM_IFINFO2:
+			case unix.RTM_ADD, unix.RTM_DELETE, unix.RTM_CHANGE:
+				if n >= 12 && binary.NativeEndian.Uint32(b[8:])&unix.RTF_HOST != 0 {
+					continue // a way to one machine
+				}
+				changed()
+			case unix.RTM_NEWADDR, unix.RTM_DELADDR, unix.RTM_IFINFO, unix.RTM_IFINFO2:
 				changed()
 			}
 		}

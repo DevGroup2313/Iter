@@ -24,8 +24,10 @@ var ErrEnded = errors.New("the tunnel has ended")
 
 // Wire is one tunnel.
 type Wire struct {
-	dev *device.Device
-	out func() error
+	dev  *device.Device
+	out  func() error
+	key  device.NoisePublicKey // the other end's
+	seen time.Time             // when Pulse was last asked
 }
 
 func hexKey(s string) string {
@@ -64,7 +66,9 @@ func Open(t tun.Device, bind conn.Bind, f wgfile.File, log *device.Logger, out f
 		dev.Close()
 		return nil, err
 	}
-	return &Wire{dev, out}, nil
+	w := &Wire{dev: dev, out: out}
+	_ = w.key.FromHex(hexKey(f.Server.Key))
+	return w, nil
 }
 
 // Moved is called when the device has gone from one network to another: the sockets are made anew there, and the server is greeted.
@@ -79,6 +83,20 @@ func (w *Wire) Moved() error {
 	return nil
 }
 
+// woke is called when the device has slept. The clock this library measures its keys' age by stood still meanwhile, so it takes them for
+// younger than they are, and the server would not hear what is sent with them: new ones are asked for at once.
+func (w *Wire) woke() {
+	if p := w.dev.LookupPeer(w.key); p != nil {
+		p.ExpireCurrentKeypairs()
+		_ = p.SendHandshakeInitiation(false)
+	}
+}
+
+// slept says whether the clock on the wall has gone much further than the one that stands still in sleep.
+func slept(was, is time.Time) bool {
+	return !was.IsZero() && is.Round(0).Sub(was.Round(0))-is.Sub(was) > 10*time.Second
+}
+
 // Close ends the tunnel, and closes the device's own end.
 func (w *Wire) Close() { w.dev.Close() }
 
@@ -90,6 +108,11 @@ func (w *Wire) Pulse() (brain.Pulse, error) {
 		return p, ErrEnded
 	default:
 	}
+	now := time.Now()
+	if slept(w.seen, now) {
+		w.woke()
+	}
+	w.seen = now
 	s, err := w.dev.IpcGet()
 	if err != nil {
 		return p, err

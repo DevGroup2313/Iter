@@ -1,12 +1,9 @@
 #!/bin/sh
 # ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
-# Takes Iter off this Mac: its helper (which gives back what it held as it ends), its window, and its folder, its key with it (and a key an earlier Iter kept in the keychain).
+# Takes Iter off this Mac: its helper, which first gives back what it held, its window, and everything it kept.
 #   sudo sh "/Library/Application Support/Iter/uninstall.sh"
-/bin/launchctl bootout system/app.iter.tunnel 2>/dev/null || true
-/bin/rm -f /Library/LaunchDaemons/app.iter.tunnel.plist /Library/PrivilegedHelperTools/app.iter.tunnel /var/run/app.iter.tunnel.sock
-/sbin/pfctl -a com.apple/000.Iter -F all 2>/dev/null || true
-echo "remove State:/Network/Service/app.iter.tunnel/DNS" | /usr/sbin/scutil 2>/dev/null || true
-/usr/bin/security delete-generic-password -a seal -s app.iter.tunnel /Library/Keychains/System.keychain >/dev/null 2>&1 || true
-/bin/rm -rf /Applications/Iter.app "/Library/Application Support/Iter"
-/usr/sbin/pkgutil --forget app.iter.pkg >/dev/null 2>&1 || true
+[ "$(/usr/bin/id -u)" = 0 ] || { echo "Please put sudo before it."; exit 1; }
+/usr/bin/pkill -f '^/Applications/Iter.app/Contents/MacOS/Iter' 2>/dev/null
+/Library/PrivilegedHelperTools/app.iter.tunnel uninstall
+/bin/rm -rf /Applications/Iter.app
 echo "Iter is taken off this Mac."

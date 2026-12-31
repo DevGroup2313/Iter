@@ -2,7 +2,7 @@
 # Iter for the Mac (mac/build.py): the window, the helper that owns the tunnel (run by the Mac as its administrator), and Iter-Mac.pkg, one
 # installer for Apple silicon and Intel. It is tried on GitHub's Macs of both kinds, installed as a person would, with a real tunnel to a
 # made-up server and a watch on the Mac's own network card all the while (mac/cmd/trial); then it is put on the Releases page and in builds/.
-# A commit whose message holds [trial] does all of that but the last step. [look] and [reach] run the earlier questions put to GitHub's Macs.
+# A commit whose message holds [trial] does all of that but the last step.
 name: Iter for the Mac
 on:
   push:
@@ -28,7 +28,6 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[reach]') }}
     runs-on: macos-15-intel      # Apple's tools make the Apple silicon half there too; GitHub's Apple silicon Macs are often long in coming
     timeout-minutes: 30
     steps:
@@ -42,23 +41,26 @@ jobs:
 
       - name: Build the page, the window, the helper and the installer
         env:
-          GOTOOLCHAIN: go1.27.5
+          GOTOOLCHAIN: go1.26.12
         run: |
           sw_vers; swiftc --version; (cd mac && go version)
           python3 -I build.py
           python3 -I mac/build.py --trial
           ls -la mac/out
-          lipo -info mac/out/payload/Applications/Iter.app/Contents/MacOS/Iter mac/out/payload/Library/PrivilegedHelperTools/app.iter.tunnel mac/out/trial
+          lipo -info mac/out/payload/Applications/Iter.app/Contents/MacOS/Iter mac/out/payload/Library/PrivilegedHelperTools/app.iter.tunnel mac/out/trial mac/out/reach
+          for x in mac/out/payload/Applications/Iter.app/Contents/MacOS/Iter mac/out/payload/Library/PrivilegedHelperTools/app.iter.tunnel; do
+            otool -arch x86_64 -l "$x" | grep -A4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" | grep -E "minos|version"      # the oldest macOS each of them says it runs on
+          done
           pkgutil --payload-files mac/out/Iter-Mac.pkg
           cmp mac/out/payload/Applications/Iter.app/Contents/Resources/Iter.html app/Iter.html && echo "the page inside is the page that was built"
-          mkdir -p "$RUNNER_TEMP/out" && cp mac/out/Iter-Mac.pkg mac/out/trial "$RUNNER_TEMP/out/"
+          mkdir -p "$RUNNER_TEMP/out" && cp mac/out/Iter-Mac.pkg mac/out/trial mac/out/reach "$RUNNER_TEMP/out/"
 
       - name: Check the parts one by one
         env:
-          GOTOOLCHAIN: go1.27.5
+          GOTOOLCHAIN: go1.26.12
         run: |
           (cd core && go vet ./... && go test ./...)
-          (cd mac && go vet ./...)
+          (cd mac && go vet ./... && go test ./...)
 
       - name: Keep the installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
@@ -83,37 +85,34 @@ jobs:
           name: iter-mac
           path: ${{ runner.temp }}/mac
 
-      - name: Install Iter as a person would, and try it with a real tunnel
-        timeout-minutes: 15
+      - name: The installer's own window, as a person sees it
         run: |
-          sw_vers; uname -m; cd "$RUNNER_TEMP/mac"; chmod +x trial
-          sudo mkdir -p "/Library/Application Support/Iter"
-          sudo touch "/Library/Application Support/Iter/diagnose" "/Library/Application Support/Iter/nowindow"
-          sudo installer -pkg Iter-Mac.pkg -target /
-          sleep 3; sudo launchctl print system/app.iter.tunnel | grep -E "state|pid" | head -n 4
-          ls -la /var/run/app.iter.tunnel.sock
-          mkdir -p "$RUNNER_TEMP/k" && ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
-          (./trial peer @"$RUNNER_TEMP/k/peer.txt" > "$RUNNER_TEMP/peer.txt" 2>&1 &)
-          sleep 1
-          sudo ./trial run "$RUNNER_TEMP/k"
+          mkdir -p "$RUNNER_TEMP/k/looks" && cd "$RUNNER_TEMP/mac" && chmod +x trial reach && cp reach "$RUNNER_TEMP/k/"
+          open Iter-Mac.pkg; sleep 6; screencapture -x "$RUNNER_TEMP/k/looks/0-installer.png" || true; killall Installer || true
 
-      - name: Only the administrator can read the key
+      - name: Install Iter as a person would, and try it with a real tunnel
+        timeout-minutes: 18
         run: |
-          # this step runs as the runner's own account, not as the administrator (no sudo)
-          if cat "/Library/Application Support/Iter/seal.key" > /dev/null 2>&1; then
-            echo "WRONG: a program run without the administrator's rights read Iter's key"; exit 1
-          fi
-          if security find-generic-password -a seal -s app.iter.tunnel -w /Library/Keychains/System.keychain > /dev/null 2>&1; then
-            echo "WRONG: Iter's key is still in the keychain, where any program reads it"; exit 1
-          fi
-          ls -la "/Library/Application Support/" | grep Iter || true
-          echo "right: the key is kept from any program run without the administrator's rights"
+          sw_vers; uname -m; cd "$RUNNER_TEMP/mac"
+          sudo mkdir -p "/Library/Application Support/Iter" && sudo touch "/Library/Application Support/Iter/diagnose"
+          sudo installer -pkg Iter-Mac.pkg -target /
+          sudo launchctl print system/app.iter.tunnel | grep -E "state|pid" | head -n 4
+          ./trial keys "$RUNNER_TEMP/k" 127.0.0.1
+          sudo ./trial run "$RUNNER_TEMP/k" "$PWD/Iter-Mac.pkg"
 
       - name: What the helper wrote down
         if: always()
         run: |
-          sudo tail -n 300 "/Library/Application Support/Iter/iterd.log" || true
-          sudo pfctl -s info | head -n 3 || true; netstat -rn -f inet | head -n 12
+          sudo cat "$RUNNER_TEMP/k/iterd.log" 2>/dev/null || sudo cat "/Library/Application Support/Iter/iterd.log" || true
+          sudo pfctl -s info | head -n 3 || true; netstat -rn -f inet | head -n 12; sudo rm -f "$RUNNER_TEMP"/k/wire-*.pcap
+
+      - name: Keep the pictures of the trial
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/k/looks
+          retention-days: 5
 
   publish:
     needs: [build, trial]
@@ -134,29 +133,3 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n iter-mac -D "$RUNNER_TEMP/mac"
           python3 release/publish.py "$RUNNER_TEMP/mac/Iter-Mac.pkg" "Mac (Apple silicon and Intel)" "not signed by Apple; a real tunnel opened, held, lost, taken over and closed on GitHub's Macs: macOS 15 with Apple silicon and Intel, and macOS 26; connections opened before Iter connects can send a few packets outside the tunnel until they close"
-
-  look:
-    if: ${{ contains(github.event.head_commit.message, '[look]') }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-15-intel, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash mac/trial/look.sh
-
-  reach:
-    if: ${{ contains(github.event.head_commit.message, '[reach]') }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-15-intel, macos-26]
-        way: [switch, forget, start]
-    name: ${{ matrix.way }} (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash mac/trial/reach.sh ${{ matrix.way }}

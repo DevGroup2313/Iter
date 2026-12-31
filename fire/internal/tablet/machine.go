@@ -74,7 +74,7 @@ func (m *machine) Find(host string) (string, error) {
 
 // shape is what Android is told of that network.
 func shape() map[string]any {
-	return map[string]any{"addresses": front.Own, "names": front.Names, "routes": routes(front.Names), "mtu": front.MTU}
+	return map[string]any{"addresses": front.Own, "names": front.Names, "routes": front.Ways(), "mtu": front.MTU}
 }
 
 func (m *machine) Hold(on bool) error {

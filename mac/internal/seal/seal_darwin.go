@@ -21,6 +21,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"iter/internal/keep"
 )
 
 const (
@@ -91,7 +93,12 @@ func (s *Seal) put(k []byte) error {
 }
 
 func (s *Seal) load() {
-	if b, err := os.ReadFile(s.File()); err == nil {
+	b, err := os.ReadFile(s.File())
+	if err != nil && !errors.Is(err, os.ErrNotExist) { // it is there, and cannot be read at this moment
+		s.err = keep.ErrNotNow
+		return
+	}
+	if err == nil {
 		if len(b) != 32 {
 			s.err = errors.New("Iter's key is damaged: " + s.File())
 			return

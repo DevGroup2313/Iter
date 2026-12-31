@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- When a person signs in to the Mac: Iter's window begins, unseen but for its seal in the menu bar, and ends again at once unless this
+     person has chosen that Iter connects by itself. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>app.iter.window</string>
+	<key>AssociatedBundleIdentifiers</key><array><string>app.iter.mac</string></array>
+	<key>ProgramArguments</key><array><string>/Applications/Iter.app/Contents/MacOS/Iter</string><string>--signed-in</string></array>
+	<key>RunAtLoad</key><true/>
+	<key>LimitLoadToSessionType</key><string>Aqua</string>
+	<key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>

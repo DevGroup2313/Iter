@@ -1,6 +1,7 @@
 // ITER | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
 // Speaks with some sites through Apple's own network library, as Safari does, for as many seconds as it is told, and writes down each
 // answer with its time. It is how the trial learns whether the block holds what the library had open before, and what it opens meanwhile.
+// 203.0.113.9 is a place that is nowhere on the internet: only the trial's made-up server answers for it, at the other end of the tunnel.
 import Foundation
 import Network
 
@@ -58,6 +59,9 @@ let old = [Talk("old-tcp", "1.1.1.1", 443, .tls, get("1.1.1.1")), Talk("old-udp"
 let web = URLSession(configuration: .ephemeral, delegate: Told("old-web"), delegateQueue: nil)
 let web3 = URLSession(configuration: .ephemeral, delegate: Told("old-web3"), delegateQueue: nil)
 page(web, "old-web", "https://1.1.1.1/cdn-cgi/trace", false); page(web3, "old-web3", "https://cloudflare-quic.com/cdn-cgi/trace", true)
+let paths = NWPathMonitor()
+paths.pathUpdateHandler = { p in say("path", "\(p.status) \(p.availableInterfaces.map { $0.name }.joined(separator: ",")) names \(p.supportsDNS) v4 \(p.supportsIPv4) v6 \(p.supportsIPv6)") }
+paths.start(queue: DispatchQueue(label: "path"))
 var new: [Talk] = [], n = 0
 let end = Date().addingTimeInterval(long)
 let tick = Timer(timeInterval: 0.5, repeats: true) { _ in
@@ -67,7 +71,7 @@ let tick = Timer(timeInterval: 0.5, repeats: true) { _ in
     if n % 2 == 0 { page(web3, "old-web3", "https://cloudflare-quic.com/cdn-cgi/trace", true) }
     if n % 4 == 0 {
         new.forEach { $0.say_(); $0.close() }
-        new = [Talk("new-tcp", "1.0.0.1", 443, .tls, get("1.0.0.1")), Talk("new-udp", "162.159.200.123", 123, .udp, clock)]
+        new = [Talk("new-tcp", "1.0.0.1", 443, .tls, get("1.0.0.1")), Talk("new-udp", "162.159.200.123", 123, .udp, clock), Talk("echo", "203.0.113.9", 7, .udp, Data("who".utf8))]
         page(URLSession(configuration: .ephemeral), "new-web", "https://1.0.0.1/cdn-cgi/trace", false)
     }
     if n % 4 == 2 { new.forEach { $0.say_() } }

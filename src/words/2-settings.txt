@@ -791,6 +791,16 @@ it Windows ha chiesto il permesso e la risposta è stata no. Iter ne ha bisogno 
 nl Windows vroeg om toestemming en het antwoord was nee. Iter heeft die nodig om de tunnel te openen.
 de Windows hat um Erlaubnis gefragt und die Antwort war Nein. Iter braucht sie, um den Tunnel zu öffnen.
 
+[err.mac]
+en The part of Iter that opens the tunnel is not running. In this Mac's settings, allow Iter to run in the background. If that is already allowed, install Iter again.
+fr La partie d'Iter qui ouvre le tunnel ne fonctionne pas. Dans les réglages de ce Mac, autorisez Iter à fonctionner en arrière-plan. Si c'est déjà autorisé, installez Iter de nouveau.
+ht Pati Iter ki louvri tinèl la pa ap mache. Nan reglaj Mac sa a, pèmèt Iter mache an aryè plan. Si sa deja pèmèt, enstale Iter ankò.
+es La parte de Iter que abre el túnel no está en marcha. En los ajustes de este Mac, permite que Iter funcione en segundo plano. Si ya está permitido, instala Iter de nuevo.
+pt A parte do Iter que abre o túnel não está em execução. Nos ajustes deste Mac, permita que o Iter funcione em segundo plano. Se isso já estiver permitido, instale o Iter de novo.
+it La parte di Iter che apre il tunnel non è in funzione. Nelle impostazioni di questo Mac, consenti a Iter di funzionare in background. Se è già consentito, installa di nuovo Iter.
+nl Het deel van Iter dat de tunnel opent, draait niet. Sta in de instellingen van deze Mac toe dat Iter op de achtergrond werkt. Is dat al toegestaan, installeer Iter dan opnieuw.
+de Der Teil von Iter, der den Tunnel öffnet, läuft nicht. Erlaube Iter in den Einstellungen dieses Macs, im Hintergrund zu arbeiten. Ist das schon erlaubt, installiere Iter erneut.
+
 [err.device]
 en This device asked whether Iter may open a VPN, and the answer was no.
 fr Cet appareil a demandé si Iter pouvait ouvrir un VPN, et la réponse a été non.

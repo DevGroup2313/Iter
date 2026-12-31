@@ -1,4 +1,5 @@
-# What the installer on Windows says by itself; the rest of its words are its maker's, or, in Kreyòl, windows/installer/Kreyol.isl.
+# What the installers on Windows and on the Mac say by themselves; the rest of their words are their makers', or, in Kreyòl on Windows,
+# windows/installer/Kreyol.isl.
 # These do not go into the page (their names begin with "ins.").
 
 [ins.page.h]
@@ -100,3 +101,33 @@ pt Abrir a página da Microsoft
 it Apri la pagina di Microsoft
 nl De pagina van Microsoft openen
 de Seite von Microsoft öffnen
+
+[ins.mac.h]
+en Put Iter on this Mac
+fr Installer Iter sur ce Mac
+ht Mete Iter sou Mac sa a
+es Poner Iter en este Mac
+pt Colocar o Iter neste Mac
+it Metti Iter su questo Mac
+nl Iter op deze Mac zetten
+de Iter auf diesen Mac bringen
+
+[ins.mac.p]
+en One part of Iter runs as this Mac's administrator. It opens the tunnel, and it blocks the internet if the connection drops. That is why the Mac asks for its password once.
+fr Une partie d'Iter fonctionne comme administrateur de ce Mac. Elle ouvre le tunnel et bloque Internet si la connexion tombe. C'est pourquoi le Mac demande une fois son mot de passe.
+ht Yon pati nan Iter mache kòm administratè Mac sa a. Li louvri tinèl la, epi li bloke entènèt la si koneksyon an tonbe. Se pou sa Mac la mande modpas li yon sèl fwa.
+es Una parte de Iter funciona como administrador de este Mac. Abre el túnel y bloquea internet si se corta la conexión. Por eso el Mac pide su contraseña una vez.
+pt Uma parte do Iter funciona como administradora deste Mac. Ela abre o túnel e bloqueia a internet se a conexão cair. Por isso o Mac pede a senha uma vez.
+it Una parte di Iter funziona come amministratore di questo Mac. Apre il tunnel e blocca internet se cade la connessione. Per questo il Mac chiede la sua password una volta.
+nl Een deel van Iter werkt als beheerder van deze Mac. Het opent de tunnel en blokkeert het internet als de verbinding wegvalt. Daarom vraagt de Mac één keer om het wachtwoord.
+de Ein Teil von Iter arbeitet als Administrator dieses Macs. Er öffnet den Tunnel und sperrt das Internet, wenn die Verbindung abbricht. Deshalb fragt der Mac einmal nach seinem Passwort.
+
+[ins.mac.off]
+en To take Iter off again later, put it in the Trash. A minute after that, its other parts take themselves off this Mac too.
+fr Pour enlever Iter plus tard, mettez-le à la corbeille. Une minute après, ses autres parties s'enlèvent aussi de ce Mac.
+ht Pou retire Iter pita, mete l nan fatra a. Yon minit apre, lòt pati li yo retire tèt yo sou Mac sa a tou.
+es Para quitar Iter más adelante, ponlo en la Papelera. Un minuto después, sus otras partes también se quitan solas de este Mac.
+pt Para tirar o Iter depois, coloque-o no Lixo. Um minuto depois, as outras partes dele também saem sozinhas deste Mac.
+it Per togliere Iter in seguito, mettilo nel Cestino. Un minuto dopo, anche le altre sue parti si tolgono da sole da questo Mac.
+nl Wil je Iter later weghalen, leg het dan in de prullenmand. Een minuut daarna halen ook de andere delen zichzelf van deze Mac.
+de Um Iter später zu entfernen, lege es in den Papierkorb. Eine Minute danach entfernen sich auch seine übrigen Teile von diesem Mac.
