@@ -107,6 +107,8 @@ jobs:
           Copy-Item windows\out\trial.exe $t
           # what the programs write down for a test, and only for a test
           Stop-Service Iter; New-Item -ItemType File -Force "$env:APP\Data\diagnose" | Out-Null; Start-Service Iter
+          # now and then, a machine of GitHub's comes without its docker at work
+          for ($i = 0; $i -lt 30; $i++) { docker version --format '{{.Server.Version}}' 2>$null; if (-not $LASTEXITCODE) { break }; Start-Service docker -ErrorAction SilentlyContinue; Start-Sleep 4 }
           docker pull --quiet mcr.microsoft.com/windows/nanoserver:ltsc2025
           docker run -d --name server --user ContainerAdministrator -v "${t}:C:\t" mcr.microsoft.com/windows/nanoserver:ltsc2025 C:\t\trial.exe peer '@C:\t\peer.txt'
           if ($LASTEXITCODE) { exit 1 }
