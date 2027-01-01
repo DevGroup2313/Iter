@@ -4,8 +4,9 @@
 
     python release/publish.py <file> <label> [note]
 
-1. The Releases page: one release, "Iter (latest build)" (tag "latest"), for every device. The file replaces the older copy of the same
-   name; the notes say what each file is, how to install it, its build and its SHA-256.
+1. The Releases page: one release (tag "latest") for every device, whose name says the newest build, the devices that have it and its day:
+   "Iter 1.0 build 4 for Windows, Mac and Fire tablet (1 January 2027)". The file replaces the older copy of the same name; the
+   notes say what each file is, how to install it, its build and its SHA-256.
 2. The builds/ folder of main: the same file, so that it can be downloaded from the repository's front page. That commit carries
    [skip ci], and it is made only while main still holds the sources the file was built from.
 
@@ -15,9 +16,11 @@ Run by the GitHub workflows, with the workflow's own token (the gh command and g
 import hashlib, os, re, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TAG, TITLE = "latest", "Iter (latest build)"
+TAG = "latest"
 WHOLE = ["src", "assets", "core", "build.py", "LICENCE.txt", "THIRD_PARTY_NOTICES.txt"]      # what every file is built from
 OWN = {"Iter-Windows-Setup.exe": "windows", "Iter-Android-Fire.apk": "fire", "Iter-Mac.pkg": "mac", "Iter-iPhone-iPad.ipa": "apple"}  # and the folder of its own
+DEVICES = [("Iter-Windows-Setup.exe", "Windows"), ("Iter-Mac.pkg", "Mac"), ("Iter-iPhone-iPad.ipa", "iPhone and iPad"), ("Iter-Android-Fire.apk", "Fire tablet")]
+MONTHS = "January February March April May June July August September October November December".split()
 
 FILES = [
     ("Iter-Windows-Setup.exe", "**Windows** 10 and 11 (64 bit): the installer.",
@@ -30,8 +33,8 @@ FILES = [
     ("Iter-Mac.pkg", "**Mac**, with Apple silicon or an Intel processor (macOS 12 and later): the installer.",
      "Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open Anyway, "
      "then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's administrator. Iter then "
-     "opens, and its seal stands in the menu bar. To take it off: sudo sh \"/Library/Application Support/Iter/uninstall.sh\". "
-     "A limit, which Iter tells of: connections macOS had already opened before Iter connects (Apple's own iCloud ones) can go on sending a few encrypted packets outside the tunnel until they close; in the trials, now and then for the first 25 seconds. Every connection opened after Iter connects goes through the tunnel, and if the tunnel drops, the internet stays blocked."),
+     "opens, and its seal stands in the menu bar. To update, run a newer one, also while Iter is on: the internet stays blocked in between. To "
+     "take Iter off, put it in the Trash: a minute later its other parts take themselves off the Mac."),
     ("Iter-iPhone-iPad.ipa", "**iPhone and iPad**: one file for both.",
      "Not signed yet: Apple runs its tunnel only once it is signed through the Apple Developer Program."),
 ]
@@ -56,6 +59,21 @@ def git_out(*args, env=None):
 
 def sources(commit, name):
     return git_out("ls-tree", commit, *WHOLE, OWN[name])
+
+
+def title(lines, assets):
+    """the newest build, the devices that have it, and its day"""
+    has = {}
+    for name, device in DEVICES:
+        m = re.search(r"build (\d+) \((\d{4})-(\d\d)-(\d\d)\)", lines.get(name, ""))
+        if m and name in assets:
+            has.setdefault(int(m[1]), []).append((device, m.groups()[1:]))
+    if not has:
+        return "Iter"
+    build = max(has)
+    names = [d for d, _ in has[build]]
+    y, m, d = max(day for _, day in has[build])
+    return "Iter 1.0 build %d for %s (%d %s %s)" % (build, " and ".join([", ".join(names[:-1])] * (len(names) > 1) + names[-1:]), int(d), MONTHS[int(m) - 1], y)
 
 
 def notes(lines, assets):
@@ -118,7 +136,7 @@ def main():
     if git("tag", "-f", TAG, sha).returncode == 0 and git("push", "-f", "origin", "refs/tags/" + TAG).returncode != 0:
         print("(the tag could not be moved; the release stays where it is, and its files are still replaced)")
     if gh("release", "view", TAG, capture=True).returncode != 0:
-        gh("release", "create", TAG, "--target", sha, "--title", TITLE, "--notes", "Building...", "--latest")
+        gh("release", "create", TAG, "--target", sha, "--title", "Iter", "--notes", "Building...", "--latest")
     for wait in (0, 15, 30, 60):
         time.sleep(wait)
         if gh("release", "upload", TAG, path, "--clobber").returncode == 0:
@@ -128,19 +146,21 @@ def main():
         sys.exit("GitHub did not accept %s after four tries. If an error above says 403, the cure is Settings, Actions, General, Workflow "
                  "permissions: Read and write." % name)
 
-    # one line for each file, kept from the page as it was, this file's replaced; written twice at most, since another device's build may write too
+    # one line for each file, kept from the page as it was, this file's replaced; read again after each writing, since another device's build may write too
     line = "* `%s`: %s, Iter 1.0 build %s (%s), commit %s, SHA-256 `%s`%s" % (name, label, build, date, sha[:7], digest, ". " + note if note else "")
-    for again in range(2):
-        r = gh("release", "view", TAG, "--json", "assets,body", "-q", '(.assets | map(.name) | join("|")), .body', capture=True)
-        first, _, body = r.stdout.partition("\n")
+    for again in range(4):
+        r = gh("release", "view", TAG, "--json", "assets,body,name", "-q", '(.assets | map(.name) | join("|")), .name, .body', capture=True)
+        first, _, rest = r.stdout.partition("\n")
+        called, _, body = rest.partition("\n")
         lines = {m[1]: m[0] for m in re.finditer(r"^\* `([^`]+)`: .*$", body, re.M)}
-        if again and lines.get(name) == line:
+        assets = set(first.split("|")) | {name}
+        if again and lines.get(name) == line and called == title(lines, assets):
             break
         lines[name] = line
         page = os.path.join(tmp, "notes.md")
         with open(page, "w", encoding="utf-8", newline="\n") as f:
-            f.write(notes(lines, set(first.split("|")) | {name}))
-        gh("release", "edit", TAG, "--title", TITLE, "--notes-file", page, "--latest")
+            f.write(notes(lines, assets))
+        gh("release", "edit", TAG, "--title", title(lines, assets), "--notes-file", page, "--latest")
         time.sleep(5)
     print(line)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

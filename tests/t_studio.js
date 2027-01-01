@@ -32,7 +32,8 @@ function ok(c, what) { if (c) pass++; else { fail++; bad.push(what); } console.l
   R.words = await p.evaluate(() => { const miss = []; ["en", "fr", "ht", "es", "pt", "it", "nl", "de"].forEach(l => { I.keys().filter(k => /^au\./.test(k)).forEach(k => { if (!I.t(k, null, l)) miss.push(l + ":" + k); }); }); return { n: I.keys().filter(k => /^au\./.test(k)).length, miss }; });
   ok(R.words.n >= 80 && R.words.miss.length === 0, "the studio's " + R.words.n + " lines, in all eight languages");
   R.build = await p.evaluate(() => I.BUILD.number + " " + I.BUILD.date);
-  ok(/^3 2026-12-27$/.test(R.build), "Iter build 3: " + R.build);
+  const now = require("fs").readFileSync(require("path").join(__dirname, "..", "build.py"), "utf8");
+  ok(R.build === now.match(/^BUILD = "(\d+)"/m)[1] + " " + now.match(/^DATE = .*"(\d{4}-\d\d-\d\d)"$/m)[1], "Iter's build and its day: " + R.build);
   // the round key at the end of Iter's top bar
   R.key = await p.evaluate(() => { const k = document.getElementById("itAuKey"); return k ? { last: k === k.parentNode.lastElementChild, cls: k.className, tip: k.getAttribute("data-tip") || k.title, label: k.getAttribute("aria-label") } : null; });
   ok(R.key && R.key.last && /round/.test(R.key.cls) && /Author Studio/.test(R.key.tip || "") && R.key.label === "Author Studio", "Iter's top bar holds the studio's own round key, at its end: " + JSON.stringify(R.key));

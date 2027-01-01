@@ -5,13 +5,13 @@ are public: they name no person, plan or key beyond what Iter itself needs.
 
 ## In progress
 
-Iter 3 (26 December 2026). Windows is out: build 1, on the Releases page, tried first on GitHub's Windows machine with a real tunnel to a
-made-up server, the block watched at the network card itself, the window, the installer and its removal (`windows/README.md`). The Fire
-tablet's app is written (`fire/README.md`) and is being tried on three made-up Android tablets on GitHub: Android 9 and 11, on which Fire
-OS 7 and 8 stand, and 14. Next: the Mac, iPhone and iPad.
+Iter 1.0 build 4 (1 January 2027), on Windows, the Mac and the Fire tablet: the three programs are out, each tried first on GitHub's own
+machines with a real tunnel to a made-up server (`windows/README.md`, `mac/README.md`, `fire/README.md`). `EDITIONS.md` says which build
+each device has. Next: iPhone and iPad, compiled unsigned until the owner has Apple's paid membership; then Clavis Travel's key to Iter and
+the optional dot in the owner's other apps.
 
-A commit whose message holds `[trial]` does everything but publish. `windows.yml` and `fire.yml` both start when the page, the core, the
-licences or `release/publish.py` change; each also when its own folder does.
+A commit whose message holds `[trial]` does everything but publish: every change without a new build number carries it. `windows.yml`,
+`mac.yml` and `fire.yml` each start when the page, the core, the licences or `release/publish.py` change; each also when its own folder does.
 
 ## What the owner decided (25 December 2026)
 
@@ -23,7 +23,7 @@ licences or `release/publish.py` change; each also when its own folder does.
    globe itself is the moving part.
 4. Sounds: soft mechanical clicks, silent under Calm.
 5. Languages: the eight of Lakay and Ingenium (English, French, Haitian Creole, Spanish, Portuguese as Brazil writes it,
-   Italian, Dutch, German).
+   Italian, Dutch, German), and English in its UK and US spellings (28 December 2026).
 6. Providers: all three built in, chosen in the app: Mullvad, Proton VPN, and servers of the owner's own (each set up only
    with the owner's word).
 7. Countries: the United States, Canada, France, the United Kingdom, Spain and Germany first, then every other country the
@@ -40,8 +40,9 @@ licences or `release/publish.py` change; each also when its own folder does.
 16. The tunnel's key: both, as a setting: sealed in the device's own keychain (the first setting), or loaded again at each
     start.
 17. What it keeps: only the last country and when it connected.
-18. Apple: the Mac, iPhone and iPad get the full tunnel (a packet tunnel network extension). Apple lets it run only in builds
-    signed through the Apple Developer Program, so these builds compile unsigned on GitHub and run once they are signed.
+18. Apple: the Mac, iPhone and iPad get the full tunnel. The Mac has it without Apple's signing, through a helper that the Mac runs as its
+    administrator (28 December 2026: "Build with Mac password"). On iPhone and iPad only Apple's packet tunnel can be one, and Apple lets it
+    run only in builds signed through the Apple Developer Program, so these builds compile unsigned on GitHub and run once they are signed.
 19. Devices: Windows, the Fire tablet, the Mac (Apple silicon and Intel builds), iPhone and iPad.
 20. This public repository, with every device's build, released from GitHub as Lakay is.
 21. Terms and a privacy notice: short and plain, agreed once.
@@ -51,8 +52,8 @@ licences or `release/publish.py` change; each also when its own folder does.
 - Iter 1: previews of the emblem and the controls. Done: chosen and approved on 26 December 2026.
 - Iter 2: this repository: licence, notes, the page. Done.
 - Iter 3: each device's program with its tunnel, and its build on GitHub: Windows (Iter's own service, from the packages of WireGuard for
-  Windows; released), the Fire tablet (Android's VpnService with Iter's own library around wireguard-go; written), the Mac, iPhone and
-  iPad (packet tunnel; they run once signed).
+  Windows; released), the Fire tablet (Android's VpnService with Iter's own library around wireguard-go; released), the Mac (Iter's own
+  helper around wireguard-go; released), iPhone and iPad (packet tunnel; they run once signed).
 - Iter 4: providers, settings, the Clavis Travel key, the dot in the other apps, terms and privacy, tests, release.
 
 ## The page
@@ -65,8 +66,8 @@ named by its SHA-256, and no connection at all.
 - `src/js`: `00-core` (drawing, what is kept, who tells whom), `01-words`, `02-look` (Day, Night, Auto), `03-sound`, `03-sky`,
   `04-motion` (the lift, springs, one clock), `05-globe` (the shader), `06-data`, `07-tunnel` (docs/HOST.md), `08-earth` (the live
   globe under the hand), `09-tips`, `10-stage`, `12-switch`, `13-dial`, `20-lang`, `21-sheet`, `22-settings`, `23-texts`, `90-start`.
-- `src/words`: every line of the app in eight languages, one block a line. `tools/words.py` checks them. No translation has been read
-  by a native speaker yet, and no lawyer has read the terms.
+- `src/words`: every line of the app in eight languages, one block a line. `tools/words.py` checks them, and makes the American spelling
+  from the British one. No lawyer has read the terms.
 - `src/data`: names of countries (CLDR; the Kreyol names were written for Iter), where each lies, the flags' order, and the countries
   Mullvad serves, with the day its list was read.
 - `assets/globe`: heights of the coasts and mountains, the borders, two balls of light for the gold and the sea by Day and by Night, the

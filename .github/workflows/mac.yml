@@ -171,4 +171,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n iter-mac -D "$RUNNER_TEMP/mac"
-          python3 release/publish.py "$RUNNER_TEMP/mac/Iter-Mac.pkg" "Mac (Apple silicon and Intel)" "not signed by Apple; a real tunnel opened, held, lost, taken over and closed on GitHub's Macs: macOS 15 with Apple silicon and Intel, and macOS 26; connections opened before Iter connects can send a few packets outside the tunnel until they close"
+          python3 release/publish.py "$RUNNER_TEMP/mac/Iter-Mac.pkg" "Mac (Apple silicon and Intel)" "not signed by Apple; a real tunnel opened, held, lost, taken over and closed on GitHub's Macs: macOS 15 with Apple silicon and Intel, and macOS 26; every packet counted, and none left beside the tunnel while Iter held the Mac"

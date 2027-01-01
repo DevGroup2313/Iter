@@ -68,7 +68,7 @@ Everything else of WireGuard for Windows is used as a module, unchanged.
 
 The installer is made by Inno Setup from `installer/iter.iss`, on GitHub's Windows machine, after the checks
 (`.github/workflows/windows.yml`). It speaks the eight languages; the Kreyol lines of Inno Setup were written for Iter
-(`installer/Kreyol.isl`) and have not been read by a native speaker yet.
+(`installer/Kreyol.isl`).
 
 A test may put an empty file named `diagnose` in `Data`: the services then write what they do beside it. No released copy has one, and
 without it nothing is written.

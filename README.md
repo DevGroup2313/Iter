@@ -6,8 +6,8 @@ that opens it, and after a change of country, Clavis's Check will show the new o
 
 ## Download
 
-The files are on the [Releases page](https://github.com/DevGroup2313/Iter/releases/latest), under "Iter (latest build)", with
-their notes and SHA-256 sums.
+The newest build for each device is on the [Releases page](https://github.com/DevGroup2313/Iter/releases/latest), with its notes and
+SHA-256 sums. Each build's own page under Actions keeps the same file under Artifacts (iter-windows, iter-mac, iter-fire-tablet).
 
 - **Windows 10 and 11:** [Iter-Windows-Setup.exe](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Windows-Setup.exe).
   Double-click it; Windows asks once for an administrator's yes. If Windows shows "Windows protected your PC": More info, Run anyway.
@@ -17,10 +17,10 @@ their notes and SHA-256 sums.
 - **The Mac, Apple silicon and Intel (macOS 12 and later):** [Iter-Mac.pkg](https://github.com/DevGroup2313/Iter/releases/latest/download/Iter-Mac.pkg).
   Double-click it. The first time, macOS says it cannot check it: open System Settings, Privacy & Security, scroll down, click Open
   Anyway, then Open. The installer asks for your Mac's password once, because the part that owns the tunnel runs as the Mac's
-  administrator. To take it off: `sudo sh "/Library/Application Support/Iter/uninstall.sh"`. A limit: connections macOS had
-  already opened before Iter connects (Apple's own iCloud ones) can go on sending a few encrypted packets outside the tunnel until
-  they close; every connection opened after goes through the tunnel (`mac/README.md`).
-- **iPhone and iPad:** not built yet. Apple runs their tunnel only in an app signed through the Apple Developer Program.
+  administrator. To update, run a newer one. To take Iter off, put it in the Trash: a minute later its other parts take themselves off
+  the Mac (`mac/README.md`).
+- **iPhone and iPad:** not yet. Apple runs a VPN's tunnel only in an app signed through the Apple Developer Program, Apple's paid
+  membership.
 
 ## Devices
 
@@ -57,7 +57,7 @@ files and speaks with the page is one and the same on every device (`core`). The
 - It keeps no history: only the last country and when it connected.
 - A small seal in the Mac's menu bar and in Windows' tray opens its window.
 - Soft mechanical clicks, silent under Calm.
-- Eight languages: English, French, Haitian Creole, Spanish, Portuguese, Italian, Dutch and German.
+- Eight languages: English (in its UK and US spellings), French, Haitian Creole, Spanish, Portuguese, Italian, Dutch and German.
 
 ## Its own Author Studio (from build 3)
 

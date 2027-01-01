@@ -38,6 +38,17 @@ address may end in a language (`#ht`), the one chosen while installing: the page
 | `forget` | | Clear the last country and its time |
 | `quit` | | Close the tunnel and end the program (the person has been asked) |
 
+## What only the Mac's window says
+
+On the Mac the window and the part that owns the tunnel are two programs, which speak in these same messages, one a line, over a socket. Two more
+pass between them, and the page never sees them:
+
+| `t` | From | With | Means |
+| --- | --- | --- | --- |
+| `here` | the window | `quiet` | The window has come. `quiet`: the person signed in, and did not open it. The answer is the state |
+| `ssid` | the helper | | Say again what the Wi-Fi network is called |
+| `ssid` | the window | `name`, `ask` | What it is called; `ask`: the Mac would tell it if the person allowed that |
+
 ## What the page hears
 
 | `t` | With | Means |

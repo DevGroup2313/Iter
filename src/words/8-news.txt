@@ -1,5 +1,45 @@
 # What each build brought, as About tells it under What's new. src/news.json says which lines belong to which build.
 
+[news.4.mac]
+en On the Mac the block is stricter: from the moment Iter holds the internet, nothing leaves by another way, not even what the Mac's own programs had open before. A newer Iter can be installed while the tunnel is on, and the internet stays blocked in between.
+fr Sur le Mac, le blocage est plus strict : dès qu'Iter retient Internet, rien ne sort par un autre chemin, pas même ce que les programmes du Mac avaient ouvert avant. Un Iter plus récent peut s'installer pendant que le tunnel est ouvert, et Internet reste bloqué entre-temps.
+ht Sou Mac la, blokaj la pi sere: depi Iter kenbe entènèt la, anyen pa soti pa yon lòt chemen, menm sa pwogram Mac la yo te gen louvri anvan. Ou ka enstale yon Iter ki pi nouvo pandan tinèl la louvri, epi entènèt la rete bloke pandan tan sa a.
+es En el Mac el bloqueo es más estricto: desde que Iter retiene internet, nada sale por otro camino, ni siquiera lo que los programas del Mac tenían abierto antes. Se puede instalar un Iter más nuevo con el túnel abierto, e internet sigue bloqueado mientras tanto.
+pt No Mac, o bloqueio é mais rigoroso: a partir do momento em que o Iter segura a internet, nada sai por outro caminho, nem o que os programas do Mac já tinham aberto antes. Dá para instalar um Iter mais novo com o túnel aberto, e a internet continua bloqueada nesse meio-tempo.
+it Sul Mac il blocco è più severo: da quando Iter trattiene internet, nulla esce per un'altra via, nemmeno ciò che i programmi del Mac avevano aperto prima. Si può installare un Iter più nuovo con il tunnel aperto, e nel frattempo internet resta bloccato.
+nl Op de Mac is de blokkade strenger: vanaf het moment dat Iter het internet vasthoudt, gaat er niets langs een andere weg naar buiten, ook niet wat de programma's van de Mac al open hadden. Een nieuwere Iter kan worden geïnstalleerd terwijl de tunnel open is, en het internet blijft intussen geblokkeerd.
+de Auf dem Mac ist die Sperre strenger: Sobald Iter das Internet festhält, geht nichts auf einem anderen Weg hinaus, auch nicht, was die Programme des Macs schon vorher offen hatten. Ein neueres Iter lässt sich installieren, während der Tunnel offen ist, und das Internet bleibt dabei gesperrt.
+
+[news.4.window]
+en On the Mac, Iter's window wears the colours of Day and Night, and a small notice under its seal says when the internet is blocked. Its menus and its installer speak your language.
+fr Sur le Mac, la fenêtre d'Iter prend les couleurs du jour et de la nuit, et un petit avis sous son sceau dit quand Internet est bloqué. Ses menus et son installateur parlent votre langue.
+ht Sou Mac la, fenèt Iter la pran koulè jou ak lannwit, epi yon ti avi anba so li a di lè entènèt la bloke. Meni li yo ak enstalatè li a pale lang ou.
+es En el Mac, la ventana de Iter lleva los colores del día y de la noche, y un pequeño aviso bajo su sello dice cuándo internet está bloqueado. Sus menús y su instalador hablan tu idioma.
+pt No Mac, a janela do Iter tem as cores do dia e da noite, e um pequeno aviso embaixo do selo diz quando a internet está bloqueada. Os menus e o instalador falam o seu idioma.
+it Sul Mac la finestra di Iter prende i colori del giorno e della notte, e un piccolo avviso sotto il suo sigillo dice quando internet è bloccato. I menu e il programma di installazione parlano la tua lingua.
+nl Op de Mac draagt het venster van Iter de kleuren van dag en nacht, en een kleine melding onder het zegel zegt wanneer het internet geblokkeerd is. De menu's en het installatieprogramma spreken je taal.
+de Auf dem Mac trägt das Fenster von Iter die Farben von Tag und Nacht, und ein kleiner Hinweis unter dem Siegel sagt, wann das Internet gesperrt ist. Menüs und Installationsprogramm sprechen deine Sprache.
+
+[news.4.over]
+en On the Fire tablet and the Mac, programs that were connected before Iter are told at once that their old connection is over, so they open a new one through the tunnel without waiting.
+fr Sur la tablette Fire et le Mac, les programmes connectés avant Iter apprennent aussitôt que leur ancienne connexion est terminée : ils en ouvrent une nouvelle par le tunnel, sans attendre.
+ht Sou tablèt Fire la ak Mac la, pwogram ki te konekte anvan Iter aprann touswit ansyen koneksyon yo a fini, konsa yo louvri yon nouvo nan tinèl la san yo pa tann.
+es En la tableta Fire y el Mac, los programas que estaban conectados antes que Iter saben enseguida que su conexión anterior ha terminado, así que abren una nueva por el túnel sin esperar.
+pt No tablet Fire e no Mac, os programas que estavam conectados antes do Iter ficam sabendo na hora que a conexão antiga terminou, então abrem uma nova pelo túnel sem esperar.
+it Sul tablet Fire e sul Mac, i programmi che erano connessi prima di Iter vengono a sapere subito che la vecchia connessione è finita, così ne aprono una nuova nel tunnel senza aspettare.
+nl Op de Fire-tablet en de Mac krijgen programma's die al vóór Iter verbonden waren meteen te horen dat hun oude verbinding voorbij is, zodat ze zonder wachten een nieuwe openen via de tunnel.
+de Auf dem Fire-Tablet und dem Mac erfahren Programme, die schon vor Iter verbunden waren, sofort, dass ihre alte Verbindung beendet ist, und öffnen ohne Warten eine neue durch den Tunnel.
+
+[news.4.english]
+en English comes in two spellings, English (UK) and English (US), in the list that opens from the flag.
+fr L'anglais existe en deux orthographes, English (UK) et English (US), dans la liste qui s'ouvre avec le drapeau.
+ht Anglè a gen de òtograf, English (UK) ak English (US), nan lis ki louvri lè ou peze drapo a.
+es El inglés viene en dos ortografías, English (UK) y English (US), en la lista que se abre con la bandera.
+pt O inglês vem em duas ortografias, English (UK) e English (US), na lista que se abre pela bandeira.
+it L'inglese c'è in due grafie, English (UK) e English (US), nell'elenco che si apre dalla bandiera.
+nl Engels is er in twee spellingen, English (UK) en English (US), in de lijst die opengaat met de vlag.
+de Englisch gibt es in zwei Schreibweisen, English (UK) und English (US), in der Liste, die sich mit der Flagge öffnet.
+
 [news.3.studio]
 en Iter has its own Author Studio, from its round key at the end of the top bar: change the words, the place or the look of any part of Iter, take any change back and keep versions. A change holds in every language; the countries and the tunnel's state are never changed by it.
 fr Iter a son propre atelier de l'auteur, par sa touche ronde au bout de la barre du haut : changez les mots, la place ou l'apparence de n'importe quelle partie d'Iter, reprenez n'importe quel changement et gardez des versions. Un changement vaut dans chaque langue ; les pays et l'état du tunnel ne sont jamais changés par lui.
