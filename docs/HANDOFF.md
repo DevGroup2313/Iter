@@ -7,8 +7,8 @@ are public: they name no person, plan or key beyond what Iter itself needs.
 
 Iter 1.0 build 4 (1 January 2027), on Windows, the Mac and the Fire tablet: the three programs are out, each tried first on GitHub's own
 machines with a real tunnel to a made-up server (`windows/README.md`, `mac/README.md`, `fire/README.md`). `EDITIONS.md` says which build
-each device has. Next: iPhone and iPad, compiled unsigned until the owner has Apple's paid membership; then Clavis Travel's key to Iter and
-the optional dot in the owner's other apps.
+each device has. Clavis Travel's key to Iter is out in Clavis 224 (1 January 2027). Next: iPhone and iPad, compiled unsigned until the
+owner has Apple's paid membership; then the optional dot in the owner's other apps.
 
 A commit whose message holds `[trial]` does everything but publish: every change without a new build number carries it. `windows.yml`,
 `mac.yml` and `fire.yml` each start when the page, the core, the licences or `release/publish.py` change; each also when its own folder does.
