@@ -37,6 +37,7 @@ type Tablet struct {
 	path string
 
 	waits bool // Iter is to connect by itself, and waits for a way out
+	takes int  // how often Iter still tries to take up what was open when Android ended it
 }
 
 // settings are the few things that are Android's own to show: the seal at the top of the screen, and its language.
@@ -166,19 +167,16 @@ func (t *Tablet) Give(raw []byte) {
 	case "began": // the tablet was switched on
 		t.later(func() { t.b.SignIn() })
 	case "again": // Android had ended the app while the tunnel was open, and has started it again
-		t.later(func() {
-			if t.b.Status().State == brain.Off {
-				t.b.Adopt()
-			}
-		})
+		t.later(func() { t.takes = 4; t.take() })
 	case "always": // Android's own "always-on VPN" asks for a tunnel
 		t.later(func() {
+			t.enough()
 			if l, ok := t.keep.Last(); ok && t.b.Status().State == brain.Off {
 				t.b.Connect(l.Company, l.Country)
 			}
 		})
 	case "off": // the seal's own key
-		t.later(func() { t.b.Off() })
+		t.later(func() { t.enough(); t.b.Off() })
 	case "gone": // the app was closed: files that are held in memory only are forgotten, unless they are in use
 		t.later(func() {
 			if t.b.Status().State == brain.Off {
@@ -187,6 +185,7 @@ func (t *Tablet) Give(raw []byte) {
 		})
 	case "taken": // another VPN took the place of this one, or the person ended it in Android's own settings
 		t.later(func() {
+			t.enough()
 			t.m.Close()
 			_ = t.m.Hold(false)
 			if t.b.Status().State != brain.Off {
@@ -195,10 +194,39 @@ func (t *Tablet) Give(raw []byte) {
 		})
 	case "refused": // Android asked whether Iter may open a VPN, and the answer was no
 		t.later(func() {
+			t.enough()
 			s := desk.StateOf(t.b.Status())
 			s.Err = "err.device"
 			t.page(s)
 		})
+	}
+}
+
+// pause is how long Iter waits before it tries once more to take up what was open.
+var pause = 3 * time.Second
+
+// take takes up the tunnel that was open when Android ended the app. A tablet that is still busy, with an update or with starting, may not
+// let it at once: it is tried a few times. Until it is said how that went, Android's half keeps in mind that the tunnel was open.
+func (t *Tablet) take() {
+	if t.takes == 0 {
+		return
+	}
+	if t.b.Status().State == brain.Off {
+		t.b.Adopt()
+	}
+	if _, ok := t.keep.Last(); ok && t.b.Status().State == brain.Off && t.takes > 1 {
+		t.takes--
+		time.AfterFunc(pause, func() { t.later(t.take) })
+		return
+	}
+	t.enough()
+}
+
+// enough ends that: it is taken up, or cannot be, or somebody has decided otherwise.
+func (t *Tablet) enough() {
+	if t.takes > 0 {
+		t.takes = 0
+		t.road.put(map[string]any{"t": "again"})
 	}
 }
 
@@ -242,6 +270,8 @@ func (t *Tablet) hear(raw []byte) {
 		return
 	case "agreed", "here":
 		return
+	case "connect", "off", "unblock":
+		t.enough()
 	}
 	t.desk.Hear(raw, t.say)
 	if m.T == "when" {

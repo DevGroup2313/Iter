@@ -37,8 +37,11 @@ been started again and has taken the network back.
 What Android decides and no VPN app can change, unless a person switches on Android's own lock, **Block connections without VPN**
 (Settings, Network, VPN, the wheel beside Iter; Fire OS does not show it on every tablet):
 
-- If a new version of Iter is installed, or both of its processes are ended at once, the block goes with them until Android has started Iter
-  again, which takes up what was open.
+- If a new version of Iter is installed, or both of its processes are ended at once, the block goes with them until Iter has begun again and
+  taken up what was open. After an update Android itself starts it, mostly within a second or two. But Android only queues its order to end the
+  old version, and on a busy tablet the order may come so late that it ends the new one too, and then nothing starts it. So Iter has Android
+  look in on it: every five seconds in its first half minute, and every five minutes after that, as long as its tunnel is open
+  (`Hub.mind`). The trial gives that late order on purpose.
 - A connection that an app had opened before Iter was turned on may go on beside it.
 - An app that names a network card itself is not held.
 - Android's own questions whether a network has internet go beside every VPN, lock or not.

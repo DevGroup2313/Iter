@@ -37,6 +37,7 @@ type robot struct {
 	seen []map[string]any
 	keys bool // the key store answers
 	dead bool // Android has ended the app: nothing of what it still says is done
+	busy int  // so often the network cannot be laid yet
 }
 
 // laid is the network of Iter's that stands: it goes on standing when the app is ended (Hand.java).
@@ -112,12 +113,17 @@ func (r *robot) work() {
 			a["list"] = []string{"::1", "127.0.0.1"}
 		case "hold":
 			r.did = append(r.did, "hold")
+			if r.busy > 0 {
+				r.busy--
+				a["err"] = "the VPN service did not start"
+				break
+			}
 			fd, err := lay(m.Addresses[0], m.Mtu)
 			if err != nil {
 				a["err"] = err.Error()
 			}
 			a["fd"] = fd
-		case "let", "outside", "tidy":
+		case "let", "outside", "tidy", "again":
 			r.did = append(r.did, m.T)
 			if m.T == "let" && !r.dead {
 				lift()
@@ -361,7 +367,7 @@ func TestALifeOnATablet(t *testing.T) {
 
 	r.say(map[string]any{"t": "again"}) // heard while the tunnel is open, it changes nothing
 	time.Sleep(300 * time.Millisecond)
-	if got := r.was(); len(got) != 0 {
+	if got := r.was(); !slices.Equal(got, []string{"again"}) {
 		t.Fatalf("an open tunnel was touched: %v", got)
 	}
 
@@ -485,8 +491,68 @@ func TestNothingToTakeUp(t *testing.T) {
 	r.was()
 	r.say(map[string]any{"t": "again"})
 	time.Sleep(200 * time.Millisecond)
-	if got := r.was(); !slices.Contains(got, "let") || slices.Contains(got, "hold") {
+	if got := r.was(); !slices.Contains(got, "let") || slices.Contains(got, "hold") || got[len(got)-1] != "again" {
 		t.Fatalf("Android was asked %v", got)
+	}
+}
+
+// A tablet that is still busy with an update may not let the tunnel be taken up at once: it is tried again, and Android's half hears how
+// that went only when it is known. Whoever decides otherwise meanwhile is obeyed.
+func TestABusyTablet(t *testing.T) {
+	needsRoot(t)
+	pause = 250 * time.Millisecond
+	s := made(t)
+	dir := t.TempDir()
+	r := begin(t, dir)
+	r.page(map[string]any{"t": "load", "company": "own", "country": "FR", "text": base64.StdEncoding.EncodeToString([]byte(s[0].file))})
+	r.page(map[string]any{"t": "connect", "company": "own", "country": "FR"})
+	r.state("on", "FR", "")
+	ends := func(r *robot) {
+		r.mu.Lock()
+		r.dead = true
+		r.mu.Unlock()
+		r.say(map[string]any{"t": "taken"})
+		r.state("off", "", "")
+	}
+	ends(r)
+
+	again := func(busy int) *robot {
+		r := begin(t, dir)
+		r.mu.Lock()
+		r.busy = busy
+		r.mu.Unlock()
+		r.say(map[string]any{"t": "again"})
+		return r
+	}
+	times := func(l []string, what string) (n int) {
+		for _, x := range l {
+			if x == what {
+				n++
+			}
+		}
+		return n
+	}
+	r2 := again(3)
+	r2.state("on", "FR", "")
+	if got := r2.was(); times(got, "hold") != 4 || times(got, "again") != 1 || slices.Index(got, "again") < slices.Index(got, "state lost") {
+		t.Fatalf("Android was asked %v", got)
+	}
+	if got := through(t, "198.18.0.9"); got == "" {
+		t.Fatal("nothing goes through after it was taken up again")
+	}
+	ends(r2)
+
+	r3 := again(100) // in vain: it is said so in the end, and nothing is held
+	time.Sleep(4*pause + 300*time.Millisecond)
+	if got := r3.was(); times(got, "hold") != 4 || times(got, "again") != 1 || got[len(got)-1] != "again" || slices.Contains(got, "state lost") {
+		t.Fatalf("in vain, Android was asked %v", got)
+	}
+
+	r4 := again(100) // the person decides otherwise
+	r4.page(map[string]any{"t": "off"})
+	time.Sleep(4*pause + 300*time.Millisecond)
+	if got := r4.was(); times(got, "hold") != 1 || times(got, "again") != 1 {
+		t.Fatalf("turned off meanwhile, Android was asked %v", got)
 	}
 }
 

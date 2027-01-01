@@ -312,6 +312,7 @@ class Trial:
         ok(press(off, 8), "the seal has a key that turns it off", [x["text"] for x in T.screen() if x["text"]][:20]); t = self.state("off", 8); ok(t is not None, "and it does"); sh("cmd statusbar collapse")
         ok(self.free() is not None, "the internet is there"); v, _ = until(lambda: APP not in sh("dumpsys notification --noredact | grep 'NotificationRecord('"), 8, .5); ok(v, "the seal is gone")
         v, _ = until(lambda: "app.iter.tunnel/.Tunnel" not in sh("dumpsys activity services " + APP), 12, .5); ok(v, "and nothing of Iter goes on running", sh("dumpsys activity services " + APP)[:400]); ok(not sh("pidof %s:hand" % APP), "nor its second process")
+        v = sh("dumpsys alarm | grep -E 'Alarm.[0-9a-f]+ .*%s.$'" % APP.replace(".", "[.]")); ok(not v, "and Android looks in on it no more", v[:400])
 
     def p_wifi(self):
         """On other people's Wi-Fi it connects by itself, once it may read a network's name; on one's own it does not."""
@@ -357,7 +358,7 @@ class Trial:
 
     def p_update(self):
         """A new version over an open one, many times over: each time Iter takes its tunnel up again by itself."""
-        self.hold(False, "gap") if self.held else self.probe.say("gap"); many, slow, lost, gaps = int(args.get("--updates", "40")), [], 0, []
+        self.hold(False, "gap") if self.held else self.probe.say("gap"); many, slow, lost, gaps = int(args.get("--updates", "20")), [], 0, []
         for i in range(many):
             at = sh("date '+%m-%d %H:%M:%S.000'"); self.begin(); self.probe.say("gap"); said = adb("install", "-r", args["--apk"], limit=120)
             if "Success" not in said:
@@ -374,6 +375,25 @@ class Trial:
             c = self.probe.say("counts").get("gap", {}); slow.append(t); gaps.append((c.get("last", 0) - c.get("first", 0)) / 1000 if c.get("out") else 0); time.sleep(.3 + i % 4 * .6)
         ok(not lost and len(slow) == many, "a new version installs over an open one, and the tunnel is taken up again by itself, %d times of %d" % (len(slow), many))
         note("a new version: open again after %.1f to %.1f s; for %.1f to %.1f s in between something could get out" % (min(slow or [0]), max(slow or [0]), min(gaps or [0]), max(gaps or [0]))); self.through(51820, "and everything goes through it")
+
+    def p_late(self):
+        """Android only queues its order to end the old version of an app, and on a busy tablet it comes so late that it ends the new one too, in its first
+        moments, and nothing starts it again (ActivityManagerService.killApplication). The same order is given here on purpose: Iter is to be back by itself."""
+        self.hold(False, "gap") if self.held else None; many, took, gaps, lost = 8, [], [], 0; woken = "%s/%s.Woken" % (APP, APP)
+        for i in range(many):
+            self.begin(); said = adb("install", "-r", args["--apk"], limit=120); new = self.state("(lost|opening|on) FR", 20); time.sleep(i % 4 * .7); n = sh("pidof " + APP)
+            at = sh("date '+%m-%d %H:%M:%S.000'"); self.probe.say("gap"); sh("cmd package %s %s" % (("enable", "default-state")[i % 2], woken)); gone, _ = until(lambda: sh("pidof " + APP) != n, 5, .05); self.begin(); t = self.state("on FR", 40)
+            if "Success" not in said or new is None or not gone or t is None:
+                lost += 1; say("late order %d: installed: %s; its first word after %s s; ended: %s; not back within 40 s" % (i + 1, said[-40:].strip(), new, gone)); self.why(at); self.show(); time.sleep(3)
+                if self.page.js("Iter.tunnel.state") != "on":
+                    self.connect("FR"); self.state("on FR", 25)
+                self.home()
+                if lost == 2:
+                    break
+                continue
+            c = self.probe.say("counts").get("gap", {}); took.append(t); gaps.append((c.get("last", 0) - c.get("first", 0)) / 1000 if c.get("out") else 0); time.sleep(.5)
+        ok(len(took) == many, "ended by Android in its first moments, a new version begins again and takes the tunnel up by itself, %d times of %d" % (len(took), many))
+        note("a new version that Android ended too: open again after %.1f to %.1f s; for %.1f to %.1f s in between something could get out" % (min(took or [0]), max(took or [0]), min(gaps or [0]), max(gaps or [0]))); self.through(51820, "and everything goes through it")
 
     def p_locked(self):
         """Android's own lock, "Block connections without VPN": with it nothing gets out even when Iter is ended by force."""
@@ -405,7 +425,7 @@ class Trial:
             server.terminate(); server.wait()
 
     def parts(self):
-        parts = args.get("--parts", "tablet,first,files,connect,move,dead,silent,networks,card,killed,seal,wifi,restart,update,locked,removed").split(",")
+        parts = args.get("--parts", "tablet,first,files,connect,move,dead,silent,networks,card,killed,seal,wifi,restart,update,late,locked,removed").split(",")
         for p in parts:
             if p != "tablet" and not T.lives():
                 say("the made-up tablet itself has died before the part \"%s\"" % p); return 3

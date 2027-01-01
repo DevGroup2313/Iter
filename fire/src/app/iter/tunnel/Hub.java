@@ -2,6 +2,7 @@
 package app.iter.tunnel;
 
 import android.app.ActivityManager;
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -71,7 +72,7 @@ import javax.crypto.spec.GCMParameterSpec;
  */
 final class Hub {
     static final String TAG = "Iter";
-    static final String OFF = "app.iter.tunnel.OFF", NET = "app.iter.tunnel.NET";
+    static final String OFF = "app.iter.tunnel.OFF", NET = "app.iter.tunnel.NET", STILL = "app.iter.tunnel.STILL";
     private static final int SEAL = 1;
     private static Hub one;
 
@@ -97,12 +98,18 @@ final class Hub {
     private volatile ParcelFileDescriptor laid;                                  // the tunnel's network (written on the road)
     private volatile JSONObject state = new JSONObject();
     private volatile Network under;                                              // the network the tablet is really on
+    private final long born = SystemClock.elapsedRealtime();
+    private boolean taking;                                                      // what was open is to be taken up, and the other half has not said yet how that went (main thread)
+    private int vain;                                                            // how many times in a row that was begun before, and came to nothing (the same)
 
     private Hub(Context c) {
         this.c = c;
         kept = c.getSharedPreferences("tablet", Context.MODE_PRIVATE);
         net = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
-        boolean open = kept.getBoolean("on", false) && kept.getInt("start", -1) == starts();   // read before anything is written over it
+        taking = kept.getBoolean("on", false) && kept.getInt("start", -1) == starts();   // read before anything is written over it
+        vain = taking ? kept.getInt("vain", 0) : 0;
+        mind();                                                                  // before all else: Android may end Iter in this very moment
+        if (taking) kept.edit().putInt("vain", vain + 1).commit();
         File folder = new File(c.getFilesDir(), "keep");
         folder.mkdirs();
         Core.start(folder.getPath().getBytes(StandardCharsets.UTF_8), loud);
@@ -110,7 +117,7 @@ final class Hub {
         t.setDaemon(true);
         t.start();
         watch();
-        if (open) awake("again");                                                // Android ended Iter while its tunnel was open, or a new version took its place
+        if (taking) awake("again");                                              // Android ended Iter while its tunnel was open, or a new version took its place
         else road.execute(new Runnable() { @Override public void run() { release(); } });   // nothing was protected: nothing goes on being held
     }
 
@@ -146,6 +153,7 @@ final class Hub {
             switch (m.optString("t")) {
                 case "page": toPage(m.optJSONObject("m")); break;
                 case "state": main.post(new Runnable() { @Override public void run() { stands(m); } }); break;
+                case "again": main.post(new Runnable() { @Override public void run() { taking = false; stands(state); } }); break;
                 case "hold": road.execute(new Runnable() { @Override public void run() { lay(m); } }); break;
                 case "outside": road.execute(new Runnable() { @Override public void run() { outside(m); } }); break;
                 case "let": road.execute(new Runnable() { @Override public void run() { lift(); } }); break;
@@ -375,8 +383,11 @@ final class Hub {
     private void stands(JSONObject m) {
         state = m;
         String s = m.optString("state");
-        boolean on = "on".equals(s) || "lost".equals(s) || ("opening".equals(s) && kept.getBoolean("on", false));   // moving from one country to another, too
-        kept.edit().putBoolean("on", on).putInt("start", starts()).putString("when", m.optString("when")).apply();
+        boolean on = "on".equals(s) || "lost".equals(s) || (("opening".equals(s) || taking) && kept.getBoolean("on", false));   // moving from one country to another, too
+        SharedPreferences.Editor e = kept.edit().putBoolean("on", on).putInt("start", starts()).putString("when", m.optString("when"));
+        if (!on || "on".equals(s)) { vain = 0; e.putInt("vain", 0); }
+        e.apply();
+        mind();
         arrivals("wifi".equals(m.optString("when")));
         if (!m.optBoolean("waits")) waited = 0; else if (waited == 0) waited = SystemClock.elapsedRealtime();
         if ("off".equals(s)) later(2500);
@@ -401,7 +412,7 @@ final class Hub {
     private final Runnable rest = new Runnable() {
         @Override public void run() {
             Tunnel t;
-            if (waited != 0 && isOff() && SystemClock.elapsedRealtime() - waited < 600_000) { main.postDelayed(rest, 15_000); return; }   // the internet is not there yet
+            if (taking || (waited != 0 && isOff() && SystemClock.elapsedRealtime() - waited < 600_000)) { main.postDelayed(rest, 15_000); return; }   // the internet is not there yet
             synchronized (Hub.this) {
                 if (service == null || laid != null || !isOff()) return;
                 t = service;
@@ -461,6 +472,21 @@ final class Hub {
         linger = SystemClock.elapsedRealtime() + 9000;                           // long enough to hear what network this is
         try { begin(); } catch (RuntimeException e) { note("Android does not let Iter start now", e); if (!again) return; }
         give(word(word));
+    }
+
+    /**
+     * While its tunnel is open, or is still to be taken up again, Iter has Android look in on it: if it is gone by then, it begins anew, and the first
+     * lines above see to the rest. An update makes that needful. Android only queues its order to end the old version, and on a busy tablet the order
+     * comes so late that it ends the new one as well, in its first moments, and forgets that it was running. So the wait is short at first; the long
+     * one wakes no sleeping tablet.
+     */
+    void mind() {
+        AlarmManager a = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent p = PendingIntent.getBroadcast(c, 2, new Intent(STILL, null, c, Woken.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        long now = SystemClock.elapsedRealtime();
+        if (!taking && !kept.getBoolean("on", false)) a.cancel(p);
+        else if (taking || now - born < 30_000) a.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, now + (5000L << Math.min(vain, 6)), p);
+        else a.set(AlarmManager.ELAPSED_REALTIME, now + 300_000, p);
     }
 
     /** What Iter does by itself on other people's Wi-Fi, it must be woken for: Android tells it when a network arrives. */
