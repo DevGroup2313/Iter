@@ -339,10 +339,11 @@ class Trial:
         self.began = float(sh("date +%s")) - float(sh("cat /proc/uptime").split()[0]); self.log = T.Log(); self.from_ = 0
         self.probe = T.Probe(); self.cards = T.Cards(self.uid, AT); sh("wm dismiss-keyguard")
 
-    def why(self):
-        """What the tablet itself wrote down of Iter since it was switched on."""
-        for l in sh("logcat -d -b all | grep -a -i 'app.iter\\|iter:\\|I/Iter\\|AndroidRuntime' | grep -v 'Slow operation' | tail -n 40; dumpsys activity broadcasts | grep -a -A6 'app.iter' | head -n 40").splitlines():
-            say("  |", l[:260])
+    def why(self, at=""):
+        """What the tablet itself wrote down of Iter since a moment of its own clock."""
+        for l in sh("logcat -d -b all -v time %s | grep -a -E 'app\\.iter|/Iter|AndroidRuntime|/Vpn' | grep -a -v 'Slow operation' | tail -n 90" % ("-T '%s'" % at if at else "")).splitlines():
+            say("  |", l[:300])
+        say("  | it runs as:", sh("ps -A -o PID,STIME,NAME | grep -a app.iter").replace("\n", "; ") or "nothing", "| it keeps:", re.sub(r"\s+", " ", sh("cat /data/data/%s/shared_prefs/tablet.xml" % APP))[55:400])
 
     def since(self, want):
         """How long after the tablet began to start something was written down, by the tablet's own clock."""
@@ -355,8 +356,24 @@ class Trial:
         self.hold(True); self.through(51820, "and everything goes through it")
 
     def p_update(self):
-        self.hold(False, "gap") if self.held else None; self.begin(); said = adb("install", "-r", args["--apk"], limit=120); ok("Success" in said, "a new version installs over an open one", said[-200:])
-        t = self.state("on FR", 40); ok(t is not None, "and takes the tunnel up again by itself"); t is not None or self.why(); c = self.probe.say("counts").get("gap", {}); note("a new version: something could get out from %.1f s to %.1f s" % (c["first"] / 1000, c["last"] / 1000) if c.get("out") else "a new version: nothing got out"); self.hold(True)
+        """A new version over an open one, many times over: each time Iter takes its tunnel up again by itself."""
+        self.hold(False, "gap") if self.held else self.probe.say("gap"); many, slow, lost, gaps = int(args.get("--updates", "40")), [], 0, []
+        for i in range(many):
+            at = sh("date '+%m-%d %H:%M:%S.000'"); self.begin(); self.probe.say("gap"); said = adb("install", "-r", args["--apk"], limit=120)
+            if "Success" not in said:
+                ok(False, "a new version installs over an open one", said[-200:]); break
+            t = self.state("on FR", 30)
+            if t is None:
+                lost += 1; say("update %d: the tunnel was not taken up again within 30 s" % (i + 1)); self.why(at); self.show(); time.sleep(3)
+                if self.page.js("Iter.tunnel.state") != "on":
+                    self.connect("FR"); self.state("on FR", 25)
+                self.home()
+                if lost == 4:
+                    break
+                continue
+            c = self.probe.say("counts").get("gap", {}); slow.append(t); gaps.append((c.get("last", 0) - c.get("first", 0)) / 1000 if c.get("out") else 0); time.sleep(.3 + i % 4 * .6)
+        ok(not lost and len(slow) == many, "a new version installs over an open one, and the tunnel is taken up again by itself, %d times of %d" % (len(slow), many))
+        note("a new version: open again after %.1f to %.1f s; for %.1f to %.1f s in between something could get out" % (min(slow or [0]), max(slow or [0]), min(gaps or [0]), max(gaps or [0]))); self.through(51820, "and everything goes through it")
 
     def p_locked(self):
         """Android's own lock, "Block connections without VPN": with it nothing gets out even when Iter is ended by force."""
