@@ -106,13 +106,6 @@ jobs:
           sw_vers; uname -m; route -n get default | awk '$1 == "gateway:" {print $2}' > "$RUNNER_TEMP/router"
           sudo ./trial turn
 
-      - name: How this Mac speaks of its fast road
-        if: ${{ !cancelled() }}
-        run: |
-          skywalkctl help 2>&1 | head -n 60 || true
-          man skywalkctl 2>/dev/null | col -bx | grep -v '^$' | head -n 130 || true
-          sudo skywalkctl flow-route -n 2>&1 | head -n 12 || true
-
       - name: The installer's own window, as a person sees it
         if: ${{ !cancelled() }}
         run: |
@@ -151,12 +144,6 @@ jobs:
           G=$(cat "$RUNNER_TEMP/router"); N=$(route -n get default 2>/dev/null | awk '$1 == "gateway:" {print $2}')
           [ "$N" = "$G" ] || { echo "the way out was still $N"; sudo route -n change default "$G" || sudo route -n add default "$G"; }
           curl -sS -m 20 -o /dev/null https://github.com/ && echo "the internet is there"
-
-      - name: What GitHub's own program on this Mac says of its line to GitHub
-        if: always()
-        run: |
-          D=$(ps -axo command | grep -oE '/[^ ]+/bin/Runner\.(Listener|Worker)' | head -n 1); D=$(dirname "$(dirname "$D")")/_diag; ls "$D" || ls "$HOME"
-          grep -hiE "cancel|renew|reconnect|timed out|unreachable|shut" "$D"/*.log 2>/dev/null | grep -viE "token|bearer|secret|eyJ" | cut -c1-200 | tail -n 70 || true
 
       - name: Keep the pictures of the trial
         if: always()

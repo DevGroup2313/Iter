@@ -206,7 +206,7 @@ final class Key: NSView {
     required init?(coder: NSCoder) { nil }
 
     override var intrinsicContentSize: NSSize { NSSize(width: ceil(label.intrinsicContentSize.width) + 30, height: 34 + 2 * rest) }
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool { NSApp.isFullKeyboardAccessEnabled }      // as every key of the Mac's own
     override var focusRingMaskBounds: NSRect { bounds.insetBy(dx: 0, dy: rest) }
     override func drawFocusRingMask() { NSBezierPath(roundedRect: focusRingMaskBounds, xRadius: 11, yRadius: 11).fill() }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -498,7 +498,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
 
     func sheet(for p: NSPopover) -> NSViewController {
-        let dark = (d.string(forKey: "look") ?? "day") == "night", ink = colour(dark ? 0xefe6d4 : 0x20284e)
+        let dark = d.string(forKey: "look").map { $0 == "night" } ?? night(NSApp.effectiveAppearance), ink = colour(dark ? 0xefe6d4 : 0x20284e)
         p.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let title = NSTextField(labelWithString: words.say("st.lost")), text = NSTextField(wrappingLabelWithString: words.say("st.lost.p"))
         let plain = NSFont.systemFont(ofSize: 18, weight: .semibold)
@@ -506,7 +506,6 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         title.textColor = ink
         text.font = .systemFont(ofSize: 13)
         text.textColor = ink
-        text.preferredMaxLayoutWidth = 300
         let keys = NSStackView(views: [
             Key(words.say("tray.open"), night: dark, gold: true) { [weak self] in self?.show() },
             Key(words.say("key.unblock"), night: dark, gold: false) { [weak self] in
@@ -514,14 +513,26 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
                 self?.notice?.close()
             }])
         keys.spacing = 12
-        let all = NSStackView(views: [title, text, keys])
-        all.orientation = .vertical
-        all.alignment = .leading
-        all.spacing = 8
-        all.setCustomSpacing(12, after: text)
-        all.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 14, right: 20)
+        // measured here to the last point: left to itself, the bubble took the width of the keys alone and cut the words short
+        let side: CGFloat = 20, wide = max(300, ceil(keys.fittingSize.width)), all = NSView()
+        text.preferredMaxLayoutWidth = wide
+        for v in [title, text, keys] as [NSView] {
+            v.translatesAutoresizingMaskIntoConstraints = false
+            all.addSubview(v)
+            v.leadingAnchor.constraint(equalTo: all.leadingAnchor, constant: side).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            all.widthAnchor.constraint(equalToConstant: wide + 2 * side),
+            title.topAnchor.constraint(equalTo: all.topAnchor, constant: 18),
+            text.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 8),
+            text.widthAnchor.constraint(equalToConstant: wide),
+            keys.topAnchor.constraint(equalTo: text.bottomAnchor, constant: 10),
+            keys.bottomAnchor.constraint(equalTo: all.bottomAnchor, constant: -14)])
+        all.layoutSubtreeIfNeeded()
         let c = NSViewController()
         c.view = all
+        c.preferredContentSize = all.fittingSize
+        p.contentSize = all.fittingSize
         return c
     }
 

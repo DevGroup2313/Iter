@@ -307,6 +307,33 @@ func (p person) picture(folder, name string) {
 	}
 }
 
+// script lets the person's own Mac do something that only a hand does: change from Day to Night, type.
+func (p person) script(words string) bool {
+	s, err := p.run("/usr/bin/osascript", "-e", `tell application "System Events" to `+words)
+	if err != nil {
+		fmt.Println("this Mac does not let a program do that:", words, "|", strings.TrimSpace(s))
+	}
+	return err == nil
+}
+
+// paper opens an empty page of TextEdit in front; typed writes on it, and says whether the words arrived.
+func (p person) paper(folder string) string {
+	f := filepath.Join(folder, "typed.txt")
+	_ = os.WriteFile(f, nil, 0o666)
+	_ = os.Chmod(f, 0o666)
+	_, _ = p.run("/usr/bin/open", "-a", "TextEdit", f)
+	return f
+}
+
+func (p person) typed(f string) string {
+	if !p.script(`keystroke "via"`) || !p.script(`keystroke "s" using command down`) {
+		return "not tried"
+	}
+	time.Sleep(time.Second)
+	b, err := os.ReadFile(f)
+	return fmt.Sprintf("%q %v", b, err)
+}
+
 // ---------- how the Mac stands ----------
 
 // card is the Mac's own card and router, before anything is held.
@@ -1101,8 +1128,9 @@ func (t *trial) hand(pkg string) {
 	t.ok(t.until("on", 30*time.Second), "the tunnel is open again after the installation, without being asked", t.now())
 	t.ok(until(15*time.Second, func() bool { return window("") }), "and the window too")
 	t.gone()
+	_, _ = t.me.run("/usr/bin/open", "-a", "Finder") // Iter's window is not in front: the notice under the seal says it
 	t.ok(t.until("lost", 40*time.Second), "the server falls silent: Iter says the connection is lost", t.now())
-	time.Sleep(3 * time.Second)
+	time.Sleep(3500 * time.Millisecond)
 	t.me.picture(t.looks, "3-lost")
 	x.off()
 	t.hush()
@@ -1122,7 +1150,7 @@ func (t *trial) signin() {
 	time.Sleep(2500 * time.Millisecond)
 	t.ok(!window(""), "Iter ends again at once")
 	_, _ = out("/bin/launchctl", "bootout", "gui/"+t.me.id+"/app.iter.window")
-	_, _ = t.me.run("/usr/bin/defaults", "write", "-g", "AppleInterfaceStyle", "Dark")
+	t.print("the Mac is set to Night:", t.me.script("tell appearance preferences to set dark mode to true"))
 	_, _ = t.me.run("/usr/bin/open", "/Applications/Iter.app")
 	time.Sleep(6 * time.Second)
 	t.me.picture(t.looks, "4-night")
@@ -1140,10 +1168,12 @@ func (t *trial) signin() {
 	t.print("ways out while it is on:", ways)
 	t.ok(nobody(ways) && !strings.Contains(ways, "default "+t.gate), "both ways out of the one card lead to a machine without a number")
 	t.ok(window("--signed-in"), "with only its seal in the menu bar")
+	page := t.me.paper(t.looks)
 	t.gone()
 	t.ok(t.until("lost", 40*time.Second), "the server falls silent again", t.now())
-	time.Sleep(3 * time.Second)
+	time.Sleep(3500 * time.Millisecond)
 	t.me.picture(t.looks, "5-notice")
+	t.print("what a person types while the notice stands arrives where they were typing:", t.me.typed(page))
 	t.peer()
 	t.ok(t.until("on", 40*time.Second), "the server is there again, and so is the tunnel, by itself", t.now())
 	x.off()

@@ -317,7 +317,7 @@ class Trial:
         """On other people's Wi-Fi it connects by itself, once it may read a network's name; on one's own it does not."""
         if not self.ready:
             return note("without the page this part is left out")
-        self.settings(); self.when("wifi")
+        self.settings(); self.post(t="off"); time.sleep(1); self.when("wifi")    # off, however the part before this one ended
         ok(self.key(".wifi .key", WORDS["wifi.ask"]), "the page says why the tablet will ask, and has a key for it"); allow = r"com\.android\.(permissioncontroller|packageinstaller):id/permission_allow(_foreground_only)?_button"
         n = seen(allow, 12); shot("10-android-asks-where"); ok(n and press(allow), "Android asks for the location permission")
         if self.sdk >= 30:

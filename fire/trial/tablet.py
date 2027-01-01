@@ -62,11 +62,20 @@ def colours(box, n=48):
 # ---------- what stands on the screen ----------
 
 def screen():
-    """Every part of the windows on the screen: words, name, kind and place."""
-    sh("rm -f /data/local/tmp/u.xml; uiautomator dump /data/local/tmp/u.xml >/dev/null 2>&1", limit=40)
-    x = adb("exec-out", "cat", "/data/local/tmp/u.xml", raw=True)
-    out = []
-    for n in ET.fromstring(x.decode("utf-8", "replace")).iter("node"):
+    """Every part of the windows on the screen: words, name, kind and place. Android's own reader gives nothing where the screen does not
+    come to rest in time, so it is asked again."""
+    tree, out = None, []
+    for _ in range(5):
+        said = sh("rm -f /data/local/tmp/u.xml; uiautomator dump /data/local/tmp/u.xml 2>&1", limit=40)
+        try:
+            tree = ET.fromstring(adb("exec-out", "cat", "/data/local/tmp/u.xml", raw=True).decode("utf-8", "replace"))
+            break
+        except ET.ParseError:
+            time.sleep(.5)
+    if tree is None:
+        print("   the screen could not be read:", said[-200:], flush=True)
+        return out
+    for n in tree.iter("node"):
         b = [int(v) for v in re.findall(r"-?\d+", n.get("bounds", ""))]
         if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
             out.append({"text": n.get("text") or n.get("content-desc") or "", "id": n.get("resource-id", ""), "kind": n.get("class", ""), "of": n.get("package", ""), "at": b, "on": n.get("checked") == "true"})
